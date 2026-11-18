@@ -1,0 +1,98 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hema_app/data/sync/content_mapper.dart';
+
+void main() {
+  const mapper = ContentMapper();
+
+  test('maps an attribution row including timestamps', () {
+    final companion = mapper.attribution({
+      'id': 'a1',
+      'source_name': 'Wiktenauer',
+      'source_url': 'https://wiktenauer.com',
+      'author': 'Michael Chidester',
+      'license_code': 'CC BY 4.0',
+      'license_url': 'https://creativecommons.org/licenses/by/4.0/',
+      'retrieved_at': '2026-11-18T13:30:25.141753+00:00',
+      'attribution_text': 'Required citation.',
+      'modifications': null,
+      'approval_status': 'approved',
+      'created_at': '2026-11-18T13:30:25Z',
+      'updated_at': '2026-11-18T13:30:25Z',
+      'content_version': 1775,
+    });
+    expect(companion.id.value, 'a1');
+    expect(companion.author.value, 'Michael Chidester');
+    expect(companion.licenseCode.value, 'CC BY 4.0');
+    expect(companion.approvalStatus.value, 'approved');
+    expect(companion.contentVersion.value, 1775);
+    expect(companion.retrievedAt.value, isNotNull);
+    expect(companion.retrievedAt.value!.isUtc, isTrue);
+  });
+
+  test('maps a technique translation and detects AI flags', () {
+    final companion = mapper.techniqueTranslation({
+      'id': 'tt1',
+      'technique_id': 't1',
+      'lang': 'de',
+      'name': 'Zornhau',
+      'description': 'Ein im Zorn geführter Hau.',
+      'attribution_id': 'attr-editorial',
+      'created_at': '2026-11-18T00:00:00Z',
+      'updated_at': '2026-11-18T00:00:00Z',
+      'content_version': 42,
+      'is_ai_generated': true,
+      'review_status': 'unreviewed',
+      'generator': 'editorial-extract-meyer-1570-2026-11-18',
+      'label': 'KI-generiert',
+    });
+    expect(companion.isAiGenerated.value, isTrue);
+    expect(companion.reviewStatus.value, 'unreviewed');
+    expect(companion.label.value, 'KI-generiert');
+    expect(companion.name.value, 'Zornhau');
+  });
+
+  test('encodes name_variants arrays as JSON and parses numeric booleans', () {
+    final companion = mapper.technique({
+      'id': 't1',
+      'weapon_id': 'w1',
+      'category': 'hau',
+      'slug': 'zornhauw',
+      'attribution_id': 'attr-1',
+      'created_at': null,
+      'updated_at': null,
+      'content_version': '99',
+      'original_name': 'Zornhauw',
+      'name_variants': ['Zornhau', 'Zorn-Hau'],
+      'review_status': 'unreviewed',
+    });
+    expect(companion.contentVersion.value, 99);
+    expect(companion.nameVariants.value, '["Zornhau","Zorn-Hau"]');
+    expect(ContentMapper.parseBool(1), isTrue);
+    expect(ContentMapper.parseBool('false'), isFalse);
+    expect(ContentMapper.parseInt('12'), 12);
+  });
+
+  test('maps a digital exemplar as an external link only', () {
+    final companion = mapper.digitalExemplar({
+      'id': 'e1',
+      'manuscript_id': 'm1',
+      'archive_id': 'a1',
+      'shelfmark': 'Milit.111',
+      'archive_original_url':
+          'https://digital.ub.uni-leipzig.de/object/viewid/0000009663',
+      'iiif_manifest_url':
+          'https://iiif.ub.uni-leipzig.de/0000009663/manifest.json',
+      'license_code': 'Public Domain Mark 1.0',
+      'license_url': null,
+      'is_primary': true,
+      'notes': null,
+      'attribution_id': 'attr-leipzig',
+      'created_at': '2026-11-17T20:00:00Z',
+      'updated_at': '2026-11-17T20:00:00Z',
+      'content_version': 670,
+    });
+    expect(companion.archiveOriginalUrl.value, contains('uni-leipzig.de'));
+    expect(companion.isPrimary.value, isTrue);
+    expect(companion.shelfmark.value, 'Milit.111');
+  });
+}

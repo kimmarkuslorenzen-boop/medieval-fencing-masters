@@ -1,0 +1,127 @@
+# HEMA-App
+
+Offline-first Flutter-App (Android + iOS) für historische Fechtquellen,
+Techniken und Training. Texte liegen lokal in SQLite (Drift, FTS5) und
+werden per Delta-Sync aus dem Supabase-Projekt geladen. Die UI liest
+ausschließlich aus der lokalen Datenbank, sodass der letzte Stand auch
+ohne Netz verfügbar ist. Scans werden nicht synchronisiert; für Meyer
+1570 zeigt die App nur externe Digitalisat-Links (z. B. UB Leipzig, BSB).
+
+## Voraussetzungen
+
+- Flutter SDK **stable** (entwickelt mit Flutter 3.50.0 / Dart 3.14.0)
+- Für Geräte-Builds: Android SDK bzw. Xcode (nicht Teil dieses Gerüsts)
+- Eine lokale `env.json` mit der öffentlichen Projekt-URL und dem
+  Anon-/Publishable-Key (siehe unten)
+
+## Einrichtung
+
+```bash
+git clone <repo> hema-app
+cd hema-app
+flutter pub get
+cp env.json.example env.json
+# SUPABASE_URL und SUPABASE_ANON_KEY eintragen. Die Datei ist gitignored.
+```
+
+`env.json`:
+
+```json
+{
+  "SUPABASE_URL": "https://YOUR_PROJECT.supabase.co",
+  "SUPABASE_ANON_KEY": "YOUR_ANON_OR_PUBLISHABLE_KEY"
+}
+```
+
+Schlüssel niemals im Quellcode hartkodieren. Die App liest sie über
+`--dart-define-from-file=env.json` oder über die Umgebungsvariablen
+`SUPABASE_URL` und `SUPABASE_ANON_KEY`.
+
+## Starten
+
+```bash
+flutter run --dart-define-from-file=env.json
+# oder
+./tool/run_dev.sh
+```
+
+In VS Code/Cursor liegt eine Launch-Konfiguration unter
+`.vscode/launch.json`.
+
+Ohne gültige Credentials startet die App im lokalen Modus (leerer
+Katalog, bereits angelegte Trainingseinheiten bleiben erhalten).
+
+## Tests und Analyse
+
+```bash
+flutter analyze
+flutter test
+# Live-Sync (nur lesend) gegen die echte Datenbank:
+flutter test test/content_sync_readonly_test.dart --name "read-only"
+```
+
+Der Sync-Test lädt `env.json` bzw. die Umgebungsvariablen, zieht die
+öffentlichen Content-Tabellen per Anon-Key (RLS) und schreibt die
+Zählwerte nach `docs/screenshots/sync_report.json`.
+
+## Optionaler Web-Smoke-Test
+
+```bash
+flutter build web
+# Für einen Lauf mit Sync:
+# flutter build web --dart-define-from-file=env.json
+# und sqlite3.wasm plus drift_worker.js nach web/ legen
+# (siehe https://drift.simonbinder.eu/platforms/web/).
+```
+
+Ein Linux-Desktop- oder Debug-APK-Build setzt clang/CMake/ninja bzw.
+JDK plus Android-SDK voraus.
+
+`flutter analyze` kann unter Flutter 3.50 Hinweise ausgeben, dass
+`package:flutter/material.dart` zugunsten von `package:material_ui`
+veraltet sei. Das sind Infos, keine Fehler.
+
+## Architektur
+
+```
+lib/
+  main.dart / app.dart     Start, ProviderScope, MaterialApp.router
+  config/app_config.dart   URL + Anon-Key aus dart-define / Umgebung
+  l10n/                    ARB DE + EN (flutter gen-l10n)
+  routing/app_router.dart  go_router, Bottom-Navigation, Detail-Routen
+  data/local/              Drift-Schema, FTS5, lokale Trainingseinheiten
+  data/sync/               ContentMapper + ContentSyncService (Delta)
+  data/repositories/       UI-Leseschicht nur gegen SQLite
+  ui/                      Screens und Pflicht-Widgets (Attribution, KI)
+```
+
+**Navigation** (drei Tabs plus Details):
+
+- `/masters`, `/masters/:id`
+- `/sources`, `/sources/works/:id`, `/sources/techniques`, `/sources/techniques/:id`
+- `/training`
+
+**Sync.** `content_sync_state.content_version` wird mit einem lokalen
+Wasserzeichen verglichen. Es werden nur Zeilen mit größerer
+`content_version` geholt und per Upsert in Drift geschrieben. Danach
+werden die FTS5-Indizes für Passagen und Techniken neu aufgebaut.
+Nicht synchronisiert: `manuscript_pages`, `scan_packages`, `media_assets`
+und nutzereigene Tabellen.
+
+**Pflichtregeln in der UI.** Jeder Datensatz zeigt Quelle und Lizenz
+(`AttributionWidget`: Urheber, Lizenz, Link). KI-/redaktionelle Texte
+mit `is_ai_generated` oder `review_status = unreviewed` tragen den
+sichtbaren Hinweis „KI-generiert / ungeprüft“.
+
+**Training.** Einheiten entstehen lokal in Drift und funktionieren
+offline. Eine Synchronisation nach `training_sessions` ist vorbereitet
+(`pendingRemoteSync`), setzt aber ein späteres Login voraus. Auth ist
+derzeit ein Platzhalter.
+
+## Bekannte Lücken des Gerüsts
+
+- Keine Tombstones: gelöschte Remote-Zeilen bleiben lokal liegen, bis
+  ein Force-Sync die Tabellen ersetzt (aktuell nur Upsert).
+- Auth und Upload von Trainingseinheiten fehlen.
+- Volltextsuche in der UI ist angebunden, aber noch schlicht.
+- Kein Caching von Scans (gewollt).

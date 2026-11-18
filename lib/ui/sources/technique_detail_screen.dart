@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hema_app/l10n/generated/app_localizations.dart';
+import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/ui/sources/category_labels.dart';
+import 'package:hema_app/ui/widgets/ai_generated_label.dart';
+import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:hema_app/ui/widgets/empty_state.dart';
+
+class TechniqueDetailScreen extends ConsumerWidget {
+  const TechniqueDetailScreen({super.key, required this.techniqueId});
+
+  final String techniqueId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final detail = ref.watch(techniqueDetailProvider(techniqueId));
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.techniqueDetailTitle)),
+      body: detail.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => EmptyState(message: e.toString()),
+        data: (data) {
+          if (data == null) {
+            return EmptyState(message: l10n.emptyTechniques);
+          }
+          final t = data.item;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(
+                t.originalName,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 4),
+              Text('${l10n.originalName}: ${t.originalName}'),
+              Text('${l10n.modernName}: ${t.modernName}'),
+              if (t.weaponName != null) Text('${l10n.filterWeapon}: ${t.weaponName}'),
+              Text('${l10n.filterCategory}: ${categoryLabel(l10n, t.category)}'),
+              const SizedBox(height: 8),
+              AiGeneratedLabel(
+                isAiGenerated: t.isAiGenerated,
+                reviewStatus: t.reviewStatus,
+                customLabel: t.aiLabel,
+              ),
+              if (t.attribution != null)
+                AttributionWidget(attribution: t.attribution!),
+              if (data.description != null && data.description!.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.descriptionLabel,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(data.description!),
+                if (data.translationAttribution != null)
+                  AttributionWidget(
+                    attribution: data.translationAttribution!,
+                  ),
+              ],
+              const SizedBox(height: 16),
+              Text(
+                l10n.citationsTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              if (data.sources.isEmpty) Text(l10n.emptySources),
+              for (final s in data.sources)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          roleLabel(l10n, s.role),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        if (s.passage != null) ...[
+                          if (s.passage!.folioLabel.isNotEmpty)
+                            Text('${l10n.folioLabel} ${s.passage!.folioLabel}'),
+                          if (s.passage!.text != null) Text(s.passage!.text!),
+                          if (s.passage!.attribution != null)
+                            AttributionWidget(
+                              attribution: s.passage!.attribution!,
+                              compact: true,
+                            ),
+                        ],
+                        if (s.note != null && s.note!.isNotEmpty) Text(s.note!),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

@@ -1,0 +1,90 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hema_app/ui/masters/master_detail_screen.dart';
+import 'package:hema_app/ui/masters/masters_list_screen.dart';
+import 'package:hema_app/ui/shell/app_scaffold.dart';
+import 'package:hema_app/ui/sources/sources_hub_screen.dart';
+import 'package:hema_app/ui/sources/technique_detail_screen.dart';
+import 'package:hema_app/ui/sources/techniques_list_screen.dart';
+import 'package:hema_app/ui/sources/work_detail_screen.dart';
+import 'package:hema_app/ui/training/training_list_screen.dart';
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/masters',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AppScaffold(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/masters',
+                name: 'masters',
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: MastersListScreen(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    name: 'master-detail',
+                    builder: (context, state) => MasterDetailScreen(
+                      masterId: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/sources',
+                name: 'sources',
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: SourcesHubScreen(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'works/:id',
+                    name: 'work-detail',
+                    builder: (context, state) => WorkDetailScreen(
+                      workId: state.pathParameters['id']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'techniques',
+                    name: 'techniques',
+                    builder: (context, state) => const TechniquesListScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        name: 'technique-detail',
+                        builder: (context, state) => TechniqueDetailScreen(
+                          techniqueId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/training',
+                name: 'training',
+                pageBuilder: (context, state) => const NoTransitionPage(
+                  child: TrainingListScreen(),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});

@@ -1,0 +1,578 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HEMA'**
+  String get appTitle;
+
+  /// No description provided for @tabMasters.
+  ///
+  /// In en, this message translates to:
+  /// **'Masters'**
+  String get tabMasters;
+
+  /// No description provided for @tabSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources / Techniques'**
+  String get tabSources;
+
+  /// No description provided for @tabTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get tabTraining;
+
+  /// No description provided for @mastersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Masters'**
+  String get mastersTitle;
+
+  /// No description provided for @masterDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Master'**
+  String get masterDetailTitle;
+
+  /// No description provided for @worksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Works'**
+  String get worksTitle;
+
+  /// No description provided for @workDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get workDetailTitle;
+
+  /// No description provided for @passagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passages'**
+  String get passagesTitle;
+
+  /// No description provided for @techniquesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Techniques'**
+  String get techniquesTitle;
+
+  /// No description provided for @techniqueDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technique'**
+  String get techniqueDetailTitle;
+
+  /// No description provided for @trainingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get trainingTitle;
+
+  /// No description provided for @newSession.
+  ///
+  /// In en, this message translates to:
+  /// **'New session'**
+  String get newSession;
+
+  /// No description provided for @createSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Create session'**
+  String get createSession;
+
+  /// No description provided for @sessionTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sessionTitleLabel;
+
+  /// No description provided for @sessionNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get sessionNotesLabel;
+
+  /// No description provided for @sessionCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Session saved locally'**
+  String get sessionCreated;
+
+  /// No description provided for @emptyMasters.
+  ///
+  /// In en, this message translates to:
+  /// **'No masters on this device yet. Synchronize to load the catalogue.'**
+  String get emptyMasters;
+
+  /// No description provided for @emptyWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'No works on this device yet. Synchronize to load the catalogue.'**
+  String get emptyWorks;
+
+  /// No description provided for @emptyTechniques.
+  ///
+  /// In en, this message translates to:
+  /// **'No techniques on this device yet. Synchronize to load the catalogue.'**
+  String get emptyTechniques;
+
+  /// No description provided for @emptyPassages.
+  ///
+  /// In en, this message translates to:
+  /// **'No passages stored for this work.'**
+  String get emptyPassages;
+
+  /// No description provided for @emptyTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'No training sessions yet. Create one — they are stored locally and work offline.'**
+  String get emptyTraining;
+
+  /// No description provided for @emptySources.
+  ///
+  /// In en, this message translates to:
+  /// **'No source citations for this technique.'**
+  String get emptySources;
+
+  /// No description provided for @filterWeapon.
+  ///
+  /// In en, this message translates to:
+  /// **'Weapon'**
+  String get filterWeapon;
+
+  /// No description provided for @filterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get filterCategory;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @attributionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Source and licence'**
+  String get attributionTitle;
+
+  /// No description provided for @authorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get authorLabel;
+
+  /// No description provided for @licenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get licenseLabel;
+
+  /// No description provided for @sourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get sourceLabel;
+
+  /// No description provided for @openLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get openLink;
+
+  /// No description provided for @openScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open scan (external)'**
+  String get openScan;
+
+  /// No description provided for @scanLinksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digitized copies'**
+  String get scanLinksTitle;
+
+  /// No description provided for @aiGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated'**
+  String get aiGenerated;
+
+  /// No description provided for @aiUnreviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated / unreviewed'**
+  String get aiUnreviewed;
+
+  /// No description provided for @originalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical name'**
+  String get originalName;
+
+  /// No description provided for @modernName.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern name'**
+  String get modernName;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get descriptionLabel;
+
+  /// No description provided for @biographyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Biography'**
+  String get biographyLabel;
+
+  /// No description provided for @datingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dating'**
+  String get datingLabel;
+
+  /// No description provided for @shelfmarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelfmark'**
+  String get shelfmarkLabel;
+
+  /// No description provided for @folioLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folio'**
+  String get folioLabel;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get roleLabel;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronize'**
+  String get syncNow;
+
+  /// No description provided for @syncInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronizing…'**
+  String get syncInProgress;
+
+  /// No description provided for @syncUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue is up to date (version {version})'**
+  String syncUpToDate(int version);
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronized {rows} records (version {version})'**
+  String syncDone(int rows, int version);
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization failed'**
+  String get syncFailed;
+
+  /// No description provided for @syncOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Showing the last local snapshot.'**
+  String get syncOfflineHint;
+
+  /// No description provided for @configMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase is not configured. Pass --dart-define-from-file=env.json or add SUPABASE_URL and SUPABASE_ANON_KEY.'**
+  String get configMissing;
+
+  /// No description provided for @authPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in will follow in a later step. Training sessions are saved on this device.'**
+  String get authPlaceholder;
+
+  /// No description provided for @authSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get authSignedOut;
+
+  /// No description provided for @yearsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{birth}–{death}'**
+  String yearsLabel(String birth, String death);
+
+  /// No description provided for @primaryExemplar.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get primaryExemplar;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHint;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @offlineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offlineBadge;
+
+  /// No description provided for @localOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored locally'**
+  String get localOnly;
+
+  /// No description provided for @worksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Works'**
+  String get worksSection;
+
+  /// No description provided for @techniquesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Techniques'**
+  String get techniquesSection;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @categoryHau.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut (Hau)'**
+  String get categoryHau;
+
+  /// No description provided for @categoryStueck.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece (Stück)'**
+  String get categoryStueck;
+
+  /// No description provided for @categoryLeger.
+  ///
+  /// In en, this message translates to:
+  /// **'Guard (Leger)'**
+  String get categoryLeger;
+
+  /// No description provided for @categoryVersetzen.
+  ///
+  /// In en, this message translates to:
+  /// **'Displacement'**
+  String get categoryVersetzen;
+
+  /// No description provided for @categoryBruch.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get categoryBruch;
+
+  /// No description provided for @categoryStich.
+  ///
+  /// In en, this message translates to:
+  /// **'Thrust'**
+  String get categoryStich;
+
+  /// No description provided for @categoryHandarbeit.
+  ///
+  /// In en, this message translates to:
+  /// **'Handwork'**
+  String get categoryHandarbeit;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @roleDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition'**
+  String get roleDefinition;
+
+  /// No description provided for @roleApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get roleApplication;
+
+  /// No description provided for @roleMention.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention'**
+  String get roleMention;
+
+  /// No description provided for @citationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Source citations'**
+  String get citationsTitle;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['de', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

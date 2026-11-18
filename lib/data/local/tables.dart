@@ -1,0 +1,320 @@
+import 'package:drift/drift.dart';
+
+/// Local copies of the public content tables. Column names follow the
+/// Supabase schema so delta sync can map rows 1:1.
+class Attributions extends Table {
+  TextColumn get id => text()();
+  TextColumn get sourceName => text()();
+  TextColumn get sourceUrl => text().nullable()();
+  TextColumn get author => text().nullable()();
+  TextColumn get licenseCode => text()();
+  TextColumn get licenseUrl => text().nullable()();
+  DateTimeColumn get retrievedAt => dateTime().nullable()();
+  TextColumn get attributionText => text().nullable()();
+  TextColumn get modifications => text().nullable()();
+  TextColumn get approvalStatus => text()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Archives extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get city => text().nullable()();
+  TextColumn get country => text().nullable()();
+  TextColumn get website => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Traditions extends Table {
+  TextColumn get id => text()();
+  TextColumn get slug => text()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TraditionTranslations extends Table {
+  TextColumn get id => text()();
+  TextColumn get traditionId => text()();
+  TextColumn get lang => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Weapons extends Table {
+  TextColumn get id => text()();
+  TextColumn get slug => text()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class WeaponTranslations extends Table {
+  TextColumn get id => text()();
+  TextColumn get weaponId => text()();
+  TextColumn get lang => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Masters extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get nameVariants => text().nullable()();
+  TextColumn get birth => text().nullable()();
+  TextColumn get death => text().nullable()();
+  TextColumn get traditionId => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class MasterTranslations extends Table {
+  TextColumn get id => text()();
+  TextColumn get masterId => text()();
+  TextColumn get lang => text()();
+  TextColumn get bio => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Manuscripts extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get shelfmark => text().nullable()();
+  TextColumn get archiveId => text().nullable()();
+  TextColumn get dating => text().nullable()();
+  TextColumn get originalLanguage => text().nullable()();
+  TextColumn get masterId => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class ManuscriptTranslations extends Table {
+  TextColumn get id => text()();
+  TextColumn get manuscriptId => text()();
+  TextColumn get lang => text()();
+  TextColumn get title => text().nullable()();
+  TextColumn get description => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TextPassages extends Table {
+  TextColumn get id => text()();
+  TextColumn get manuscriptId => text()();
+  TextColumn get folioStart => text().nullable()();
+  TextColumn get folioEnd => text().nullable()();
+  IntColumn get sortOrder => integer()();
+  TextColumn get originalText => text().nullable()();
+  TextColumn get transcription => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class PassageTranslations extends Table {
+  TextColumn get id => text()();
+  TextColumn get passageId => text()();
+  TextColumn get lang => text()();
+  TextColumn get translatedText => text().named('text')();
+  TextColumn get translator => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Scan *files* are not synced. This table only stores verified external
+/// archive links (e.g. Meyer 1570 at UB Leipzig / BSB).
+class DigitalExemplars extends Table {
+  TextColumn get id => text()();
+  TextColumn get manuscriptId => text()();
+  TextColumn get archiveId => text().nullable()();
+  TextColumn get shelfmark => text().nullable()();
+  TextColumn get archiveOriginalUrl => text()();
+  TextColumn get iiifManifestUrl => text().nullable()();
+  TextColumn get licenseCode => text().nullable()();
+  TextColumn get licenseUrl => text().nullable()();
+  BoolColumn get isPrimary => boolean().withDefault(const Constant(false))();
+  TextColumn get notes => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Techniques extends Table {
+  TextColumn get id => text()();
+  TextColumn get weaponId => text().nullable()();
+  TextColumn get category => text()();
+  TextColumn get slug => text()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+  TextColumn get originalName => text().nullable()();
+  TextColumn get nameVariants => text().nullable()();
+  TextColumn get reviewStatus => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TechniqueTranslations extends Table {
+  TextColumn get id => text()();
+  TextColumn get techniqueId => text()();
+  TextColumn get lang => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+  BoolColumn get isAiGenerated => boolean().withDefault(const Constant(false))();
+  TextColumn get reviewStatus => text().nullable()();
+  TextColumn get generator => text().nullable()();
+  TextColumn get label => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TechniqueSources extends Table {
+  TextColumn get id => text()();
+  TextColumn get techniqueId => text()();
+  TextColumn get passageId => text().nullable()();
+  TextColumn get pageId => text().nullable()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+  TextColumn get role => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class GlossaryTerms extends Table {
+  TextColumn get id => text()();
+  TextColumn get slug => text()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+  TextColumn get originalName => text().nullable()();
+  TextColumn get reviewStatus => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class GlossaryTranslations extends Table {
+  TextColumn get id => text()();
+  TextColumn get termId => text()();
+  TextColumn get lang => text()();
+  TextColumn get term => text()();
+  TextColumn get definition => text().nullable()();
+  TextColumn get attributionId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+  BoolColumn get isAiGenerated => boolean().withDefault(const Constant(false))();
+  TextColumn get reviewStatus => text().nullable()();
+  TextColumn get generator => text().nullable()();
+  TextColumn get label => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Local watermark for delta sync against `content_sync_state`.
+class LocalSyncMeta extends Table {
+  IntColumn get id => integer()();
+  IntColumn get lastContentVersion => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastSyncAt => dateTime().nullable()();
+  TextColumn get lastError => text().nullable()();
+  IntColumn get lastRowCount => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Training sessions live on-device first. Remote push to
+/// `training_sessions` is optional and only happens after login.
+class LocalTrainingSessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get remoteId => text().nullable()();
+  BoolColumn get pendingRemoteSync =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

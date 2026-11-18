@@ -1,0 +1,247 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get appTitle => 'HEMA';
+
+  @override
+  String get tabMasters => 'Meister';
+
+  @override
+  String get tabSources => 'Quellen / Techniken';
+
+  @override
+  String get tabTraining => 'Training';
+
+  @override
+  String get mastersTitle => 'Meister';
+
+  @override
+  String get masterDetailTitle => 'Meister';
+
+  @override
+  String get worksTitle => 'Werke';
+
+  @override
+  String get workDetailTitle => 'Werk';
+
+  @override
+  String get passagesTitle => 'Passagen';
+
+  @override
+  String get techniquesTitle => 'Techniken';
+
+  @override
+  String get techniqueDetailTitle => 'Technik';
+
+  @override
+  String get trainingTitle => 'Training';
+
+  @override
+  String get newSession => 'Neue Einheit';
+
+  @override
+  String get createSession => 'Einheit anlegen';
+
+  @override
+  String get sessionTitleLabel => 'Titel';
+
+  @override
+  String get sessionNotesLabel => 'Notizen';
+
+  @override
+  String get sessionCreated => 'Einheit lokal gespeichert';
+
+  @override
+  String get emptyMasters =>
+      'Noch keine Meister auf diesem Gerät. Synchronisiere, um den Katalog zu laden.';
+
+  @override
+  String get emptyWorks =>
+      'Noch keine Werke auf diesem Gerät. Synchronisiere, um den Katalog zu laden.';
+
+  @override
+  String get emptyTechniques =>
+      'Noch keine Techniken auf diesem Gerät. Synchronisiere, um den Katalog zu laden.';
+
+  @override
+  String get emptyPassages =>
+      'Für dieses Werk sind keine Passagen gespeichert.';
+
+  @override
+  String get emptyTraining =>
+      'Noch keine Trainingseinheiten. Lege eine an – sie bleiben lokal gespeichert und funktionieren offline.';
+
+  @override
+  String get emptySources => 'Keine Belegstellen für diese Technik.';
+
+  @override
+  String get filterWeapon => 'Waffe';
+
+  @override
+  String get filterCategory => 'Kategorie';
+
+  @override
+  String get filterAll => 'Alle';
+
+  @override
+  String get attributionTitle => 'Quelle und Lizenz';
+
+  @override
+  String get authorLabel => 'Urheber';
+
+  @override
+  String get licenseLabel => 'Lizenz';
+
+  @override
+  String get sourceLabel => 'Quelle';
+
+  @override
+  String get openLink => 'Link öffnen';
+
+  @override
+  String get openScan => 'Scan öffnen (extern)';
+
+  @override
+  String get scanLinksTitle => 'Digitalisate';
+
+  @override
+  String get aiGenerated => 'KI-generiert';
+
+  @override
+  String get aiUnreviewed => 'KI-generiert / ungeprüft';
+
+  @override
+  String get originalName => 'Historischer Name';
+
+  @override
+  String get modernName => 'Moderner Name';
+
+  @override
+  String get descriptionLabel => 'Beschreibung';
+
+  @override
+  String get biographyLabel => 'Lebenslauf';
+
+  @override
+  String get datingLabel => 'Datierung';
+
+  @override
+  String get shelfmarkLabel => 'Signatur';
+
+  @override
+  String get folioLabel => 'Folio';
+
+  @override
+  String get roleLabel => 'Rolle';
+
+  @override
+  String get syncNow => 'Synchronisieren';
+
+  @override
+  String get syncInProgress => 'Synchronisiere …';
+
+  @override
+  String syncUpToDate(int version) {
+    return 'Katalog ist aktuell (Version $version)';
+  }
+
+  @override
+  String syncDone(int rows, int version) {
+    return '$rows Datensätze synchronisiert (Version $version)';
+  }
+
+  @override
+  String get syncFailed => 'Synchronisation fehlgeschlagen';
+
+  @override
+  String get syncOfflineHint =>
+      'Keine Verbindung. Zeige den letzten lokalen Stand.';
+
+  @override
+  String get configMissing =>
+      'Supabase ist nicht konfiguriert. Übergib --dart-define-from-file=env.json oder setze SUPABASE_URL und SUPABASE_ANON_KEY.';
+
+  @override
+  String get authPlaceholder =>
+      'Die Anmeldung folgt in einem späteren Schritt. Trainingseinheiten werden auf diesem Gerät gespeichert.';
+
+  @override
+  String get authSignedOut => 'Nicht angemeldet';
+
+  @override
+  String yearsLabel(String birth, String death) {
+    return '$birth–$death';
+  }
+
+  @override
+  String get primaryExemplar => 'Primär';
+
+  @override
+  String get searchHint => 'Suchen';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get offlineBadge => 'Offline';
+
+  @override
+  String get localOnly => 'Nur lokal gespeichert';
+
+  @override
+  String get worksSection => 'Werke';
+
+  @override
+  String get techniquesSection => 'Techniken';
+
+  @override
+  String get seeAll => 'Alle anzeigen';
+
+  @override
+  String get categoryHau => 'Hau';
+
+  @override
+  String get categoryStueck => 'Stück';
+
+  @override
+  String get categoryLeger => 'Leger / Hut';
+
+  @override
+  String get categoryVersetzen => 'Versetzen';
+
+  @override
+  String get categoryBruch => 'Bruch';
+
+  @override
+  String get categoryStich => 'Stich';
+
+  @override
+  String get categoryHandarbeit => 'Handarbeit';
+
+  @override
+  String get categoryOther => 'Sonstiges';
+
+  @override
+  String get roleDefinition => 'Definition';
+
+  @override
+  String get roleApplication => 'Anwendung';
+
+  @override
+  String get roleMention => 'Erwähnung';
+
+  @override
+  String get citationsTitle => 'Belegstellen';
+}
