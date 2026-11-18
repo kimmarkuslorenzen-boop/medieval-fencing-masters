@@ -46,16 +46,40 @@
   "syncNow": "Synchronize",
   "syncInProgress": "Synchronizing…",
   "syncUpToDate": "Catalogue is up to date (version {version})",
-  "@syncUpToDate": {"placeholders": {"version": {"type": "int"}}},
+  "@syncUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
   "syncDone": "Synchronized {rows} records (version {version})",
-  "@syncDone": {"placeholders": {"rows": {"type": "int"}, "version": {"type": "int"}}},
+  "@syncDone": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "version": {
+        "type": "int"
+      }
+    }
+  },
   "syncFailed": "Synchronization failed",
   "syncOfflineHint": "No connection. Showing the last local snapshot.",
   "configMissing": "Supabase is not configured. Pass --dart-define-from-file=env.json or add SUPABASE_URL and SUPABASE_ANON_KEY.",
   "authPlaceholder": "Sign-in will follow in a later step. Training sessions are saved on this device.",
   "authSignedOut": "Not signed in",
   "yearsLabel": "{birth}–{death}",
-  "@yearsLabel": {"placeholders": {"birth": {"type": "String"}, "death": {"type": "String"}}},
+  "@yearsLabel": {
+    "placeholders": {
+      "birth": {
+        "type": "String"
+      },
+      "death": {
+        "type": "String"
+      }
+    }
+  },
   "primaryExemplar": "Primary",
   "searchHint": "Search",
   "cancel": "Cancel",
@@ -76,5 +100,50 @@
   "roleDefinition": "Definition",
   "roleApplication": "Application",
   "roleMention": "Mention",
-  "citationsTitle": "Source citations"
+  "citationsTitle": "Source citations",
+  "accountTitle": "Account",
+  "login": "Sign in",
+  "register": "Register",
+  "logout": "Sign out",
+  "magicLink": "Magic link",
+  "sendMagicLink": "Send magic link",
+  "forgotPassword": "Forgot password?",
+  "sendResetEmail": "Send reset email",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "passwordConfirmLabel": "Confirm password",
+  "passwordMismatch": "The passwords do not match.",
+  "newPasswordLabel": "Choose a new password",
+  "savePassword": "Save password",
+  "passwordUpdated": "Password updated.",
+  "loginSuccess": "Signed in.",
+  "registerSuccess": "Account created. Check your inbox if a confirmation email was sent.",
+  "magicLinkSent": "If the address is valid, a sign-in link is on its way.",
+  "resetEmailSent": "If the address is valid, a reset link is on its way.",
+  "authSignedIn": "Signed in. Training sessions can sync to the cloud.",
+  "authOfflineHint": "Without an account the app keeps working offline. Sessions stay on this device until you sign in.",
+  "trainingSyncInProgress": "Syncing training sessions…",
+  "trainingSyncFailed": "Training sync failed",
+  "trainingSyncDone": "Training sync: {uploaded} uploaded, {downloaded} downloaded",
+  "@trainingSyncDone": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "downloaded": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHintFull": "Search techniques and passages",
+  "searchEmptyPrompt": "Search techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.",
+  "searchNoResults": "No results for “{query}”.",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTitle": "Search"
 }

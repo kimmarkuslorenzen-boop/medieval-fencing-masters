@@ -18,7 +18,7 @@ class SourcesHubScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.tabSources),
-        actions: const [SyncActionButton(), AuthPlaceholderButton()],
+        actions: const [SearchButton(), SyncActionButton(), AccountButton()],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -89,30 +89,31 @@ class SyncActionButton extends ConsumerWidget {
   }
 }
 
-class AuthPlaceholderButton extends StatelessWidget {
-  const AuthPlaceholderButton({super.key});
+class AccountButton extends ConsumerWidget {
+  const AccountButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider);
+    return IconButton(
+      tooltip: user == null ? l10n.authSignedOut : l10n.accountTitle,
+      icon: Icon(user == null ? Icons.person_off_outlined : Icons.person),
+      onPressed: () => context.push('/account'),
+    );
+  }
+}
+
+class SearchButton extends StatelessWidget {
+  const SearchButton({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return IconButton(
-      tooltip: l10n.authSignedOut,
-      icon: const Icon(Icons.person_off_outlined),
-      onPressed: () {
-        showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.authSignedOut),
-            content: Text(l10n.authPlaceholder),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.cancel),
-              ),
-            ],
-          ),
-        );
-      },
+      tooltip: l10n.searchTitle,
+      icon: const Icon(Icons.search),
+      onPressed: () => context.push('/search'),
     );
   }
 }

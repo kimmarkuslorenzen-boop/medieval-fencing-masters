@@ -331,4 +331,109 @@ class ContentRepository {
   Stream<List<Master>> watchMasters() =>
       (_db.select(_db.masters)..orderBy([(t) => OrderingTerm.asc(t.name)]))
           .watch();
+
+
+  Future<SearchResults> search(String query, {String lang = 'de', int limit = 40}) async {
+    final q = query.trim();
+    if (q.isEmpty) return SearchResults(query: q);
+    final techIds = await _db.searchTechniqueIds(q, limit: limit);
+    final passageIds = await _db.searchPassageIds(q, limit: limit);
+    final techniques = <SearchHit>[];
+    for (final id in techIds) {
+      final item = await getTechnique(id, lang: lang);
+      if (item == null) continue;
+      final body = [
+        item.item.originalName,
+        item.item.modernName,
+        item.description ?? '',
+      ].join('\n');
+      final snip = HemaDatabase.historicalText.snippet(body, q);
+      techniques.add(
+        SearchHit(
+          kind: SearchHitKind.technique,
+          id: item.item.id,
+          title: item.item.originalName,
+          subtitle: [
+            item.item.modernName,
+            if (item.item.weaponName != null) item.item.weaponName!,
+            item.item.category,
+          ].join(' · '),
+          snippet: snip.text,
+          isAiGenerated: item.item.isAiGenerated,
+          reviewStatus: item.item.reviewStatus,
+          aiLabel: item.item.aiLabel,
+          attribution: item.item.attribution ?? item.translationAttribution,
+        ),
+      );
+    }
+    final passages = <SearchHit>[];
+    for (final id in passageIds) {
+      final row = await (_db.select(_db.textPassages)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (row == null) continue;
+      final view = await _passageView(row, lang);
+      final work = await (_db.select(_db.manuscripts)
+            ..where((t) => t.id.equals(row.manuscriptId)))
+          .getSingleOrNull();
+      final text = view.text ?? '';
+      final snip = HemaDatabase.historicalText.snippet(text, q);
+      passages.add(
+        SearchHit(
+          kind: SearchHitKind.passage,
+          id: view.id,
+          title: work?.title ?? view.folioLabel,
+          folio: view.folioLabel,
+          workTitle: work?.title,
+          workId: row.manuscriptId,
+          snippet: snip.text,
+          attribution: view.attribution,
+        ),
+      );
+    }
+    return SearchResults(query: q, techniques: techniques, passages: passages);
+  }
+
+  Future<void> updateTrainingSession(LocalTrainingSession session) async {
+    await (_db.update(_db.localTrainingSessions)
+          ..where((t) => t.id.equals(session.id)))
+        .write(
+          LocalTrainingSessionsCompanion(
+            title: Value(session.title),
+            startedAt: Value(session.startedAt),
+            endedAt: Value(session.endedAt),
+            notes: Value(session.notes),
+            pendingRemoteSync: const Value(true),
+            pendingRemoteDelete: const Value(false),
+            updatedAt: Value(DateTime.now().toUtc()),
+          ),
+        );
+  }
+
+  Future<void> deleteTrainingSession(String id) async {
+    final row = await (_db.select(_db.localTrainingSessions)
+          ..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return;
+    if (row.remoteId == null && !row.pendingRemoteSync) {
+      await (_db.delete(_db.localSessionEntries)
+            ..where((t) => t.sessionId.equals(id)))
+          .go();
+      await (_db.delete(_db.localTrainingSessions)..where((t) => t.id.equals(id)))
+          .go();
+      return;
+    }
+    await (_db.update(_db.localTrainingSessions)..where((t) => t.id.equals(id)))
+        .write(
+          LocalTrainingSessionsCompanion(
+            pendingRemoteDelete: const Value(true),
+            pendingRemoteSync: const Value(false),
+            updatedAt: Value(DateTime.now().toUtc()),
+          ),
+        );
+  }
+
+  Future<List<LocalTrainingSession>> listVisibleTrainingSessions() async {
+    final all = await listTrainingSessions();
+    return all.where((s) => !s.pendingRemoteDelete).toList();
+  }
 }

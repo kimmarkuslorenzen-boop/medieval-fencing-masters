@@ -17,7 +17,7 @@ class TrainingListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.trainingTitle),
-        actions: const [AuthPlaceholderButton()],
+        actions: const [SearchButton(), AccountButton()],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openCreateDialog(context, ref),
@@ -107,6 +107,7 @@ class TrainingListScreen extends ConsumerWidget {
             notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
           );
       ref.invalidate(trainingSessionsProvider);
+      await ref.read(trainingSyncControllerProvider.notifier).sync();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.sessionCreated)),

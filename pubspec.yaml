@@ -26,6 +26,7 @@ dependencies:
   intl: ^0.20.3
   collection: ^1.19.1
   supabase: ^2.16.5
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:

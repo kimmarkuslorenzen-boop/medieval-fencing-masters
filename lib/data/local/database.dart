@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:hema_app/data/local/connection.dart';
 import 'package:hema_app/data/local/tables.dart';
+import 'package:hema_app/data/search/historical_text.dart';
 
 part 'database.g.dart';
 
@@ -26,6 +27,7 @@ part 'database.g.dart';
     GlossaryTranslations,
     LocalSyncMeta,
     LocalTrainingSessions,
+    LocalSessionEntries,
   ],
 )
 class HemaDatabase extends _$HemaDatabase {
@@ -33,21 +35,16 @@ class HemaDatabase extends _$HemaDatabase {
 
   HemaDatabase.forExecutor(super.e);
 
+  static const historicalText = HistoricalText();
+
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
-          await customStatement(
-            "CREATE VIRTUAL TABLE IF NOT EXISTS passages_fts USING fts5("
-            "passage_id UNINDEXED, text, tokenize = 'unicode61');",
-          );
-          await customStatement(
-            "CREATE VIRTUAL TABLE IF NOT EXISTS techniques_fts USING fts5("
-            "technique_id UNINDEXED, text, tokenize = 'unicode61');",
-          );
+          await _createFts();
           await into(localSyncMeta).insert(
             const LocalSyncMetaCompanion(
               id: Value(1),
@@ -55,8 +52,27 @@ class HemaDatabase extends _$HemaDatabase {
             ),
           );
         },
-        onUpgrade: (m, from, to) async {},
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(
+              localTrainingSessions,
+              localTrainingSessions.pendingRemoteDelete,
+            );
+            await m.createTable(localSessionEntries);
+          }
+        },
       );
+
+  Future<void> _createFts() async {
+    await customStatement(
+      "CREATE VIRTUAL TABLE IF NOT EXISTS passages_fts USING fts5("
+      "passage_id UNINDEXED, text, tokenize = 'unicode61');",
+    );
+    await customStatement(
+      "CREATE VIRTUAL TABLE IF NOT EXISTS techniques_fts USING fts5("
+      "technique_id UNINDEXED, text, tokenize = 'unicode61');",
+    );
+  }
 
   Future<LocalSyncMetaData> readSyncMeta() async {
     final row = await (select(localSyncMeta)..where((t) => t.id.equals(1)))
@@ -88,54 +104,68 @@ class HemaDatabase extends _$HemaDatabase {
   }
 
   Future<void> rebuildFts() async {
+    await _createFts();
     await customStatement('DELETE FROM passages_fts;');
-    await customStatement(
-      "INSERT INTO passages_fts(passage_id, text) "
-      "SELECT id, coalesce(transcription, original_text, '') FROM text_passages;",
-    );
+    final passages = await select(textPassages).get();
+    for (final p in passages) {
+      final raw = (p.transcription ?? p.originalText ?? '').trim();
+      if (raw.isEmpty) continue;
+      await customInsert(
+        'INSERT INTO passages_fts(passage_id, text) VALUES (?, ?)',
+        variables: [
+          Variable.withString(p.id),
+          Variable.withString(historicalText.indexDocument(raw)),
+        ],
+      );
+    }
     await customStatement('DELETE FROM techniques_fts;');
-    await customStatement(
-      "INSERT INTO techniques_fts(technique_id, text) "
-      "SELECT t.id, trim("
-      "coalesce(t.original_name, '') || ' ' || "
-      "coalesce(t.name_variants, '') || ' ' || "
-      "coalesce(t.slug, '') || ' ' || "
-      "coalesce(group_concat(tr.name || ' ' || coalesce(tr.description, '')), '')"
-      ") FROM techniques t "
-      "LEFT JOIN technique_translations tr ON tr.technique_id = t.id "
-      "GROUP BY t.id;",
-    );
+    final techs = await select(techniques).get();
+    for (final t in techs) {
+      final trans = await (select(techniqueTranslations)
+            ..where((x) => x.techniqueId.equals(t.id)))
+          .get();
+      final buf = StringBuffer()
+        ..write(t.originalName ?? '')
+        ..write(' ')
+        ..write(t.nameVariants ?? '')
+        ..write(' ')
+        ..write(t.slug);
+      for (final tr in trans) {
+        buf
+          ..write(' ')
+          ..write(tr.name)
+          ..write(' ')
+          ..write(tr.description ?? '');
+      }
+      await customInsert(
+        'INSERT INTO techniques_fts(technique_id, text) VALUES (?, ?)',
+        variables: [
+          Variable.withString(t.id),
+          Variable.withString(historicalText.indexDocument(buf.toString())),
+        ],
+      );
+    }
   }
 
   Future<List<String>> searchPassageIds(String query, {int limit = 50}) async {
-    final q = query.trim();
-    if (q.isEmpty) return const [];
+    final match = historicalText.ftsQuery(query);
+    if (match == '""') return const [];
     final rows = await customSelect(
       'SELECT passage_id FROM passages_fts WHERE passages_fts MATCH ? LIMIT ?',
-      variables: [Variable.withString(_ftsQuery(q)), Variable.withInt(limit)],
+      variables: [Variable.withString(match), Variable.withInt(limit)],
       readsFrom: {textPassages},
     ).get();
     return rows.map((r) => r.read<String>('passage_id')).toList();
   }
 
   Future<List<String>> searchTechniqueIds(String query, {int limit = 50}) async {
-    final q = query.trim();
-    if (q.isEmpty) return const [];
+    final match = historicalText.ftsQuery(query);
+    if (match == '""') return const [];
     final rows = await customSelect(
       'SELECT technique_id FROM techniques_fts WHERE techniques_fts MATCH ? LIMIT ?',
-      variables: [Variable.withString(_ftsQuery(q)), Variable.withInt(limit)],
+      variables: [Variable.withString(match), Variable.withInt(limit)],
       readsFrom: {techniques},
     ).get();
     return rows.map((r) => r.read<String>('technique_id')).toList();
-  }
-
-  static String _ftsQuery(String raw) {
-    final token = raw.replaceAll(RegExp(r'[^\wÄÖÜäöüß\-]+', unicode: true), ' ').trim();
-    if (token.isEmpty) return '""';
-    return token
-        .split(RegExp(r'\s+'))
-        .where((t) => t.isNotEmpty)
-        .map((t) => '$t*')
-        .join(' AND ');
   }
 }

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +8,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/routing/app_router.dart';
 import 'package:hema_app/theme/app_theme.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class HemaApp extends ConsumerStatefulWidget {
   const HemaApp({
@@ -20,16 +24,65 @@ class HemaApp extends ConsumerStatefulWidget {
   ConsumerState<HemaApp> createState() => _HemaAppState();
 }
 
-class _HemaAppState extends ConsumerState<HemaApp> {
+bool _inWidgetTest() {
+  return WidgetsBinding.instance.runtimeType
+      .toString()
+      .contains('TestWidgetsFlutterBinding');
+}
+
+class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+  ProviderSubscription<AsyncValue<AuthState?>>? _authSub;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final service = ref.read(contentSyncServiceProvider);
       if (service != null) {
         ref.read(syncControllerProvider.notifier).sync();
       }
+      ref.read(trainingSyncControllerProvider.notifier).sync();
+      _authSub = ref.listenManual<AsyncValue<AuthState?>>(
+        authStateProvider,
+        (previous, next) {
+          final event = next.asData?.value?.event;
+          if (event == AuthChangeEvent.signedIn ||
+              event == AuthChangeEvent.tokenRefreshed ||
+              event == AuthChangeEvent.userUpdated) {
+            ref.read(trainingSyncControllerProvider.notifier).sync();
+          }
+        },
+      );
+      if (_inWidgetTest()) return;
+      _connectivitySub = Connectivity().onConnectivityChanged.listen(
+        (results) {
+          final online = results.any((r) => r != ConnectivityResult.none);
+          if (online) {
+            ref.read(trainingSyncControllerProvider.notifier).sync();
+          }
+        },
+        onError: (_) {
+          // Missing plugin implementation in widget tests / unsupported targets.
+        },
+      );
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(trainingSyncControllerProvider.notifier).sync();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _connectivitySub?.cancel();
+    _authSub?.close();
+    super.dispose();
   }
 
   @override

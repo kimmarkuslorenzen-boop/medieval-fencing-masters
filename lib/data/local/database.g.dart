@@ -11677,6 +11677,20 @@ class $LocalTrainingSessionsTable extends LocalTrainingSessions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _pendingRemoteDeleteMeta =
+      const VerificationMeta('pendingRemoteDelete');
+  @override
+  late final GeneratedColumn<bool> pendingRemoteDelete = GeneratedColumn<bool>(
+    'pending_remote_delete',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_delete" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -11708,6 +11722,7 @@ class $LocalTrainingSessionsTable extends LocalTrainingSessions
     notes,
     remoteId,
     pendingRemoteSync,
+    pendingRemoteDelete,
     createdAt,
     updatedAt,
   ];
@@ -11771,6 +11786,15 @@ class $LocalTrainingSessionsTable extends LocalTrainingSessions
         ),
       );
     }
+    if (data.containsKey('pending_remote_delete')) {
+      context.handle(
+        _pendingRemoteDeleteMeta,
+        pendingRemoteDelete.isAcceptableOrUnknown(
+          data['pending_remote_delete']!,
+          _pendingRemoteDeleteMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -11824,6 +11848,10 @@ class $LocalTrainingSessionsTable extends LocalTrainingSessions
         DriftSqlType.bool,
         data['${effectivePrefix}pending_remote_sync'],
       )!,
+      pendingRemoteDelete: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_delete'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -11850,6 +11878,7 @@ class LocalTrainingSession extends DataClass
   final String? notes;
   final String? remoteId;
   final bool pendingRemoteSync;
+  final bool pendingRemoteDelete;
   final DateTime createdAt;
   final DateTime updatedAt;
   const LocalTrainingSession({
@@ -11860,6 +11889,7 @@ class LocalTrainingSession extends DataClass
     this.notes,
     this.remoteId,
     required this.pendingRemoteSync,
+    required this.pendingRemoteDelete,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -11879,6 +11909,7 @@ class LocalTrainingSession extends DataClass
       map['remote_id'] = Variable<String>(remoteId);
     }
     map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync);
+    map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -11899,6 +11930,7 @@ class LocalTrainingSession extends DataClass
           ? const Value.absent()
           : Value(remoteId),
       pendingRemoteSync: Value(pendingRemoteSync),
+      pendingRemoteDelete: Value(pendingRemoteDelete),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -11917,6 +11949,9 @@ class LocalTrainingSession extends DataClass
       notes: serializer.fromJson<String?>(json['notes']),
       remoteId: serializer.fromJson<String?>(json['remoteId']),
       pendingRemoteSync: serializer.fromJson<bool>(json['pendingRemoteSync']),
+      pendingRemoteDelete: serializer.fromJson<bool>(
+        json['pendingRemoteDelete'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -11932,6 +11967,7 @@ class LocalTrainingSession extends DataClass
       'notes': serializer.toJson<String?>(notes),
       'remoteId': serializer.toJson<String?>(remoteId),
       'pendingRemoteSync': serializer.toJson<bool>(pendingRemoteSync),
+      'pendingRemoteDelete': serializer.toJson<bool>(pendingRemoteDelete),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -11945,6 +11981,7 @@ class LocalTrainingSession extends DataClass
     Value<String?> notes = const Value.absent(),
     Value<String?> remoteId = const Value.absent(),
     bool? pendingRemoteSync,
+    bool? pendingRemoteDelete,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => LocalTrainingSession(
@@ -11955,6 +11992,7 @@ class LocalTrainingSession extends DataClass
     notes: notes.present ? notes.value : this.notes,
     remoteId: remoteId.present ? remoteId.value : this.remoteId,
     pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+    pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -11969,6 +12007,9 @@ class LocalTrainingSession extends DataClass
       pendingRemoteSync: data.pendingRemoteSync.present
           ? data.pendingRemoteSync.value
           : this.pendingRemoteSync,
+      pendingRemoteDelete: data.pendingRemoteDelete.present
+          ? data.pendingRemoteDelete.value
+          : this.pendingRemoteDelete,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -11984,6 +12025,7 @@ class LocalTrainingSession extends DataClass
           ..write('notes: $notes, ')
           ..write('remoteId: $remoteId, ')
           ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -11999,6 +12041,7 @@ class LocalTrainingSession extends DataClass
     notes,
     remoteId,
     pendingRemoteSync,
+    pendingRemoteDelete,
     createdAt,
     updatedAt,
   );
@@ -12013,6 +12056,7 @@ class LocalTrainingSession extends DataClass
           other.notes == this.notes &&
           other.remoteId == this.remoteId &&
           other.pendingRemoteSync == this.pendingRemoteSync &&
+          other.pendingRemoteDelete == this.pendingRemoteDelete &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -12026,6 +12070,7 @@ class LocalTrainingSessionsCompanion
   final Value<String?> notes;
   final Value<String?> remoteId;
   final Value<bool> pendingRemoteSync;
+  final Value<bool> pendingRemoteDelete;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -12037,6 +12082,7 @@ class LocalTrainingSessionsCompanion
     this.notes = const Value.absent(),
     this.remoteId = const Value.absent(),
     this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -12049,6 +12095,7 @@ class LocalTrainingSessionsCompanion
     this.notes = const Value.absent(),
     this.remoteId = const Value.absent(),
     this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -12065,6 +12112,7 @@ class LocalTrainingSessionsCompanion
     Expression<String>? notes,
     Expression<String>? remoteId,
     Expression<bool>? pendingRemoteSync,
+    Expression<bool>? pendingRemoteDelete,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -12077,6 +12125,8 @@ class LocalTrainingSessionsCompanion
       if (notes != null) 'notes': notes,
       if (remoteId != null) 'remote_id': remoteId,
       if (pendingRemoteSync != null) 'pending_remote_sync': pendingRemoteSync,
+      if (pendingRemoteDelete != null)
+        'pending_remote_delete': pendingRemoteDelete,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -12091,6 +12141,7 @@ class LocalTrainingSessionsCompanion
     Value<String?>? notes,
     Value<String?>? remoteId,
     Value<bool>? pendingRemoteSync,
+    Value<bool>? pendingRemoteDelete,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -12103,6 +12154,7 @@ class LocalTrainingSessionsCompanion
       notes: notes ?? this.notes,
       remoteId: remoteId ?? this.remoteId,
       pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+      pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -12133,6 +12185,9 @@ class LocalTrainingSessionsCompanion
     if (pendingRemoteSync.present) {
       map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync.value);
     }
+    if (pendingRemoteDelete.present) {
+      map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -12155,6 +12210,690 @@ class LocalTrainingSessionsCompanion
           ..write('notes: $notes, ')
           ..write('remoteId: $remoteId, ')
           ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalSessionEntriesTable extends LocalSessionEntries
+    with TableInfo<$LocalSessionEntriesTable, LocalSessionEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSessionEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _drillIdMeta = const VerificationMeta(
+    'drillId',
+  );
+  @override
+  late final GeneratedColumn<String> drillId = GeneratedColumn<String>(
+    'drill_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _techniqueIdMeta = const VerificationMeta(
+    'techniqueId',
+  );
+  @override
+  late final GeneratedColumn<String> techniqueId = GeneratedColumn<String>(
+    'technique_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
+    'durationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> durationSeconds = GeneratedColumn<int>(
+    'duration_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pendingRemoteSyncMeta = const VerificationMeta(
+    'pendingRemoteSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingRemoteSync = GeneratedColumn<bool>(
+    'pending_remote_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _pendingRemoteDeleteMeta =
+      const VerificationMeta('pendingRemoteDelete');
+  @override
+  late final GeneratedColumn<bool> pendingRemoteDelete = GeneratedColumn<bool>(
+    'pending_remote_delete',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_delete" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    drillId,
+    techniqueId,
+    durationSeconds,
+    notes,
+    sortOrder,
+    pendingRemoteSync,
+    pendingRemoteDelete,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_session_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalSessionEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('drill_id')) {
+      context.handle(
+        _drillIdMeta,
+        drillId.isAcceptableOrUnknown(data['drill_id']!, _drillIdMeta),
+      );
+    }
+    if (data.containsKey('technique_id')) {
+      context.handle(
+        _techniqueIdMeta,
+        techniqueId.isAcceptableOrUnknown(
+          data['technique_id']!,
+          _techniqueIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('duration_seconds')) {
+      context.handle(
+        _durationSecondsMeta,
+        durationSeconds.isAcceptableOrUnknown(
+          data['duration_seconds']!,
+          _durationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('pending_remote_sync')) {
+      context.handle(
+        _pendingRemoteSyncMeta,
+        pendingRemoteSync.isAcceptableOrUnknown(
+          data['pending_remote_sync']!,
+          _pendingRemoteSyncMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pending_remote_delete')) {
+      context.handle(
+        _pendingRemoteDeleteMeta,
+        pendingRemoteDelete.isAcceptableOrUnknown(
+          data['pending_remote_delete']!,
+          _pendingRemoteDeleteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalSessionEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSessionEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      drillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}drill_id'],
+      ),
+      techniqueId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}technique_id'],
+      ),
+      durationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_seconds'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      pendingRemoteSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_sync'],
+      )!,
+      pendingRemoteDelete: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_delete'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalSessionEntriesTable createAlias(String alias) {
+    return $LocalSessionEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalSessionEntry extends DataClass
+    implements Insertable<LocalSessionEntry> {
+  final String id;
+  final String sessionId;
+  final String? drillId;
+  final String? techniqueId;
+  final int? durationSeconds;
+  final String? notes;
+  final int sortOrder;
+  final bool pendingRemoteSync;
+  final bool pendingRemoteDelete;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const LocalSessionEntry({
+    required this.id,
+    required this.sessionId,
+    this.drillId,
+    this.techniqueId,
+    this.durationSeconds,
+    this.notes,
+    required this.sortOrder,
+    required this.pendingRemoteSync,
+    required this.pendingRemoteDelete,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['session_id'] = Variable<String>(sessionId);
+    if (!nullToAbsent || drillId != null) {
+      map['drill_id'] = Variable<String>(drillId);
+    }
+    if (!nullToAbsent || techniqueId != null) {
+      map['technique_id'] = Variable<String>(techniqueId);
+    }
+    if (!nullToAbsent || durationSeconds != null) {
+      map['duration_seconds'] = Variable<int>(durationSeconds);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync);
+    map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LocalSessionEntriesCompanion toCompanion(bool nullToAbsent) {
+    return LocalSessionEntriesCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      drillId: drillId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(drillId),
+      techniqueId: techniqueId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(techniqueId),
+      durationSeconds: durationSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(durationSeconds),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      sortOrder: Value(sortOrder),
+      pendingRemoteSync: Value(pendingRemoteSync),
+      pendingRemoteDelete: Value(pendingRemoteDelete),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LocalSessionEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSessionEntry(
+      id: serializer.fromJson<String>(json['id']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      drillId: serializer.fromJson<String?>(json['drillId']),
+      techniqueId: serializer.fromJson<String?>(json['techniqueId']),
+      durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      pendingRemoteSync: serializer.fromJson<bool>(json['pendingRemoteSync']),
+      pendingRemoteDelete: serializer.fromJson<bool>(
+        json['pendingRemoteDelete'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'drillId': serializer.toJson<String?>(drillId),
+      'techniqueId': serializer.toJson<String?>(techniqueId),
+      'durationSeconds': serializer.toJson<int?>(durationSeconds),
+      'notes': serializer.toJson<String?>(notes),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'pendingRemoteSync': serializer.toJson<bool>(pendingRemoteSync),
+      'pendingRemoteDelete': serializer.toJson<bool>(pendingRemoteDelete),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  LocalSessionEntry copyWith({
+    String? id,
+    String? sessionId,
+    Value<String?> drillId = const Value.absent(),
+    Value<String?> techniqueId = const Value.absent(),
+    Value<int?> durationSeconds = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    int? sortOrder,
+    bool? pendingRemoteSync,
+    bool? pendingRemoteDelete,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => LocalSessionEntry(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    drillId: drillId.present ? drillId.value : this.drillId,
+    techniqueId: techniqueId.present ? techniqueId.value : this.techniqueId,
+    durationSeconds: durationSeconds.present
+        ? durationSeconds.value
+        : this.durationSeconds,
+    notes: notes.present ? notes.value : this.notes,
+    sortOrder: sortOrder ?? this.sortOrder,
+    pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+    pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  LocalSessionEntry copyWithCompanion(LocalSessionEntriesCompanion data) {
+    return LocalSessionEntry(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      drillId: data.drillId.present ? data.drillId.value : this.drillId,
+      techniqueId: data.techniqueId.present
+          ? data.techniqueId.value
+          : this.techniqueId,
+      durationSeconds: data.durationSeconds.present
+          ? data.durationSeconds.value
+          : this.durationSeconds,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      pendingRemoteSync: data.pendingRemoteSync.present
+          ? data.pendingRemoteSync.value
+          : this.pendingRemoteSync,
+      pendingRemoteDelete: data.pendingRemoteDelete.present
+          ? data.pendingRemoteDelete.value
+          : this.pendingRemoteDelete,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSessionEntry(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('drillId: $drillId, ')
+          ..write('techniqueId: $techniqueId, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('notes: $notes, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    drillId,
+    techniqueId,
+    durationSeconds,
+    notes,
+    sortOrder,
+    pendingRemoteSync,
+    pendingRemoteDelete,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSessionEntry &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.drillId == this.drillId &&
+          other.techniqueId == this.techniqueId &&
+          other.durationSeconds == this.durationSeconds &&
+          other.notes == this.notes &&
+          other.sortOrder == this.sortOrder &&
+          other.pendingRemoteSync == this.pendingRemoteSync &&
+          other.pendingRemoteDelete == this.pendingRemoteDelete &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
+  final Value<String> id;
+  final Value<String> sessionId;
+  final Value<String?> drillId;
+  final Value<String?> techniqueId;
+  final Value<int?> durationSeconds;
+  final Value<String?> notes;
+  final Value<int> sortOrder;
+  final Value<bool> pendingRemoteSync;
+  final Value<bool> pendingRemoteDelete;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const LocalSessionEntriesCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.drillId = const Value.absent(),
+    this.techniqueId = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSessionEntriesCompanion.insert({
+    required String id,
+    required String sessionId,
+    this.drillId = const Value.absent(),
+    this.techniqueId = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       sessionId = Value(sessionId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<LocalSessionEntry> custom({
+    Expression<String>? id,
+    Expression<String>? sessionId,
+    Expression<String>? drillId,
+    Expression<String>? techniqueId,
+    Expression<int>? durationSeconds,
+    Expression<String>? notes,
+    Expression<int>? sortOrder,
+    Expression<bool>? pendingRemoteSync,
+    Expression<bool>? pendingRemoteDelete,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (drillId != null) 'drill_id': drillId,
+      if (techniqueId != null) 'technique_id': techniqueId,
+      if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (notes != null) 'notes': notes,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (pendingRemoteSync != null) 'pending_remote_sync': pendingRemoteSync,
+      if (pendingRemoteDelete != null)
+        'pending_remote_delete': pendingRemoteDelete,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSessionEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? sessionId,
+    Value<String?>? drillId,
+    Value<String?>? techniqueId,
+    Value<int?>? durationSeconds,
+    Value<String?>? notes,
+    Value<int>? sortOrder,
+    Value<bool>? pendingRemoteSync,
+    Value<bool>? pendingRemoteDelete,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LocalSessionEntriesCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      drillId: drillId ?? this.drillId,
+      techniqueId: techniqueId ?? this.techniqueId,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      notes: notes ?? this.notes,
+      sortOrder: sortOrder ?? this.sortOrder,
+      pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+      pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (drillId.present) {
+      map['drill_id'] = Variable<String>(drillId.value);
+    }
+    if (techniqueId.present) {
+      map['technique_id'] = Variable<String>(techniqueId.value);
+    }
+    if (durationSeconds.present) {
+      map['duration_seconds'] = Variable<int>(durationSeconds.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (pendingRemoteSync.present) {
+      map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync.value);
+    }
+    if (pendingRemoteDelete.present) {
+      map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSessionEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('drillId: $drillId, ')
+          ..write('techniqueId: $techniqueId, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('notes: $notes, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -12198,6 +12937,8 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
   late final $LocalSyncMetaTable localSyncMeta = $LocalSyncMetaTable(this);
   late final $LocalTrainingSessionsTable localTrainingSessions =
       $LocalTrainingSessionsTable(this);
+  late final $LocalSessionEntriesTable localSessionEntries =
+      $LocalSessionEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12223,6 +12964,7 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
     glossaryTranslations,
     localSyncMeta,
     localTrainingSessions,
+    localSessionEntries,
   ];
 }
 
@@ -18117,6 +18859,7 @@ typedef $$LocalTrainingSessionsTableCreateCompanionBuilder =
       Value<String?> notes,
       Value<String?> remoteId,
       Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -18130,6 +18873,7 @@ typedef $$LocalTrainingSessionsTableUpdateCompanionBuilder =
       Value<String?> notes,
       Value<String?> remoteId,
       Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -18176,6 +18920,11 @@ class $$LocalTrainingSessionsTableFilterComposer
 
   ColumnFilters<bool> get pendingRemoteSync => $composableBuilder(
     column: $table.pendingRemoteSync,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18234,6 +18983,11 @@ class $$LocalTrainingSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -18274,6 +19028,11 @@ class $$LocalTrainingSessionsTableAnnotationComposer
 
   GeneratedColumn<bool> get pendingRemoteSync => $composableBuilder(
     column: $table.pendingRemoteSync,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
     builder: (column) => column,
   );
 
@@ -18337,6 +19096,7 @@ class $$LocalTrainingSessionsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<String?> remoteId = const Value.absent(),
                 Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -18348,6 +19108,7 @@ class $$LocalTrainingSessionsTableTableManager
                 notes: notes,
                 remoteId: remoteId,
                 pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -18361,6 +19122,7 @@ class $$LocalTrainingSessionsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<String?> remoteId = const Value.absent(),
                 Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -18372,6 +19134,7 @@ class $$LocalTrainingSessionsTableTableManager
                 notes: notes,
                 remoteId: remoteId,
                 pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -18415,6 +19178,355 @@ typedef $$LocalTrainingSessionsTableProcessedTableManager =
         >,
       ),
       LocalTrainingSession,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalSessionEntriesTableCreateCompanionBuilder =
+    LocalSessionEntriesCompanion Function({
+      required String id,
+      required String sessionId,
+      Value<String?> drillId,
+      Value<String?> techniqueId,
+      Value<int?> durationSeconds,
+      Value<String?> notes,
+      Value<int> sortOrder,
+      Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LocalSessionEntriesTableUpdateCompanionBuilder =
+    LocalSessionEntriesCompanion Function({
+      Value<String> id,
+      Value<String> sessionId,
+      Value<String?> drillId,
+      Value<String?> techniqueId,
+      Value<int?> durationSeconds,
+      Value<String?> notes,
+      Value<int> sortOrder,
+      Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$LocalSessionEntriesTableFilterComposer
+    extends Composer<_$HemaDatabase, $LocalSessionEntriesTable> {
+  $$LocalSessionEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get drillId => $composableBuilder(
+    column: $table.drillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalSessionEntriesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $LocalSessionEntriesTable> {
+  $$LocalSessionEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get drillId => $composableBuilder(
+    column: $table.drillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalSessionEntriesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $LocalSessionEntriesTable> {
+  $$LocalSessionEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get drillId =>
+      $composableBuilder(column: $table.drillId, builder: (column) => column);
+
+  GeneratedColumn<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LocalSessionEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $LocalSessionEntriesTable,
+          LocalSessionEntry,
+          $$LocalSessionEntriesTableFilterComposer,
+          $$LocalSessionEntriesTableOrderingComposer,
+          $$LocalSessionEntriesTableAnnotationComposer,
+          $$LocalSessionEntriesTableCreateCompanionBuilder,
+          $$LocalSessionEntriesTableUpdateCompanionBuilder,
+          (
+            LocalSessionEntry,
+            BaseReferences<
+              _$HemaDatabase,
+              $LocalSessionEntriesTable,
+              LocalSessionEntry
+            >,
+          ),
+          LocalSessionEntry,
+          PrefetchHooks Function()
+        > {
+  $$LocalSessionEntriesTableTableManager(
+    _$HemaDatabase db,
+    $LocalSessionEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSessionEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSessionEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$LocalSessionEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<String?> drillId = const Value.absent(),
+                Value<String?> techniqueId = const Value.absent(),
+                Value<int?> durationSeconds = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSessionEntriesCompanion(
+                id: id,
+                sessionId: sessionId,
+                drillId: drillId,
+                techniqueId: techniqueId,
+                durationSeconds: durationSeconds,
+                notes: notes,
+                sortOrder: sortOrder,
+                pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String sessionId,
+                Value<String?> drillId = const Value.absent(),
+                Value<String?> techniqueId = const Value.absent(),
+                Value<int?> durationSeconds = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSessionEntriesCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                drillId: drillId,
+                techniqueId: techniqueId,
+                durationSeconds: durationSeconds,
+                notes: notes,
+                sortOrder: sortOrder,
+                pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalSessionEntriesTable, LocalSessionEntry>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $LocalSessionEntriesTable,
+                    LocalSessionEntry
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalSessionEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $LocalSessionEntriesTable,
+      LocalSessionEntry,
+      $$LocalSessionEntriesTableFilterComposer,
+      $$LocalSessionEntriesTableOrderingComposer,
+      $$LocalSessionEntriesTableAnnotationComposer,
+      $$LocalSessionEntriesTableCreateCompanionBuilder,
+      $$LocalSessionEntriesTableUpdateCompanionBuilder,
+      (
+        LocalSessionEntry,
+        BaseReferences<
+          _$HemaDatabase,
+          $LocalSessionEntriesTable,
+          LocalSessionEntry
+        >,
+      ),
+      LocalSessionEntry,
       PrefetchHooks Function()
     >;
 
@@ -18464,4 +19576,6 @@ class $HemaDatabaseManager {
       $$LocalSyncMetaTableTableManager(_db, _db.localSyncMeta);
   $$LocalTrainingSessionsTableTableManager get localTrainingSessions =>
       $$LocalTrainingSessionsTableTableManager(_db, _db.localTrainingSessions);
+  $$LocalSessionEntriesTableTableManager get localSessionEntries =>
+      $$LocalSessionEntriesTableTableManager(_db, _db.localSessionEntries);
 }

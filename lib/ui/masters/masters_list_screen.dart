@@ -17,7 +17,7 @@ class MastersListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.mastersTitle),
-        actions: const [SyncActionButton(), AuthPlaceholderButton()],
+        actions: const [SearchButton(), SyncActionButton(), AccountButton()],
       ),
       body: masters.when(
         loading: () => const Center(child: CircularProgressIndicator()),

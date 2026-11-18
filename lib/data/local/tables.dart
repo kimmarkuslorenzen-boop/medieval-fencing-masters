@@ -312,6 +312,28 @@ class LocalTrainingSessions extends Table {
   TextColumn get remoteId => text().nullable()();
   BoolColumn get pendingRemoteSync =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get pendingRemoteDelete =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Local copy of `session_entries`. Synced with the parent session.
+class LocalSessionEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId => text()();
+  TextColumn get drillId => text().nullable()();
+  TextColumn get techniqueId => text().nullable()();
+  IntColumn get durationSeconds => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get pendingRemoteSync =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get pendingRemoteDelete =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 

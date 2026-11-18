@@ -7,12 +7,26 @@ import 'package:hema_app/ui/sources/sources_hub_screen.dart';
 import 'package:hema_app/ui/sources/technique_detail_screen.dart';
 import 'package:hema_app/ui/sources/techniques_list_screen.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
+import 'package:hema_app/ui/account/account_screen.dart';
+import 'package:hema_app/ui/search/search_screen.dart';
 import 'package:hema_app/ui/training/training_list_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/masters',
     routes: [
+      GoRoute(
+        path: '/account',
+        name: 'account',
+        builder: (context, state) => const AccountScreen(),
+      ),
+      GoRoute(
+        path: '/search',
+        name: 'search',
+        builder: (context, state) => SearchScreen(
+          initialQuery: state.uri.queryParameters['q'],
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppScaffold(navigationShell: navigationShell);

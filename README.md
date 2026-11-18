@@ -118,10 +118,57 @@ offline. Eine Synchronisation nach `training_sessions` ist vorbereitet
 (`pendingRemoteSync`), setzt aber ein späteres Login voraus. Auth ist
 derzeit ein Platzhalter.
 
+## Anmeldung und Training-Sync
+
+Die App läuft weiter ohne Konto (offline, nur lokale Einheiten). Über das
+Konto-Icon (AppBar, auch im Training-Tab) erreichst du `/account`:
+
+- E-Mail + Passwort: Registrieren, Anmelden, Abmelden
+- „Passwort vergessen?“ sendet eine Reset-Mail
+- Magic Link (OTP) mit demselben Redirect
+
+Die Session wird von `supabase_flutter` lokal gespeichert und automatisch
+erneuert. Nach dem Login (und erneut bei Netz-Rückkehr bzw. App-Resume)
+werden lokale Einheiten mit `pendingRemoteSync` nach `training_sessions`
+und `session_entries` hochgeladen; Remote-Einheiten des Users kommen
+herunter. Konflikte: **last-write-wins** über `updated_at`. Die lokale
+UUID ist zugleich die Remote-ID (client-generierte UUIDs sind erlaubt).
+
+### Was im Supabase-Dashboard einzustellen ist
+
+Die MCP-Tools können die gehosteten Auth-Einstellungen nicht lesen oder
+schreiben. Bitte prüfe unter
+[Authentication → URL Configuration](https://supabase.com/dashboard/project/cvilhsdhvmjbqwsghnrk/auth/url-configuration):
+
+- **Site URL:** z. B. eine spätere Web-URL oder vorerst
+  `de.hema.app://login-callback`
+- **Additional Redirect URLs:** unbedingt
+  `de.hema.app://login-callback`
+  (Android- und iOS-Deep-Link sind in der App bereits hinterlegt)
+
+Unter **Authentication → Providers → Email**:
+
+- **Confirm email:** Wenn an, muss nach der Registrierung der Posteingang
+  bestätigt werden, bevor ein Login möglich ist. Für den ersten internen
+  Test kann die Bestätigung ausgeschaltet werden.
+- **SMTP:** Magic Link, Bestätigung und „Passwort vergessen“ brauchen
+  einen funktionierenden Mailversand (Project Settings → Auth / SMTP).
+  Ohne SMTP kommen diese Mails nicht an.
+
+## Suche
+
+Das Suchicon in der AppBar (Meister, Quellen, Techniken, Training) öffnet
+`/search`. Die Suche läuft **offline** gegen die lokale FTS5-Datenbank
+(Debounce 300 ms). Varianten wie Hau/Hauw, u/v, ä/ae, Kreutz/Kreuz werden
+beim Indexieren und in der Anfrage ergänzt. Treffer sind nach Techniken
+und Passagen gruppiert, mit Snippet, Werk und Folio; Tippen öffnet das
+Detail. Quelle/Lizenz und das KI-Label erscheinen auch in den Treffern.
+
 ## Bekannte Lücken des Gerüsts
 
 - Keine Tombstones: gelöschte Remote-Zeilen bleiben lokal liegen, bis
   ein Force-Sync die Tabellen ersetzt (aktuell nur Upsert).
-- Auth und Upload von Trainingseinheiten fehlen.
-- Volltextsuche in der UI ist angebunden, aber noch schlicht.
+- Auth-Mails (Magic Link, Reset, Bestätigung) hängen am Dashboard-SMTP.
+- Die Suche hebt nur die eingegebene Schreibweise hervor, nicht alle
+  historischen Varianten im Snippet.
 - Kein Caching von Scans (gewollt).

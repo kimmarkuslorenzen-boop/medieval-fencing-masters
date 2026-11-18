@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hema_app/auth/auth_service.dart';
 import 'package:hema_app/config/app_config.dart';
 import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/data/repositories/content_repository.dart';
 import 'package:hema_app/data/sync/content_mapper.dart';
 import 'package:hema_app/data/sync/content_sync_service.dart';
+import 'package:hema_app/data/sync/training_merge.dart';
+import 'package:hema_app/data/sync/training_sync_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final appConfigProvider = Provider<AppConfig>((ref) {
@@ -162,5 +165,53 @@ final techniqueDetailProvider =
 });
 
 final trainingSessionsProvider = FutureProvider((ref) {
-  return ref.watch(contentRepositoryProvider).listTrainingSessions();
+  return ref.watch(contentRepositoryProvider).listVisibleTrainingSessions();
+});
+
+final authServiceProvider = Provider<AuthService>((ref) {
+  return AuthService(ref.watch(supabaseClientProvider));
+});
+
+final authStateProvider = StreamProvider<AuthState?>((ref) {
+  return ref.watch(authServiceProvider).authStateChanges();
+});
+
+final currentUserProvider = Provider<User?>((ref) {
+  ref.watch(authStateProvider);
+  return ref.watch(authServiceProvider).currentUser;
+});
+
+final trainingSyncServiceProvider = Provider<TrainingSyncService?>((ref) {
+  final client = ref.watch(supabaseClientProvider);
+  if (client == null) return null;
+  return TrainingSyncService(
+    database: ref.watch(hemaDatabaseProvider),
+    client: client,
+  );
+});
+
+class TrainingSyncController extends Notifier<AsyncValue<TrainingSyncReport?>> {
+  @override
+  AsyncValue<TrainingSyncReport?> build() => const AsyncValue.data(null);
+
+  Future<void> sync() async {
+    final user = ref.read(currentUserProvider);
+    final service = ref.read(trainingSyncServiceProvider);
+    if (user == null || service == null) return;
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(service.sync);
+    ref.invalidate(trainingSessionsProvider);
+  }
+}
+
+final trainingSyncControllerProvider =
+    NotifierProvider<TrainingSyncController, AsyncValue<TrainingSyncReport?>>(
+  TrainingSyncController.new,
+);
+
+final searchQueryProvider = Provider<String>((ref) => '');
+
+final searchResultsProvider = FutureProvider.family<SearchResults, String>((ref, query) {
+  final lang = ref.watch(localeLangProvider);
+  return ref.watch(contentRepositoryProvider).search(query, lang: lang);
 });

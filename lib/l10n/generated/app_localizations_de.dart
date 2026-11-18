@@ -244,4 +244,98 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get citationsTitle => 'Belegstellen';
+
+  @override
+  String get accountTitle => 'Konto';
+
+  @override
+  String get login => 'Anmelden';
+
+  @override
+  String get register => 'Registrieren';
+
+  @override
+  String get logout => 'Abmelden';
+
+  @override
+  String get magicLink => 'Magic Link';
+
+  @override
+  String get sendMagicLink => 'Magic Link senden';
+
+  @override
+  String get forgotPassword => 'Passwort vergessen?';
+
+  @override
+  String get sendResetEmail => 'Zurücksetzen-E-Mail senden';
+
+  @override
+  String get emailLabel => 'E-Mail';
+
+  @override
+  String get passwordLabel => 'Passwort';
+
+  @override
+  String get passwordConfirmLabel => 'Passwort bestätigen';
+
+  @override
+  String get passwordMismatch => 'Die Passwörter stimmen nicht überein.';
+
+  @override
+  String get newPasswordLabel => 'Neues Passwort wählen';
+
+  @override
+  String get savePassword => 'Passwort speichern';
+
+  @override
+  String get passwordUpdated => 'Passwort aktualisiert.';
+
+  @override
+  String get loginSuccess => 'Angemeldet.';
+
+  @override
+  String get registerSuccess =>
+      'Konto angelegt. Falls eine Bestätigung nötig ist, prüfe dein Postfach.';
+
+  @override
+  String get magicLinkSent =>
+      'Wenn die Adresse gültig ist, ist ein Anmeldelink unterwegs.';
+
+  @override
+  String get resetEmailSent =>
+      'Wenn die Adresse gültig ist, ist ein Reset-Link unterwegs.';
+
+  @override
+  String get authSignedIn =>
+      'Angemeldet. Trainingseinheiten können in die Cloud synchronisiert werden.';
+
+  @override
+  String get authOfflineHint =>
+      'Ohne Konto funktioniert die App weiter offline. Einheiten bleiben auf diesem Gerät, bis du dich anmeldest.';
+
+  @override
+  String get trainingSyncInProgress => 'Synchronisiere Trainingseinheiten …';
+
+  @override
+  String get trainingSyncFailed => 'Training-Sync fehlgeschlagen';
+
+  @override
+  String trainingSyncDone(int uploaded, int downloaded) {
+    return 'Training-Sync: $uploaded hochgeladen, $downloaded heruntergeladen';
+  }
+
+  @override
+  String get searchHintFull => 'Techniken und Passagen suchen';
+
+  @override
+  String get searchEmptyPrompt =>
+      'Suche in Techniken und Passagen. Vorsilben und historische Schreibweisen (Hau/Hauw, u/v) werden berücksichtigt.';
+
+  @override
+  String searchNoResults(String query) {
+    return 'Keine Treffer für „$query“.';
+  }
+
+  @override
+  String get searchTitle => 'Suche';
 }

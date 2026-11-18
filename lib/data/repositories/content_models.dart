@@ -204,3 +204,51 @@ class WorkDetail {
   final List<PassageView> passages;
   final List<DigitalExemplarView> exemplars;
 }
+
+class SearchHit {
+  const SearchHit({
+    required this.kind,
+    required this.id,
+    required this.title,
+    required this.snippet,
+    this.subtitle,
+    this.folio,
+    this.workTitle,
+    this.workId,
+    this.isAiGenerated = false,
+    this.reviewStatus,
+    this.aiLabel,
+    this.attribution,
+  });
+
+  final SearchHitKind kind;
+  final String id;
+  final String title;
+  final String snippet;
+  final String? subtitle;
+  final String? folio;
+  final String? workTitle;
+  final String? workId;
+  final bool isAiGenerated;
+  final String? reviewStatus;
+  final String? aiLabel;
+  final AttributionView? attribution;
+}
+
+enum SearchHitKind { technique, passage }
+
+class SearchResults {
+  const SearchResults({
+    required this.query,
+    this.techniques = const [],
+    this.passages = const [],
+  });
+
+  final String query;
+  final List<SearchHit> techniques;
+  final List<SearchHit> passages;
+
+  int get total => techniques.length + passages.length;
+
+  bool get isEmpty => total == 0;
+}

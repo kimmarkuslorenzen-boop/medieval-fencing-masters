@@ -243,4 +243,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get citationsTitle => 'Source citations';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get login => 'Sign in';
+
+  @override
+  String get register => 'Register';
+
+  @override
+  String get logout => 'Sign out';
+
+  @override
+  String get magicLink => 'Magic link';
+
+  @override
+  String get sendMagicLink => 'Send magic link';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get sendResetEmail => 'Send reset email';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordConfirmLabel => 'Confirm password';
+
+  @override
+  String get passwordMismatch => 'The passwords do not match.';
+
+  @override
+  String get newPasswordLabel => 'Choose a new password';
+
+  @override
+  String get savePassword => 'Save password';
+
+  @override
+  String get passwordUpdated => 'Password updated.';
+
+  @override
+  String get loginSuccess => 'Signed in.';
+
+  @override
+  String get registerSuccess =>
+      'Account created. Check your inbox if a confirmation email was sent.';
+
+  @override
+  String get magicLinkSent =>
+      'If the address is valid, a sign-in link is on its way.';
+
+  @override
+  String get resetEmailSent =>
+      'If the address is valid, a reset link is on its way.';
+
+  @override
+  String get authSignedIn =>
+      'Signed in. Training sessions can sync to the cloud.';
+
+  @override
+  String get authOfflineHint =>
+      'Without an account the app keeps working offline. Sessions stay on this device until you sign in.';
+
+  @override
+  String get trainingSyncInProgress => 'Syncing training sessions…';
+
+  @override
+  String get trainingSyncFailed => 'Training sync failed';
+
+  @override
+  String trainingSyncDone(int uploaded, int downloaded) {
+    return 'Training sync: $uploaded uploaded, $downloaded downloaded';
+  }
+
+  @override
+  String get searchHintFull => 'Search techniques and passages';
+
+  @override
+  String get searchEmptyPrompt =>
+      'Search techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.';
+
+  @override
+  String searchNoResults(String query) {
+    return 'No results for “$query”.';
+  }
+
+  @override
+  String get searchTitle => 'Search';
 }

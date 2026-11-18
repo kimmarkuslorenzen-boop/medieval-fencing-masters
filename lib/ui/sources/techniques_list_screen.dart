@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/category_labels.dart';
 import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
@@ -17,7 +18,7 @@ class TechniquesListScreen extends ConsumerWidget {
     final weapons = ref.watch(weaponsProvider);
     final techniques = ref.watch(techniquesProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.techniquesTitle)),
+      appBar: AppBar(title: Text(l10n.techniquesTitle), actions: const [SearchButton()]),
       body: Column(
         children: [
           Padding(

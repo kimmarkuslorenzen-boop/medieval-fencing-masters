@@ -541,6 +541,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source citations'**
   String get citationsTitle;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get login;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get register;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get logout;
+
+  /// No description provided for @magicLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Magic link'**
+  String get magicLink;
+
+  /// No description provided for @sendMagicLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send magic link'**
+  String get sendMagicLink;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @sendResetEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset email'**
+  String get sendResetEmail;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get passwordConfirmLabel;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get passwordMismatch;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @savePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get savePassword;
+
+  /// No description provided for @passwordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated.'**
+  String get passwordUpdated;
+
+  /// No description provided for @loginSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in.'**
+  String get loginSuccess;
+
+  /// No description provided for @registerSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Check your inbox if a confirmation email was sent.'**
+  String get registerSuccess;
+
+  /// No description provided for @magicLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If the address is valid, a sign-in link is on its way.'**
+  String get magicLinkSent;
+
+  /// No description provided for @resetEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If the address is valid, a reset link is on its way.'**
+  String get resetEmailSent;
+
+  /// No description provided for @authSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Training sessions can sync to the cloud.'**
+  String get authSignedIn;
+
+  /// No description provided for @authOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an account the app keeps working offline. Sessions stay on this device until you sign in.'**
+  String get authOfflineHint;
+
+  /// No description provided for @trainingSyncInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing training sessions…'**
+  String get trainingSyncInProgress;
+
+  /// No description provided for @trainingSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Training sync failed'**
+  String get trainingSyncFailed;
+
+  /// No description provided for @trainingSyncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Training sync: {uploaded} uploaded, {downloaded} downloaded'**
+  String trainingSyncDone(int uploaded, int downloaded);
+
+  /// No description provided for @searchHintFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Search techniques and passages'**
+  String get searchHintFull;
+
+  /// No description provided for @searchEmptyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Search techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.'**
+  String get searchEmptyPrompt;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for “{query}”.'**
+  String searchNoResults(String query);
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
 }
 
 class _AppLocalizationsDelegate
