@@ -18,7 +18,7 @@ class TechniquesListScreen extends ConsumerWidget {
     final weapons = ref.watch(weaponsProvider);
     final techniques = ref.watch(techniquesProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.techniquesTitle), actions: const [SearchButton()]),
+      appBar: AppBar(title: Text(l10n.techniquesTitle), actions: const [LocaleToggleButton(), SearchButton()]),
       body: Column(
         children: [
           Padding(
@@ -102,7 +102,7 @@ class TechniquesListScreen extends ConsumerWidget {
                   return EmptyState(message: l10n.emptyTechniques);
                 }
                 return ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {

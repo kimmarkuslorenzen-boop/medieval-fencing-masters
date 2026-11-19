@@ -5752,6 +5752,1149 @@ class ManuscriptTranslationsCompanion
   }
 }
 
+class $ChaptersTable extends Chapters with TableInfo<$ChaptersTable, Chapter> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChaptersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _manuscriptIdMeta = const VerificationMeta(
+    'manuscriptId',
+  );
+  @override
+  late final GeneratedColumn<String> manuscriptId = GeneratedColumn<String>(
+    'manuscript_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _slugMeta = const VerificationMeta('slug');
+  @override
+  late final GeneratedColumn<String> slug = GeneratedColumn<String>(
+    'slug',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleSourceMeta = const VerificationMeta(
+    'titleSource',
+  );
+  @override
+  late final GeneratedColumn<String> titleSource = GeneratedColumn<String>(
+    'title_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attributionIdMeta = const VerificationMeta(
+    'attributionId',
+  );
+  @override
+  late final GeneratedColumn<String> attributionId = GeneratedColumn<String>(
+    'attribution_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentVersionMeta = const VerificationMeta(
+    'contentVersion',
+  );
+  @override
+  late final GeneratedColumn<int> contentVersion = GeneratedColumn<int>(
+    'content_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    manuscriptId,
+    parentId,
+    sortOrder,
+    slug,
+    titleSource,
+    origin,
+    attributionId,
+    createdAt,
+    updatedAt,
+    contentVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chapters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Chapter> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('manuscript_id')) {
+      context.handle(
+        _manuscriptIdMeta,
+        manuscriptId.isAcceptableOrUnknown(
+          data['manuscript_id']!,
+          _manuscriptIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_manuscriptIdMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    if (data.containsKey('slug')) {
+      context.handle(
+        _slugMeta,
+        slug.isAcceptableOrUnknown(data['slug']!, _slugMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_slugMeta);
+    }
+    if (data.containsKey('title_source')) {
+      context.handle(
+        _titleSourceMeta,
+        titleSource.isAcceptableOrUnknown(
+          data['title_source']!,
+          _titleSourceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_originMeta);
+    }
+    if (data.containsKey('attribution_id')) {
+      context.handle(
+        _attributionIdMeta,
+        attributionId.isAcceptableOrUnknown(
+          data['attribution_id']!,
+          _attributionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_attributionIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('content_version')) {
+      context.handle(
+        _contentVersionMeta,
+        contentVersion.isAcceptableOrUnknown(
+          data['content_version']!,
+          _contentVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Chapter map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Chapter(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      manuscriptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manuscript_id'],
+      )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_id'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      slug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slug'],
+      )!,
+      titleSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_source'],
+      ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      attributionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attribution_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      contentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}content_version'],
+      )!,
+    );
+  }
+
+  @override
+  $ChaptersTable createAlias(String alias) {
+    return $ChaptersTable(attachedDatabase, alias);
+  }
+}
+
+class Chapter extends DataClass implements Insertable<Chapter> {
+  final String id;
+  final String manuscriptId;
+  final String? parentId;
+  final int sortOrder;
+  final String slug;
+  final String? titleSource;
+  final String origin;
+  final String attributionId;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final int contentVersion;
+  const Chapter({
+    required this.id,
+    required this.manuscriptId,
+    this.parentId,
+    required this.sortOrder,
+    required this.slug,
+    this.titleSource,
+    required this.origin,
+    required this.attributionId,
+    this.createdAt,
+    this.updatedAt,
+    required this.contentVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['manuscript_id'] = Variable<String>(manuscriptId);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['slug'] = Variable<String>(slug);
+    if (!nullToAbsent || titleSource != null) {
+      map['title_source'] = Variable<String>(titleSource);
+    }
+    map['origin'] = Variable<String>(origin);
+    map['attribution_id'] = Variable<String>(attributionId);
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['content_version'] = Variable<int>(contentVersion);
+    return map;
+  }
+
+  ChaptersCompanion toCompanion(bool nullToAbsent) {
+    return ChaptersCompanion(
+      id: Value(id),
+      manuscriptId: Value(manuscriptId),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      sortOrder: Value(sortOrder),
+      slug: Value(slug),
+      titleSource: titleSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(titleSource),
+      origin: Value(origin),
+      attributionId: Value(attributionId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      contentVersion: Value(contentVersion),
+    );
+  }
+
+  factory Chapter.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Chapter(
+      id: serializer.fromJson<String>(json['id']),
+      manuscriptId: serializer.fromJson<String>(json['manuscriptId']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      slug: serializer.fromJson<String>(json['slug']),
+      titleSource: serializer.fromJson<String?>(json['titleSource']),
+      origin: serializer.fromJson<String>(json['origin']),
+      attributionId: serializer.fromJson<String>(json['attributionId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      contentVersion: serializer.fromJson<int>(json['contentVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'manuscriptId': serializer.toJson<String>(manuscriptId),
+      'parentId': serializer.toJson<String?>(parentId),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'slug': serializer.toJson<String>(slug),
+      'titleSource': serializer.toJson<String?>(titleSource),
+      'origin': serializer.toJson<String>(origin),
+      'attributionId': serializer.toJson<String>(attributionId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'contentVersion': serializer.toJson<int>(contentVersion),
+    };
+  }
+
+  Chapter copyWith({
+    String? id,
+    String? manuscriptId,
+    Value<String?> parentId = const Value.absent(),
+    int? sortOrder,
+    String? slug,
+    Value<String?> titleSource = const Value.absent(),
+    String? origin,
+    String? attributionId,
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    int? contentVersion,
+  }) => Chapter(
+    id: id ?? this.id,
+    manuscriptId: manuscriptId ?? this.manuscriptId,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    sortOrder: sortOrder ?? this.sortOrder,
+    slug: slug ?? this.slug,
+    titleSource: titleSource.present ? titleSource.value : this.titleSource,
+    origin: origin ?? this.origin,
+    attributionId: attributionId ?? this.attributionId,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    contentVersion: contentVersion ?? this.contentVersion,
+  );
+  Chapter copyWithCompanion(ChaptersCompanion data) {
+    return Chapter(
+      id: data.id.present ? data.id.value : this.id,
+      manuscriptId: data.manuscriptId.present
+          ? data.manuscriptId.value
+          : this.manuscriptId,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      slug: data.slug.present ? data.slug.value : this.slug,
+      titleSource: data.titleSource.present
+          ? data.titleSource.value
+          : this.titleSource,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      attributionId: data.attributionId.present
+          ? data.attributionId.value
+          : this.attributionId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      contentVersion: data.contentVersion.present
+          ? data.contentVersion.value
+          : this.contentVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Chapter(')
+          ..write('id: $id, ')
+          ..write('manuscriptId: $manuscriptId, ')
+          ..write('parentId: $parentId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('slug: $slug, ')
+          ..write('titleSource: $titleSource, ')
+          ..write('origin: $origin, ')
+          ..write('attributionId: $attributionId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    manuscriptId,
+    parentId,
+    sortOrder,
+    slug,
+    titleSource,
+    origin,
+    attributionId,
+    createdAt,
+    updatedAt,
+    contentVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Chapter &&
+          other.id == this.id &&
+          other.manuscriptId == this.manuscriptId &&
+          other.parentId == this.parentId &&
+          other.sortOrder == this.sortOrder &&
+          other.slug == this.slug &&
+          other.titleSource == this.titleSource &&
+          other.origin == this.origin &&
+          other.attributionId == this.attributionId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.contentVersion == this.contentVersion);
+}
+
+class ChaptersCompanion extends UpdateCompanion<Chapter> {
+  final Value<String> id;
+  final Value<String> manuscriptId;
+  final Value<String?> parentId;
+  final Value<int> sortOrder;
+  final Value<String> slug;
+  final Value<String?> titleSource;
+  final Value<String> origin;
+  final Value<String> attributionId;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<int> contentVersion;
+  final Value<int> rowid;
+  const ChaptersCompanion({
+    this.id = const Value.absent(),
+    this.manuscriptId = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.slug = const Value.absent(),
+    this.titleSource = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.attributionId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.contentVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChaptersCompanion.insert({
+    required String id,
+    required String manuscriptId,
+    this.parentId = const Value.absent(),
+    required int sortOrder,
+    required String slug,
+    this.titleSource = const Value.absent(),
+    required String origin,
+    required String attributionId,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int contentVersion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       manuscriptId = Value(manuscriptId),
+       sortOrder = Value(sortOrder),
+       slug = Value(slug),
+       origin = Value(origin),
+       attributionId = Value(attributionId),
+       contentVersion = Value(contentVersion);
+  static Insertable<Chapter> custom({
+    Expression<String>? id,
+    Expression<String>? manuscriptId,
+    Expression<String>? parentId,
+    Expression<int>? sortOrder,
+    Expression<String>? slug,
+    Expression<String>? titleSource,
+    Expression<String>? origin,
+    Expression<String>? attributionId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? contentVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (manuscriptId != null) 'manuscript_id': manuscriptId,
+      if (parentId != null) 'parent_id': parentId,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (slug != null) 'slug': slug,
+      if (titleSource != null) 'title_source': titleSource,
+      if (origin != null) 'origin': origin,
+      if (attributionId != null) 'attribution_id': attributionId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (contentVersion != null) 'content_version': contentVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChaptersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? manuscriptId,
+    Value<String?>? parentId,
+    Value<int>? sortOrder,
+    Value<String>? slug,
+    Value<String?>? titleSource,
+    Value<String>? origin,
+    Value<String>? attributionId,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<int>? contentVersion,
+    Value<int>? rowid,
+  }) {
+    return ChaptersCompanion(
+      id: id ?? this.id,
+      manuscriptId: manuscriptId ?? this.manuscriptId,
+      parentId: parentId ?? this.parentId,
+      sortOrder: sortOrder ?? this.sortOrder,
+      slug: slug ?? this.slug,
+      titleSource: titleSource ?? this.titleSource,
+      origin: origin ?? this.origin,
+      attributionId: attributionId ?? this.attributionId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      contentVersion: contentVersion ?? this.contentVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (manuscriptId.present) {
+      map['manuscript_id'] = Variable<String>(manuscriptId.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
+    }
+    if (titleSource.present) {
+      map['title_source'] = Variable<String>(titleSource.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (attributionId.present) {
+      map['attribution_id'] = Variable<String>(attributionId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (contentVersion.present) {
+      map['content_version'] = Variable<int>(contentVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChaptersCompanion(')
+          ..write('id: $id, ')
+          ..write('manuscriptId: $manuscriptId, ')
+          ..write('parentId: $parentId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('slug: $slug, ')
+          ..write('titleSource: $titleSource, ')
+          ..write('origin: $origin, ')
+          ..write('attributionId: $attributionId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ChapterTranslationsTable extends ChapterTranslations
+    with TableInfo<$ChapterTranslationsTable, ChapterTranslation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChapterTranslationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chapterIdMeta = const VerificationMeta(
+    'chapterId',
+  );
+  @override
+  late final GeneratedColumn<String> chapterId = GeneratedColumn<String>(
+    'chapter_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _langMeta = const VerificationMeta('lang');
+  @override
+  late final GeneratedColumn<String> lang = GeneratedColumn<String>(
+    'lang',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentVersionMeta = const VerificationMeta(
+    'contentVersion',
+  );
+  @override
+  late final GeneratedColumn<int> contentVersion = GeneratedColumn<int>(
+    'content_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    chapterId,
+    lang,
+    title,
+    createdAt,
+    updatedAt,
+    contentVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chapter_translations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChapterTranslation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('chapter_id')) {
+      context.handle(
+        _chapterIdMeta,
+        chapterId.isAcceptableOrUnknown(data['chapter_id']!, _chapterIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chapterIdMeta);
+    }
+    if (data.containsKey('lang')) {
+      context.handle(
+        _langMeta,
+        lang.isAcceptableOrUnknown(data['lang']!, _langMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_langMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('content_version')) {
+      context.handle(
+        _contentVersionMeta,
+        contentVersion.isAcceptableOrUnknown(
+          data['content_version']!,
+          _contentVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ChapterTranslation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChapterTranslation(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      chapterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_id'],
+      )!,
+      lang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lang'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      contentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}content_version'],
+      )!,
+    );
+  }
+
+  @override
+  $ChapterTranslationsTable createAlias(String alias) {
+    return $ChapterTranslationsTable(attachedDatabase, alias);
+  }
+}
+
+class ChapterTranslation extends DataClass
+    implements Insertable<ChapterTranslation> {
+  final String id;
+  final String chapterId;
+  final String lang;
+  final String title;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final int contentVersion;
+  const ChapterTranslation({
+    required this.id,
+    required this.chapterId,
+    required this.lang,
+    required this.title,
+    this.createdAt,
+    this.updatedAt,
+    required this.contentVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['chapter_id'] = Variable<String>(chapterId);
+    map['lang'] = Variable<String>(lang);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['content_version'] = Variable<int>(contentVersion);
+    return map;
+  }
+
+  ChapterTranslationsCompanion toCompanion(bool nullToAbsent) {
+    return ChapterTranslationsCompanion(
+      id: Value(id),
+      chapterId: Value(chapterId),
+      lang: Value(lang),
+      title: Value(title),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      contentVersion: Value(contentVersion),
+    );
+  }
+
+  factory ChapterTranslation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChapterTranslation(
+      id: serializer.fromJson<String>(json['id']),
+      chapterId: serializer.fromJson<String>(json['chapterId']),
+      lang: serializer.fromJson<String>(json['lang']),
+      title: serializer.fromJson<String>(json['title']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      contentVersion: serializer.fromJson<int>(json['contentVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'chapterId': serializer.toJson<String>(chapterId),
+      'lang': serializer.toJson<String>(lang),
+      'title': serializer.toJson<String>(title),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'contentVersion': serializer.toJson<int>(contentVersion),
+    };
+  }
+
+  ChapterTranslation copyWith({
+    String? id,
+    String? chapterId,
+    String? lang,
+    String? title,
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    int? contentVersion,
+  }) => ChapterTranslation(
+    id: id ?? this.id,
+    chapterId: chapterId ?? this.chapterId,
+    lang: lang ?? this.lang,
+    title: title ?? this.title,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    contentVersion: contentVersion ?? this.contentVersion,
+  );
+  ChapterTranslation copyWithCompanion(ChapterTranslationsCompanion data) {
+    return ChapterTranslation(
+      id: data.id.present ? data.id.value : this.id,
+      chapterId: data.chapterId.present ? data.chapterId.value : this.chapterId,
+      lang: data.lang.present ? data.lang.value : this.lang,
+      title: data.title.present ? data.title.value : this.title,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      contentVersion: data.contentVersion.present
+          ? data.contentVersion.value
+          : this.contentVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChapterTranslation(')
+          ..write('id: $id, ')
+          ..write('chapterId: $chapterId, ')
+          ..write('lang: $lang, ')
+          ..write('title: $title, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    chapterId,
+    lang,
+    title,
+    createdAt,
+    updatedAt,
+    contentVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChapterTranslation &&
+          other.id == this.id &&
+          other.chapterId == this.chapterId &&
+          other.lang == this.lang &&
+          other.title == this.title &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.contentVersion == this.contentVersion);
+}
+
+class ChapterTranslationsCompanion extends UpdateCompanion<ChapterTranslation> {
+  final Value<String> id;
+  final Value<String> chapterId;
+  final Value<String> lang;
+  final Value<String> title;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<int> contentVersion;
+  final Value<int> rowid;
+  const ChapterTranslationsCompanion({
+    this.id = const Value.absent(),
+    this.chapterId = const Value.absent(),
+    this.lang = const Value.absent(),
+    this.title = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.contentVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChapterTranslationsCompanion.insert({
+    required String id,
+    required String chapterId,
+    required String lang,
+    required String title,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int contentVersion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       chapterId = Value(chapterId),
+       lang = Value(lang),
+       title = Value(title),
+       contentVersion = Value(contentVersion);
+  static Insertable<ChapterTranslation> custom({
+    Expression<String>? id,
+    Expression<String>? chapterId,
+    Expression<String>? lang,
+    Expression<String>? title,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? contentVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (chapterId != null) 'chapter_id': chapterId,
+      if (lang != null) 'lang': lang,
+      if (title != null) 'title': title,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (contentVersion != null) 'content_version': contentVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChapterTranslationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? chapterId,
+    Value<String>? lang,
+    Value<String>? title,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<int>? contentVersion,
+    Value<int>? rowid,
+  }) {
+    return ChapterTranslationsCompanion(
+      id: id ?? this.id,
+      chapterId: chapterId ?? this.chapterId,
+      lang: lang ?? this.lang,
+      title: title ?? this.title,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      contentVersion: contentVersion ?? this.contentVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (chapterId.present) {
+      map['chapter_id'] = Variable<String>(chapterId.value);
+    }
+    if (lang.present) {
+      map['lang'] = Variable<String>(lang.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (contentVersion.present) {
+      map['content_version'] = Variable<int>(contentVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChapterTranslationsCompanion(')
+          ..write('id: $id, ')
+          ..write('chapterId: $chapterId, ')
+          ..write('lang: $lang, ')
+          ..write('title: $title, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TextPassagesTable extends TextPassages
     with TableInfo<$TextPassagesTable, TextPassage> {
   @override
@@ -5795,6 +6938,17 @@ class $TextPassagesTable extends TextPassages
   @override
   late final GeneratedColumn<String> folioEnd = GeneratedColumn<String>(
     'folio_end',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chapterIdMeta = const VerificationMeta(
+    'chapterId',
+  );
+  @override
+  late final GeneratedColumn<String> chapterId = GeneratedColumn<String>(
+    'chapter_id',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -5883,6 +7037,7 @@ class $TextPassagesTable extends TextPassages
     manuscriptId,
     folioStart,
     folioEnd,
+    chapterId,
     sortOrder,
     originalText,
     transcription,
@@ -5929,6 +7084,12 @@ class $TextPassagesTable extends TextPassages
       context.handle(
         _folioEndMeta,
         folioEnd.isAcceptableOrUnknown(data['folio_end']!, _folioEndMeta),
+      );
+    }
+    if (data.containsKey('chapter_id')) {
+      context.handle(
+        _chapterIdMeta,
+        chapterId.isAcceptableOrUnknown(data['chapter_id']!, _chapterIdMeta),
       );
     }
     if (data.containsKey('sort_order')) {
@@ -6014,6 +7175,10 @@ class $TextPassagesTable extends TextPassages
         DriftSqlType.string,
         data['${effectivePrefix}folio_end'],
       ),
+      chapterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_id'],
+      ),
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
@@ -6056,6 +7221,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
   final String manuscriptId;
   final String? folioStart;
   final String? folioEnd;
+  final String? chapterId;
   final int sortOrder;
   final String? originalText;
   final String? transcription;
@@ -6068,6 +7234,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
     required this.manuscriptId,
     this.folioStart,
     this.folioEnd,
+    this.chapterId,
     required this.sortOrder,
     this.originalText,
     this.transcription,
@@ -6086,6 +7253,9 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
     }
     if (!nullToAbsent || folioEnd != null) {
       map['folio_end'] = Variable<String>(folioEnd);
+    }
+    if (!nullToAbsent || chapterId != null) {
+      map['chapter_id'] = Variable<String>(chapterId);
     }
     map['sort_order'] = Variable<int>(sortOrder);
     if (!nullToAbsent || originalText != null) {
@@ -6117,6 +7287,9 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
       folioEnd: folioEnd == null && nullToAbsent
           ? const Value.absent()
           : Value(folioEnd),
+      chapterId: chapterId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterId),
       sortOrder: Value(sortOrder),
       originalText: originalText == null && nullToAbsent
           ? const Value.absent()
@@ -6147,6 +7320,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
       manuscriptId: serializer.fromJson<String>(json['manuscriptId']),
       folioStart: serializer.fromJson<String?>(json['folioStart']),
       folioEnd: serializer.fromJson<String?>(json['folioEnd']),
+      chapterId: serializer.fromJson<String?>(json['chapterId']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       originalText: serializer.fromJson<String?>(json['originalText']),
       transcription: serializer.fromJson<String?>(json['transcription']),
@@ -6164,6 +7338,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
       'manuscriptId': serializer.toJson<String>(manuscriptId),
       'folioStart': serializer.toJson<String?>(folioStart),
       'folioEnd': serializer.toJson<String?>(folioEnd),
+      'chapterId': serializer.toJson<String?>(chapterId),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'originalText': serializer.toJson<String?>(originalText),
       'transcription': serializer.toJson<String?>(transcription),
@@ -6179,6 +7354,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
     String? manuscriptId,
     Value<String?> folioStart = const Value.absent(),
     Value<String?> folioEnd = const Value.absent(),
+    Value<String?> chapterId = const Value.absent(),
     int? sortOrder,
     Value<String?> originalText = const Value.absent(),
     Value<String?> transcription = const Value.absent(),
@@ -6191,6 +7367,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
     manuscriptId: manuscriptId ?? this.manuscriptId,
     folioStart: folioStart.present ? folioStart.value : this.folioStart,
     folioEnd: folioEnd.present ? folioEnd.value : this.folioEnd,
+    chapterId: chapterId.present ? chapterId.value : this.chapterId,
     sortOrder: sortOrder ?? this.sortOrder,
     originalText: originalText.present ? originalText.value : this.originalText,
     transcription: transcription.present
@@ -6213,6 +7390,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
           ? data.folioStart.value
           : this.folioStart,
       folioEnd: data.folioEnd.present ? data.folioEnd.value : this.folioEnd,
+      chapterId: data.chapterId.present ? data.chapterId.value : this.chapterId,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       originalText: data.originalText.present
           ? data.originalText.value
@@ -6238,6 +7416,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
           ..write('manuscriptId: $manuscriptId, ')
           ..write('folioStart: $folioStart, ')
           ..write('folioEnd: $folioEnd, ')
+          ..write('chapterId: $chapterId, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('originalText: $originalText, ')
           ..write('transcription: $transcription, ')
@@ -6255,6 +7434,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
     manuscriptId,
     folioStart,
     folioEnd,
+    chapterId,
     sortOrder,
     originalText,
     transcription,
@@ -6271,6 +7451,7 @@ class TextPassage extends DataClass implements Insertable<TextPassage> {
           other.manuscriptId == this.manuscriptId &&
           other.folioStart == this.folioStart &&
           other.folioEnd == this.folioEnd &&
+          other.chapterId == this.chapterId &&
           other.sortOrder == this.sortOrder &&
           other.originalText == this.originalText &&
           other.transcription == this.transcription &&
@@ -6285,6 +7466,7 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
   final Value<String> manuscriptId;
   final Value<String?> folioStart;
   final Value<String?> folioEnd;
+  final Value<String?> chapterId;
   final Value<int> sortOrder;
   final Value<String?> originalText;
   final Value<String?> transcription;
@@ -6298,6 +7480,7 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
     this.manuscriptId = const Value.absent(),
     this.folioStart = const Value.absent(),
     this.folioEnd = const Value.absent(),
+    this.chapterId = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.originalText = const Value.absent(),
     this.transcription = const Value.absent(),
@@ -6312,6 +7495,7 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
     required String manuscriptId,
     this.folioStart = const Value.absent(),
     this.folioEnd = const Value.absent(),
+    this.chapterId = const Value.absent(),
     required int sortOrder,
     this.originalText = const Value.absent(),
     this.transcription = const Value.absent(),
@@ -6329,6 +7513,7 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
     Expression<String>? manuscriptId,
     Expression<String>? folioStart,
     Expression<String>? folioEnd,
+    Expression<String>? chapterId,
     Expression<int>? sortOrder,
     Expression<String>? originalText,
     Expression<String>? transcription,
@@ -6343,6 +7528,7 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
       if (manuscriptId != null) 'manuscript_id': manuscriptId,
       if (folioStart != null) 'folio_start': folioStart,
       if (folioEnd != null) 'folio_end': folioEnd,
+      if (chapterId != null) 'chapter_id': chapterId,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (originalText != null) 'original_text': originalText,
       if (transcription != null) 'transcription': transcription,
@@ -6359,6 +7545,7 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
     Value<String>? manuscriptId,
     Value<String?>? folioStart,
     Value<String?>? folioEnd,
+    Value<String?>? chapterId,
     Value<int>? sortOrder,
     Value<String?>? originalText,
     Value<String?>? transcription,
@@ -6373,6 +7560,7 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
       manuscriptId: manuscriptId ?? this.manuscriptId,
       folioStart: folioStart ?? this.folioStart,
       folioEnd: folioEnd ?? this.folioEnd,
+      chapterId: chapterId ?? this.chapterId,
       sortOrder: sortOrder ?? this.sortOrder,
       originalText: originalText ?? this.originalText,
       transcription: transcription ?? this.transcription,
@@ -6398,6 +7586,9 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
     }
     if (folioEnd.present) {
       map['folio_end'] = Variable<String>(folioEnd.value);
+    }
+    if (chapterId.present) {
+      map['chapter_id'] = Variable<String>(chapterId.value);
     }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
@@ -6433,6 +7624,7 @@ class TextPassagesCompanion extends UpdateCompanion<TextPassage> {
           ..write('manuscriptId: $manuscriptId, ')
           ..write('folioStart: $folioStart, ')
           ..write('folioEnd: $folioEnd, ')
+          ..write('chapterId: $chapterId, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('originalText: $originalText, ')
           ..write('transcription: $transcription, ')
@@ -6547,6 +7739,44 @@ class $PassageTranslationsTable extends PassageTranslations
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _isAiGeneratedMeta = const VerificationMeta(
+    'isAiGenerated',
+  );
+  @override
+  late final GeneratedColumn<bool> isAiGenerated = GeneratedColumn<bool>(
+    'is_ai_generated',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_ai_generated" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reviewStatusMeta = const VerificationMeta(
+    'reviewStatus',
+  );
+  @override
+  late final GeneratedColumn<String> reviewStatus = GeneratedColumn<String>(
+    'review_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('unreviewed'),
+  );
+  static const VerificationMeta _generatorMeta = const VerificationMeta(
+    'generator',
+  );
+  @override
+  late final GeneratedColumn<String> generator = GeneratedColumn<String>(
+    'generator',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6558,6 +7788,9 @@ class $PassageTranslationsTable extends PassageTranslations
     createdAt,
     updatedAt,
     contentVersion,
+    isAiGenerated,
+    reviewStatus,
+    generator,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6641,6 +7874,30 @@ class $PassageTranslationsTable extends PassageTranslations
     } else if (isInserting) {
       context.missing(_contentVersionMeta);
     }
+    if (data.containsKey('is_ai_generated')) {
+      context.handle(
+        _isAiGeneratedMeta,
+        isAiGenerated.isAcceptableOrUnknown(
+          data['is_ai_generated']!,
+          _isAiGeneratedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_status')) {
+      context.handle(
+        _reviewStatusMeta,
+        reviewStatus.isAcceptableOrUnknown(
+          data['review_status']!,
+          _reviewStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('generator')) {
+      context.handle(
+        _generatorMeta,
+        generator.isAcceptableOrUnknown(data['generator']!, _generatorMeta),
+      );
+    }
     return context;
   }
 
@@ -6686,6 +7943,18 @@ class $PassageTranslationsTable extends PassageTranslations
         DriftSqlType.int,
         data['${effectivePrefix}content_version'],
       )!,
+      isAiGenerated: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_ai_generated'],
+      )!,
+      reviewStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_status'],
+      )!,
+      generator: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}generator'],
+      ),
     );
   }
 
@@ -6706,6 +7975,9 @@ class PassageTranslation extends DataClass
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final int contentVersion;
+  final bool isAiGenerated;
+  final String reviewStatus;
+  final String? generator;
   const PassageTranslation({
     required this.id,
     required this.passageId,
@@ -6716,6 +7988,9 @@ class PassageTranslation extends DataClass
     this.createdAt,
     this.updatedAt,
     required this.contentVersion,
+    required this.isAiGenerated,
+    required this.reviewStatus,
+    this.generator,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6737,6 +8012,11 @@ class PassageTranslation extends DataClass
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
     map['content_version'] = Variable<int>(contentVersion);
+    map['is_ai_generated'] = Variable<bool>(isAiGenerated);
+    map['review_status'] = Variable<String>(reviewStatus);
+    if (!nullToAbsent || generator != null) {
+      map['generator'] = Variable<String>(generator);
+    }
     return map;
   }
 
@@ -6759,6 +8039,11 @@ class PassageTranslation extends DataClass
           ? const Value.absent()
           : Value(updatedAt),
       contentVersion: Value(contentVersion),
+      isAiGenerated: Value(isAiGenerated),
+      reviewStatus: Value(reviewStatus),
+      generator: generator == null && nullToAbsent
+          ? const Value.absent()
+          : Value(generator),
     );
   }
 
@@ -6777,6 +8062,9 @@ class PassageTranslation extends DataClass
       createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       contentVersion: serializer.fromJson<int>(json['contentVersion']),
+      isAiGenerated: serializer.fromJson<bool>(json['isAiGenerated']),
+      reviewStatus: serializer.fromJson<String>(json['reviewStatus']),
+      generator: serializer.fromJson<String?>(json['generator']),
     );
   }
   @override
@@ -6792,6 +8080,9 @@ class PassageTranslation extends DataClass
       'createdAt': serializer.toJson<DateTime?>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'contentVersion': serializer.toJson<int>(contentVersion),
+      'isAiGenerated': serializer.toJson<bool>(isAiGenerated),
+      'reviewStatus': serializer.toJson<String>(reviewStatus),
+      'generator': serializer.toJson<String?>(generator),
     };
   }
 
@@ -6805,6 +8096,9 @@ class PassageTranslation extends DataClass
     Value<DateTime?> createdAt = const Value.absent(),
     Value<DateTime?> updatedAt = const Value.absent(),
     int? contentVersion,
+    bool? isAiGenerated,
+    String? reviewStatus,
+    Value<String?> generator = const Value.absent(),
   }) => PassageTranslation(
     id: id ?? this.id,
     passageId: passageId ?? this.passageId,
@@ -6817,6 +8111,9 @@ class PassageTranslation extends DataClass
     createdAt: createdAt.present ? createdAt.value : this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
     contentVersion: contentVersion ?? this.contentVersion,
+    isAiGenerated: isAiGenerated ?? this.isAiGenerated,
+    reviewStatus: reviewStatus ?? this.reviewStatus,
+    generator: generator.present ? generator.value : this.generator,
   );
   PassageTranslation copyWithCompanion(PassageTranslationsCompanion data) {
     return PassageTranslation(
@@ -6837,6 +8134,13 @@ class PassageTranslation extends DataClass
       contentVersion: data.contentVersion.present
           ? data.contentVersion.value
           : this.contentVersion,
+      isAiGenerated: data.isAiGenerated.present
+          ? data.isAiGenerated.value
+          : this.isAiGenerated,
+      reviewStatus: data.reviewStatus.present
+          ? data.reviewStatus.value
+          : this.reviewStatus,
+      generator: data.generator.present ? data.generator.value : this.generator,
     );
   }
 
@@ -6851,7 +8155,10 @@ class PassageTranslation extends DataClass
           ..write('attributionId: $attributionId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('contentVersion: $contentVersion')
+          ..write('contentVersion: $contentVersion, ')
+          ..write('isAiGenerated: $isAiGenerated, ')
+          ..write('reviewStatus: $reviewStatus, ')
+          ..write('generator: $generator')
           ..write(')'))
         .toString();
   }
@@ -6867,6 +8174,9 @@ class PassageTranslation extends DataClass
     createdAt,
     updatedAt,
     contentVersion,
+    isAiGenerated,
+    reviewStatus,
+    generator,
   );
   @override
   bool operator ==(Object other) =>
@@ -6880,7 +8190,10 @@ class PassageTranslation extends DataClass
           other.attributionId == this.attributionId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.contentVersion == this.contentVersion);
+          other.contentVersion == this.contentVersion &&
+          other.isAiGenerated == this.isAiGenerated &&
+          other.reviewStatus == this.reviewStatus &&
+          other.generator == this.generator);
 }
 
 class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
@@ -6893,6 +8206,9 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
   final Value<DateTime?> createdAt;
   final Value<DateTime?> updatedAt;
   final Value<int> contentVersion;
+  final Value<bool> isAiGenerated;
+  final Value<String> reviewStatus;
+  final Value<String?> generator;
   final Value<int> rowid;
   const PassageTranslationsCompanion({
     this.id = const Value.absent(),
@@ -6904,6 +8220,9 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.contentVersion = const Value.absent(),
+    this.isAiGenerated = const Value.absent(),
+    this.reviewStatus = const Value.absent(),
+    this.generator = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PassageTranslationsCompanion.insert({
@@ -6916,6 +8235,9 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     required int contentVersion,
+    this.isAiGenerated = const Value.absent(),
+    this.reviewStatus = const Value.absent(),
+    this.generator = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        passageId = Value(passageId),
@@ -6932,6 +8254,9 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? contentVersion,
+    Expression<bool>? isAiGenerated,
+    Expression<String>? reviewStatus,
+    Expression<String>? generator,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6944,6 +8269,9 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (contentVersion != null) 'content_version': contentVersion,
+      if (isAiGenerated != null) 'is_ai_generated': isAiGenerated,
+      if (reviewStatus != null) 'review_status': reviewStatus,
+      if (generator != null) 'generator': generator,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6958,6 +8286,9 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
     Value<DateTime?>? createdAt,
     Value<DateTime?>? updatedAt,
     Value<int>? contentVersion,
+    Value<bool>? isAiGenerated,
+    Value<String>? reviewStatus,
+    Value<String?>? generator,
     Value<int>? rowid,
   }) {
     return PassageTranslationsCompanion(
@@ -6970,6 +8301,9 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       contentVersion: contentVersion ?? this.contentVersion,
+      isAiGenerated: isAiGenerated ?? this.isAiGenerated,
+      reviewStatus: reviewStatus ?? this.reviewStatus,
+      generator: generator ?? this.generator,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7004,6 +8338,15 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
     if (contentVersion.present) {
       map['content_version'] = Variable<int>(contentVersion.value);
     }
+    if (isAiGenerated.present) {
+      map['is_ai_generated'] = Variable<bool>(isAiGenerated.value);
+    }
+    if (reviewStatus.present) {
+      map['review_status'] = Variable<String>(reviewStatus.value);
+    }
+    if (generator.present) {
+      map['generator'] = Variable<String>(generator.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -7022,6 +8365,9 @@ class PassageTranslationsCompanion extends UpdateCompanion<PassageTranslation> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('contentVersion: $contentVersion, ')
+          ..write('isAiGenerated: $isAiGenerated, ')
+          ..write('reviewStatus: $reviewStatus, ')
+          ..write('generator: $generator, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12919,6 +14265,9 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
   late final $ManuscriptsTable manuscripts = $ManuscriptsTable(this);
   late final $ManuscriptTranslationsTable manuscriptTranslations =
       $ManuscriptTranslationsTable(this);
+  late final $ChaptersTable chapters = $ChaptersTable(this);
+  late final $ChapterTranslationsTable chapterTranslations =
+      $ChapterTranslationsTable(this);
   late final $TextPassagesTable textPassages = $TextPassagesTable(this);
   late final $PassageTranslationsTable passageTranslations =
       $PassageTranslationsTable(this);
@@ -12954,6 +14303,8 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
     masterTranslations,
     manuscripts,
     manuscriptTranslations,
+    chapters,
+    chapterTranslations,
     textPassages,
     passageTranslations,
     digitalExemplars,
@@ -15910,12 +17261,603 @@ typedef $$ManuscriptTranslationsTableProcessedTableManager =
       ManuscriptTranslation,
       PrefetchHooks Function()
     >;
+typedef $$ChaptersTableCreateCompanionBuilder = ChaptersCompanion Function({
+  required String id,
+  required String manuscriptId,
+  Value<String?> parentId,
+  required int sortOrder,
+  required String slug,
+  Value<String?> titleSource,
+  required String origin,
+  required String attributionId,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  required int contentVersion,
+  Value<int> rowid,
+});
+typedef $$ChaptersTableUpdateCompanionBuilder = ChaptersCompanion Function({
+  Value<String> id,
+  Value<String> manuscriptId,
+  Value<String?> parentId,
+  Value<int> sortOrder,
+  Value<String> slug,
+  Value<String?> titleSource,
+  Value<String> origin,
+  Value<String> attributionId,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> contentVersion,
+  Value<int> rowid,
+});
+
+class $$ChaptersTableFilterComposer
+    extends Composer<_$HemaDatabase, $ChaptersTable> {
+  $$ChaptersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slug => $composableBuilder(
+    column: $table.slug,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titleSource => $composableBuilder(
+    column: $table.titleSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attributionId => $composableBuilder(
+    column: $table.attributionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChaptersTableOrderingComposer
+    extends Composer<_$HemaDatabase, $ChaptersTable> {
+  $$ChaptersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slug => $composableBuilder(
+    column: $table.slug,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titleSource => $composableBuilder(
+    column: $table.titleSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attributionId => $composableBuilder(
+    column: $table.attributionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChaptersTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $ChaptersTable> {
+  $$ChaptersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get slug =>
+      $composableBuilder(column: $table.slug, builder: (column) => column);
+
+  GeneratedColumn<String> get titleSource => $composableBuilder(
+    column: $table.titleSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<String> get attributionId => $composableBuilder(
+    column: $table.attributionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$ChaptersTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $ChaptersTable,
+          Chapter,
+          $$ChaptersTableFilterComposer,
+          $$ChaptersTableOrderingComposer,
+          $$ChaptersTableAnnotationComposer,
+          $$ChaptersTableCreateCompanionBuilder,
+          $$ChaptersTableUpdateCompanionBuilder,
+          (Chapter, BaseReferences<_$HemaDatabase, $ChaptersTable, Chapter>),
+          Chapter,
+          PrefetchHooks Function()
+        > {
+  $$ChaptersTableTableManager(_$HemaDatabase db, $ChaptersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChaptersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChaptersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChaptersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> manuscriptId = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String> slug = const Value.absent(),
+                Value<String?> titleSource = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<String> attributionId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> contentVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChaptersCompanion(
+                id: id,
+                manuscriptId: manuscriptId,
+                parentId: parentId,
+                sortOrder: sortOrder,
+                slug: slug,
+                titleSource: titleSource,
+                origin: origin,
+                attributionId: attributionId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String manuscriptId,
+                Value<String?> parentId = const Value.absent(),
+                required int sortOrder,
+                required String slug,
+                Value<String?> titleSource = const Value.absent(),
+                required String origin,
+                required String attributionId,
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                required int contentVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => ChaptersCompanion.insert(
+                id: id,
+                manuscriptId: manuscriptId,
+                parentId: parentId,
+                sortOrder: sortOrder,
+                slug: slug,
+                titleSource: titleSource,
+                origin: origin,
+                attributionId: attributionId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChaptersTable, Chapter>(table),
+                  BaseReferences<_$HemaDatabase, $ChaptersTable, Chapter>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChaptersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $ChaptersTable,
+      Chapter,
+      $$ChaptersTableFilterComposer,
+      $$ChaptersTableOrderingComposer,
+      $$ChaptersTableAnnotationComposer,
+      $$ChaptersTableCreateCompanionBuilder,
+      $$ChaptersTableUpdateCompanionBuilder,
+      (Chapter, BaseReferences<_$HemaDatabase, $ChaptersTable, Chapter>),
+      Chapter,
+      PrefetchHooks Function()
+    >;
+typedef $$ChapterTranslationsTableCreateCompanionBuilder =
+    ChapterTranslationsCompanion Function({
+      required String id,
+      required String chapterId,
+      required String lang,
+      required String title,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      required int contentVersion,
+      Value<int> rowid,
+    });
+typedef $$ChapterTranslationsTableUpdateCompanionBuilder =
+    ChapterTranslationsCompanion Function({
+      Value<String> id,
+      Value<String> chapterId,
+      Value<String> lang,
+      Value<String> title,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<int> contentVersion,
+      Value<int> rowid,
+    });
+
+class $$ChapterTranslationsTableFilterComposer
+    extends Composer<_$HemaDatabase, $ChapterTranslationsTable> {
+  $$ChapterTranslationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChapterTranslationsTableOrderingComposer
+    extends Composer<_$HemaDatabase, $ChapterTranslationsTable> {
+  $$ChapterTranslationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChapterTranslationsTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $ChapterTranslationsTable> {
+  $$ChapterTranslationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get chapterId =>
+      $composableBuilder(column: $table.chapterId, builder: (column) => column);
+
+  GeneratedColumn<String> get lang =>
+      $composableBuilder(column: $table.lang, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$ChapterTranslationsTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $ChapterTranslationsTable,
+          ChapterTranslation,
+          $$ChapterTranslationsTableFilterComposer,
+          $$ChapterTranslationsTableOrderingComposer,
+          $$ChapterTranslationsTableAnnotationComposer,
+          $$ChapterTranslationsTableCreateCompanionBuilder,
+          $$ChapterTranslationsTableUpdateCompanionBuilder,
+          (
+            ChapterTranslation,
+            BaseReferences<
+              _$HemaDatabase,
+              $ChapterTranslationsTable,
+              ChapterTranslation
+            >,
+          ),
+          ChapterTranslation,
+          PrefetchHooks Function()
+        > {
+  $$ChapterTranslationsTableTableManager(
+    _$HemaDatabase db,
+    $ChapterTranslationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChapterTranslationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChapterTranslationsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ChapterTranslationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> chapterId = const Value.absent(),
+                Value<String> lang = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> contentVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChapterTranslationsCompanion(
+                id: id,
+                chapterId: chapterId,
+                lang: lang,
+                title: title,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String chapterId,
+                required String lang,
+                required String title,
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                required int contentVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => ChapterTranslationsCompanion.insert(
+                id: id,
+                chapterId: chapterId,
+                lang: lang,
+                title: title,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChapterTranslationsTable, ChapterTranslation>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $ChapterTranslationsTable,
+                    ChapterTranslation
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChapterTranslationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $ChapterTranslationsTable,
+      ChapterTranslation,
+      $$ChapterTranslationsTableFilterComposer,
+      $$ChapterTranslationsTableOrderingComposer,
+      $$ChapterTranslationsTableAnnotationComposer,
+      $$ChapterTranslationsTableCreateCompanionBuilder,
+      $$ChapterTranslationsTableUpdateCompanionBuilder,
+      (
+        ChapterTranslation,
+        BaseReferences<
+          _$HemaDatabase,
+          $ChapterTranslationsTable,
+          ChapterTranslation
+        >,
+      ),
+      ChapterTranslation,
+      PrefetchHooks Function()
+    >;
 typedef $$TextPassagesTableCreateCompanionBuilder =
     TextPassagesCompanion Function({
       required String id,
       required String manuscriptId,
       Value<String?> folioStart,
       Value<String?> folioEnd,
+      Value<String?> chapterId,
       required int sortOrder,
       Value<String?> originalText,
       Value<String?> transcription,
@@ -15931,6 +17873,7 @@ typedef $$TextPassagesTableUpdateCompanionBuilder =
       Value<String> manuscriptId,
       Value<String?> folioStart,
       Value<String?> folioEnd,
+      Value<String?> chapterId,
       Value<int> sortOrder,
       Value<String?> originalText,
       Value<String?> transcription,
@@ -15967,6 +17910,11 @@ class $$TextPassagesTableFilterComposer
 
   ColumnFilters<String> get folioEnd => $composableBuilder(
     column: $table.folioEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16035,6 +17983,11 @@ class $$TextPassagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
@@ -16095,6 +18048,9 @@ class $$TextPassagesTableAnnotationComposer
 
   GeneratedColumn<String> get folioEnd =>
       $composableBuilder(column: $table.folioEnd, builder: (column) => column);
+
+  GeneratedColumn<String> get chapterId =>
+      $composableBuilder(column: $table.chapterId, builder: (column) => column);
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
@@ -16161,6 +18117,7 @@ class $$TextPassagesTableTableManager
                 Value<String> manuscriptId = const Value.absent(),
                 Value<String?> folioStart = const Value.absent(),
                 Value<String?> folioEnd = const Value.absent(),
+                Value<String?> chapterId = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<String?> originalText = const Value.absent(),
                 Value<String?> transcription = const Value.absent(),
@@ -16174,6 +18131,7 @@ class $$TextPassagesTableTableManager
                 manuscriptId: manuscriptId,
                 folioStart: folioStart,
                 folioEnd: folioEnd,
+                chapterId: chapterId,
                 sortOrder: sortOrder,
                 originalText: originalText,
                 transcription: transcription,
@@ -16189,6 +18147,7 @@ class $$TextPassagesTableTableManager
                 required String manuscriptId,
                 Value<String?> folioStart = const Value.absent(),
                 Value<String?> folioEnd = const Value.absent(),
+                Value<String?> chapterId = const Value.absent(),
                 required int sortOrder,
                 Value<String?> originalText = const Value.absent(),
                 Value<String?> transcription = const Value.absent(),
@@ -16202,6 +18161,7 @@ class $$TextPassagesTableTableManager
                 manuscriptId: manuscriptId,
                 folioStart: folioStart,
                 folioEnd: folioEnd,
+                chapterId: chapterId,
                 sortOrder: sortOrder,
                 originalText: originalText,
                 transcription: transcription,
@@ -16256,6 +18216,9 @@ typedef $$PassageTranslationsTableCreateCompanionBuilder =
       Value<DateTime?> createdAt,
       Value<DateTime?> updatedAt,
       required int contentVersion,
+      Value<bool> isAiGenerated,
+      Value<String> reviewStatus,
+      Value<String?> generator,
       Value<int> rowid,
     });
 typedef $$PassageTranslationsTableUpdateCompanionBuilder =
@@ -16269,6 +18232,9 @@ typedef $$PassageTranslationsTableUpdateCompanionBuilder =
       Value<DateTime?> createdAt,
       Value<DateTime?> updatedAt,
       Value<int> contentVersion,
+      Value<bool> isAiGenerated,
+      Value<String> reviewStatus,
+      Value<String?> generator,
       Value<int> rowid,
     });
 
@@ -16323,6 +18289,21 @@ class $$PassageTranslationsTableFilterComposer
 
   ColumnFilters<int> get contentVersion => $composableBuilder(
     column: $table.contentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isAiGenerated => $composableBuilder(
+    column: $table.isAiGenerated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get generator => $composableBuilder(
+    column: $table.generator,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -16380,6 +18361,21 @@ class $$PassageTranslationsTableOrderingComposer
     column: $table.contentVersion,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isAiGenerated => $composableBuilder(
+    column: $table.isAiGenerated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get generator => $composableBuilder(
+    column: $table.generator,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PassageTranslationsTableAnnotationComposer
@@ -16425,6 +18421,19 @@ class $$PassageTranslationsTableAnnotationComposer
     column: $table.contentVersion,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isAiGenerated => $composableBuilder(
+    column: $table.isAiGenerated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get generator =>
+      $composableBuilder(column: $table.generator, builder: (column) => column);
 }
 
 class $$PassageTranslationsTableTableManager
@@ -16479,6 +18488,9 @@ class $$PassageTranslationsTableTableManager
                 Value<DateTime?> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<int> contentVersion = const Value.absent(),
+                Value<bool> isAiGenerated = const Value.absent(),
+                Value<String> reviewStatus = const Value.absent(),
+                Value<String?> generator = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PassageTranslationsCompanion(
                 id: id,
@@ -16490,6 +18502,9 @@ class $$PassageTranslationsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 contentVersion: contentVersion,
+                isAiGenerated: isAiGenerated,
+                reviewStatus: reviewStatus,
+                generator: generator,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -16503,6 +18518,9 @@ class $$PassageTranslationsTableTableManager
                 Value<DateTime?> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 required int contentVersion,
+                Value<bool> isAiGenerated = const Value.absent(),
+                Value<String> reviewStatus = const Value.absent(),
+                Value<String?> generator = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PassageTranslationsCompanion.insert(
                 id: id,
@@ -16514,6 +18532,9 @@ class $$PassageTranslationsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 contentVersion: contentVersion,
+                isAiGenerated: isAiGenerated,
+                reviewStatus: reviewStatus,
+                generator: generator,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -19556,6 +21577,10 @@ class $HemaDatabaseManager {
         _db,
         _db.manuscriptTranslations,
       );
+  $$ChaptersTableTableManager get chapters =>
+      $$ChaptersTableTableManager(_db, _db.chapters);
+  $$ChapterTranslationsTableTableManager get chapterTranslations =>
+      $$ChapterTranslationsTableTableManager(_db, _db.chapterTranslations);
   $$TextPassagesTableTableManager get textPassages =>
       $$TextPassagesTableTableManager(_db, _db.textPassages);
   $$PassageTranslationsTableTableManager get passageTranslations =>

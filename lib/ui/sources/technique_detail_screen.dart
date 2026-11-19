@@ -1,3 +1,4 @@
+import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
@@ -17,7 +18,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(techniqueDetailProvider(techniqueId));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.techniqueDetailTitle)),
+      appBar: AppBar(title: Text(l10n.techniqueDetailTitle), actions: const [LocaleToggleButton()]),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(message: e.toString()),
@@ -27,7 +28,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
           }
           final t = data.item;
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
               Text(
                 t.originalName,

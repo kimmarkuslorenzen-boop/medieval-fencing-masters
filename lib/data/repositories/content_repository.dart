@@ -123,16 +123,19 @@ class ContentRepository {
         .getSingleOrNull();
     if (row == null) return null;
     final work = await _workItem(row, lang);
-    final passages = await (_db.select(_db.textPassages)
-          ..where((t) => t.manuscriptId.equals(id))
-          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
-        .get();
-    final passageViews = <PassageView>[];
-    for (final p in passages) {
-      passageViews.add(await _passageView(p, lang));
-    }
+    final exemplars = await _exemplarsForWork(id);
+    final chapters = await listChaptersForWork(id, lang: lang);
+    return WorkDetail(
+      work: work,
+      passages: const [],
+      exemplars: exemplars,
+      chapters: chapters,
+    );
+  }
+
+  Future<List<DigitalExemplarView>> _exemplarsForWork(String manuscriptId) async {
     final exemplars = await (_db.select(_db.digitalExemplars)
-          ..where((t) => t.manuscriptId.equals(id))
+          ..where((t) => t.manuscriptId.equals(manuscriptId))
           ..orderBy([
             (t) => OrderingTerm.desc(t.isPrimary),
             (t) => OrderingTerm.asc(t.shelfmark),
@@ -162,23 +165,152 @@ class ContentRepository {
         ),
       );
     }
-    return WorkDetail(work: work, passages: passageViews, exemplars: exemplarViews);
+    return exemplarViews;
+  }
+
+  Future<List<ChapterListItem>> listChaptersForWork(
+    String manuscriptId, {
+    String lang = 'de',
+  }) async {
+    final rows = await (_db.select(_db.chapters)
+          ..where((t) => t.manuscriptId.equals(manuscriptId))
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+    final items = <ChapterListItem>[];
+    for (final row in rows) {
+      items.add(await _chapterItem(row, lang));
+    }
+    final byParent = <String?, List<ChapterListItem>>{};
+    for (final item in items) {
+      byParent.putIfAbsent(item.parentId, () => []).add(item);
+    }
+    ChapterListItem withChildren(ChapterListItem item) {
+      final kids = (byParent[item.id] ?? const <ChapterListItem>[])
+          .map(withChildren)
+          .toList();
+      return ChapterListItem(
+        id: item.id,
+        manuscriptId: item.manuscriptId,
+        parentId: item.parentId,
+        sortOrder: item.sortOrder,
+        slug: item.slug,
+        title: item.title,
+        titleSource: item.titleSource,
+        origin: item.origin,
+        passageCount: item.passageCount,
+        folioStart: item.folioStart,
+        folioEnd: item.folioEnd,
+        children: kids,
+        attribution: item.attribution,
+      );
+    }
+    final roots = (byParent[null] ?? const <ChapterListItem>[])
+        .map(withChildren)
+        .toList();
+    return roots;
+  }
+
+  Future<ChapterListItem> _chapterItem(Chapter row, String lang) async {
+    final trans = await (_db.select(_db.chapterTranslations)
+          ..where((t) => t.chapterId.equals(row.id)))
+        .get();
+    final tr = _pickLang(rows: trans, langOf: (r) => r.lang, lang: lang);
+    final passages = await (_db.select(_db.textPassages)
+          ..where((t) => t.chapterId.equals(row.id))
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+    return ChapterListItem(
+      id: row.id,
+      manuscriptId: row.manuscriptId,
+      parentId: row.parentId,
+      sortOrder: row.sortOrder,
+      slug: row.slug,
+      title: (tr?.title.isNotEmpty ?? false)
+          ? tr!.title
+          : (row.titleSource ?? row.slug),
+      titleSource: row.titleSource,
+      origin: row.origin,
+      passageCount: passages.length,
+      folioStart: passages.isEmpty ? null : passages.first.folioStart,
+      folioEnd: passages.isEmpty
+          ? null
+          : (passages.last.folioEnd ?? passages.last.folioStart),
+      attribution: await attributionById(row.attributionId),
+    );
+  }
+
+  Future<ChapterListItem?> getChapterItem(String id, {String lang = 'de'}) async {
+    final row = await (_db.select(_db.chapters)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return null;
+    return _chapterItem(row, lang);
+  }
+
+  Future<ChapterDetail?> getChapter(String id, {String lang = 'de'}) async {
+    final row = await (_db.select(_db.chapters)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return null;
+    final chapter = await _chapterItem(row, lang);
+    final workRow = await (_db.select(_db.manuscripts)
+          ..where((t) => t.id.equals(row.manuscriptId)))
+        .getSingleOrNull();
+    if (workRow == null) return null;
+    final work = await _workItem(workRow, lang);
+    ChapterListItem? parent;
+    if (row.parentId != null) {
+      parent = await getChapterItem(row.parentId!, lang: lang);
+    }
+    final childRows = await (_db.select(_db.chapters)
+          ..where((t) => t.parentId.equals(id))
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+    final children = <ChapterListItem>[];
+    for (final c in childRows) {
+      children.add(await _chapterItem(c, lang));
+    }
+    final passageRows = await (_db.select(_db.textPassages)
+          ..where((t) => t.chapterId.equals(id))
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+    final passages = <PassageView>[];
+    for (final pr in passageRows) {
+      passages.add(await _passageView(pr, lang));
+    }
+    final exemplars = await _exemplarsForWork(row.manuscriptId);
+    return ChapterDetail(
+      chapter: chapter,
+      work: work,
+      parent: parent,
+      children: children,
+      passages: passages,
+      exemplars: exemplars,
+    );
   }
 
   Future<PassageView> _passageView(TextPassage p, String lang) async {
     final trans = await (_db.select(_db.passageTranslations)
           ..where((t) => t.passageId.equals(p.id)))
         .get();
-    final t = _pickLang(rows: trans, langOf: (r) => r.lang, lang: lang);
-    final text = t?.translatedText ?? p.transcription ?? p.originalText;
+    final picked = _pickLang(rows: trans, langOf: (r) => r.lang, lang: lang);
+    final transcription = p.transcription ?? p.originalText;
+    final translation = picked?.translatedText;
+    final hasTranslation = translation != null && translation.trim().isNotEmpty;
     return PassageView(
       id: p.id,
       manuscriptId: p.manuscriptId,
       sortOrder: p.sortOrder,
       folioStart: p.folioStart,
       folioEnd: p.folioEnd,
-      text: text,
+      chapterId: p.chapterId,
+      text: hasTranslation ? translation : transcription,
+      transcription: transcription,
+      originalText: p.originalText,
+      translation: hasTranslation ? translation : null,
+      isAiGenerated: picked?.isAiGenerated ?? false,
+      reviewStatus: picked?.reviewStatus,
+      generator: picked?.generator,
       attribution: await attributionById(p.attributionId),
+      translationAttribution: await attributionById(picked?.attributionId),
     );
   }
 
@@ -336,10 +468,101 @@ class ContentRepository {
   Future<SearchResults> search(String query, {String lang = 'de', int limit = 40}) async {
     final q = query.trim();
     if (q.isEmpty) return SearchResults(query: q);
-    final techIds = await _db.searchTechniqueIds(q, limit: limit);
-    final passageIds = await _db.searchPassageIds(q, limit: limit);
+
+    final catalog = await _db.searchCatalog(q, limit: limit * 3);
+    final byKind = <String, List<String>>{};
+    for (final hit in catalog) {
+      final ids = byKind.putIfAbsent(hit.kind, () => <String>[]);
+      if (!ids.contains(hit.id)) ids.add(hit.id);
+    }
+
+    // Fallback for older test DBs / partial indexes.
+    if (!byKind.containsKey('technique')) {
+      byKind['technique'] = await _db.searchTechniqueIds(q, limit: limit);
+    }
+    if (!byKind.containsKey('passage')) {
+      byKind['passage'] = await _db.searchPassageIds(q, limit: limit);
+    }
+
+    List<String> take(String kind) =>
+        (byKind[kind] ?? const <String>[]).take(limit).toList();
+
+    final masters = <SearchHit>[];
+    for (final id in take('master')) {
+      final item = await getMaster(id, lang: lang);
+      if (item == null) continue;
+      final body = [item.name, item.lifeDates, item.traditionName ?? '', item.bio ?? ''].join('\n');
+      final snip = HemaDatabase.historicalText.snippet(body, q);
+      masters.add(
+        SearchHit(
+          kind: SearchHitKind.master,
+          id: item.id,
+          title: item.name,
+          subtitle: [
+            if (item.lifeDates.isNotEmpty) item.lifeDates,
+            if (item.traditionName != null) item.traditionName!,
+          ].join(' · '),
+          snippet: snip.text,
+          masterId: item.id,
+          attribution: item.attribution,
+        ),
+      );
+    }
+
+    final works = <SearchHit>[];
+    for (final id in take('work')) {
+      final item = await getWork(id, lang: lang);
+      if (item == null) continue;
+      final w = item.work;
+      final body = [w.title, w.shelfmark ?? '', w.dating ?? '', w.description ?? ''].join('\n');
+      final snip = HemaDatabase.historicalText.snippet(body, q);
+      works.add(
+        SearchHit(
+          kind: SearchHitKind.work,
+          id: w.id,
+          title: w.title,
+          subtitle: [
+            if (w.masterName != null) w.masterName!,
+            if (w.dating != null) w.dating!,
+            if (w.shelfmark != null) w.shelfmark!,
+          ].join(' · '),
+          snippet: snip.text,
+          workId: w.id,
+          attribution: w.attribution,
+        ),
+      );
+    }
+
+    final chapters = <SearchHit>[];
+    for (final id in take('chapter')) {
+      final item = await getChapterItem(id, lang: lang);
+      if (item == null) continue;
+      final work = await (_db.select(_db.manuscripts)
+            ..where((t) => t.id.equals(item.manuscriptId)))
+          .getSingleOrNull();
+      final body = [item.title, item.titleSource ?? '', item.slug].join('\n');
+      final snip = HemaDatabase.historicalText.snippet(body, q);
+      chapters.add(
+        SearchHit(
+          kind: SearchHitKind.chapter,
+          id: item.id,
+          title: item.title,
+          subtitle: [
+            if (work != null) work.title,
+            if (item.folioLabel.isNotEmpty) item.folioLabel,
+            if (item.isProposed) 'vorgeschlagen',
+          ].join(' · '),
+          snippet: snip.text,
+          workId: item.manuscriptId,
+          chapterId: item.id,
+          folio: item.folioLabel,
+          workTitle: work?.title,
+        ),
+      );
+    }
+
     final techniques = <SearchHit>[];
-    for (final id in techIds) {
+    for (final id in take('technique')) {
       final item = await getTechnique(id, lang: lang);
       if (item == null) continue;
       final body = [
@@ -366,8 +589,9 @@ class ContentRepository {
         ),
       );
     }
+
     final passages = <SearchHit>[];
-    for (final id in passageIds) {
+    for (final id in take('passage')) {
       final row = await (_db.select(_db.textPassages)..where((t) => t.id.equals(id)))
           .getSingleOrNull();
       if (row == null) continue;
@@ -375,7 +599,7 @@ class ContentRepository {
       final work = await (_db.select(_db.manuscripts)
             ..where((t) => t.id.equals(row.manuscriptId)))
           .getSingleOrNull();
-      final text = view.text ?? '';
+      final text = view.transcription ?? view.text ?? '';
       final snip = HemaDatabase.historicalText.snippet(text, q);
       passages.add(
         SearchHit(
@@ -385,12 +609,21 @@ class ContentRepository {
           folio: view.folioLabel,
           workTitle: work?.title,
           workId: row.manuscriptId,
+          chapterId: row.chapterId,
           snippet: snip.text,
           attribution: view.attribution,
         ),
       );
     }
-    return SearchResults(query: q, techniques: techniques, passages: passages);
+
+    return SearchResults(
+      query: q,
+      masters: masters,
+      works: works,
+      chapters: chapters,
+      techniques: techniques,
+      passages: passages,
+    );
   }
 
   Future<void> updateTrainingSession(LocalTrainingSession session) async {

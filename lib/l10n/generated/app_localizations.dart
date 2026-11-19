@@ -689,13 +689,13 @@ abstract class AppLocalizations {
   /// No description provided for @searchHintFull.
   ///
   /// In en, this message translates to:
-  /// **'Search techniques and passages'**
+  /// **'Search masters, works, chapters, techniques and passages'**
   String get searchHintFull;
 
   /// No description provided for @searchEmptyPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Search techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.'**
+  /// **'Search masters, works, chapters, techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.'**
   String get searchEmptyPrompt;
 
   /// No description provided for @searchNoResults.
@@ -709,6 +709,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get searchTitle;
+
+  /// No description provided for @chaptersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get chaptersTitle;
+
+  /// No description provided for @chapterDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter'**
+  String get chapterDetailTitle;
+
+  /// No description provided for @emptyChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'No chapters have been stored for this work yet.'**
+  String get emptyChapters;
+
+  /// No description provided for @proposedChapterBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed'**
+  String get proposedChapterBadge;
+
+  /// No description provided for @historicalSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical source'**
+  String get historicalSourceTitle;
+
+  /// No description provided for @transcriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribed original text'**
+  String get transcriptionTitle;
+
+  /// No description provided for @translationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern translation'**
+  String get translationTitle;
+
+  /// No description provided for @translationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation forthcoming'**
+  String get translationPending;
+
+  /// No description provided for @openArchiveScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open scan in the archive'**
+  String get openArchiveScan;
+
+  /// No description provided for @trainingComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Training will follow in a later step. The catalogue of masters and sources is already available.'**
+  String get trainingComingSoon;
+
+  /// No description provided for @subchaptersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subchapters'**
+  String get subchaptersTitle;
+
+  /// No description provided for @languageToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageToggle;
+
+  /// No description provided for @mastersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Masters'**
+  String get mastersSection;
+
+  /// No description provided for @chaptersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get chaptersSection;
 }
 
 class _AppLocalizationsDelegate

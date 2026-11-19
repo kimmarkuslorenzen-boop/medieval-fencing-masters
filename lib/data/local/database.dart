@@ -17,6 +17,8 @@ part 'database.g.dart';
     MasterTranslations,
     Manuscripts,
     ManuscriptTranslations,
+    Chapters,
+    ChapterTranslations,
     TextPassages,
     PassageTranslations,
     DigitalExemplars,
@@ -38,7 +40,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +62,24 @@ class HemaDatabase extends _$HemaDatabase {
             );
             await m.createTable(localSessionEntries);
           }
+          if (from < 3) {
+            await m.createTable(chapters);
+            await m.createTable(chapterTranslations);
+            await m.addColumn(textPassages, textPassages.chapterId);
+            await m.addColumn(
+              passageTranslations,
+              passageTranslations.isAiGenerated,
+            );
+            await m.addColumn(
+              passageTranslations,
+              passageTranslations.reviewStatus,
+            );
+            await m.addColumn(
+              passageTranslations,
+              passageTranslations.generator,
+            );
+            await _createFts();
+          }
         },
       );
 
@@ -71,6 +91,10 @@ class HemaDatabase extends _$HemaDatabase {
     await customStatement(
       "CREATE VIRTUAL TABLE IF NOT EXISTS techniques_fts USING fts5("
       "technique_id UNINDEXED, text, tokenize = 'unicode61');",
+    );
+    await customStatement(
+      "CREATE VIRTUAL TABLE IF NOT EXISTS catalog_fts USING fts5("
+      "kind UNINDEXED, item_id UNINDEXED, text, tokenize = 'unicode61');",
     );
   }
 
@@ -103,9 +127,25 @@ class HemaDatabase extends _$HemaDatabase {
     );
   }
 
+  Future<void> _indexCatalog(String kind, String id, String raw) async {
+    final text = raw.trim();
+    if (text.isEmpty) return;
+    await customInsert(
+      'INSERT INTO catalog_fts(kind, item_id, text) VALUES (?, ?, ?)',
+      variables: [
+        Variable.withString(kind),
+        Variable.withString(id),
+        Variable.withString(historicalText.indexDocument(text)),
+      ],
+    );
+  }
+
   Future<void> rebuildFts() async {
     await _createFts();
     await customStatement('DELETE FROM passages_fts;');
+    await customStatement('DELETE FROM techniques_fts;');
+    await customStatement('DELETE FROM catalog_fts;');
+
     final passages = await select(textPassages).get();
     for (final p in passages) {
       final raw = (p.transcription ?? p.originalText ?? '').trim();
@@ -117,8 +157,9 @@ class HemaDatabase extends _$HemaDatabase {
           Variable.withString(historicalText.indexDocument(raw)),
         ],
       );
+      await _indexCatalog('passage', p.id, raw);
     }
-    await customStatement('DELETE FROM techniques_fts;');
+
     final techs = await select(techniques).get();
     for (final t in techs) {
       final trans = await (select(techniqueTranslations)
@@ -137,13 +178,85 @@ class HemaDatabase extends _$HemaDatabase {
           ..write(' ')
           ..write(tr.description ?? '');
       }
+      final raw = buf.toString();
       await customInsert(
         'INSERT INTO techniques_fts(technique_id, text) VALUES (?, ?)',
         variables: [
           Variable.withString(t.id),
-          Variable.withString(historicalText.indexDocument(buf.toString())),
+          Variable.withString(historicalText.indexDocument(raw)),
         ],
       );
+      await _indexCatalog('technique', t.id, raw);
+    }
+
+    final masterRows = await select(masters).get();
+    for (final m in masterRows) {
+      final trans = await (select(masterTranslations)
+            ..where((x) => x.masterId.equals(m.id)))
+          .get();
+      final buf = StringBuffer()
+        ..write(m.name)
+        ..write(' ')
+        ..write(m.nameVariants ?? '')
+        ..write(' ')
+        ..write(m.birth ?? '')
+        ..write(' ')
+        ..write(m.death ?? '');
+      for (final tr in trans) {
+        buf
+          ..write(' ')
+          ..write(tr.bio ?? '');
+      }
+      await _indexCatalog('master', m.id, buf.toString());
+    }
+
+    final works = await select(manuscripts).get();
+    for (final w in works) {
+      final trans = await (select(manuscriptTranslations)
+            ..where((x) => x.manuscriptId.equals(w.id)))
+          .get();
+      String masterName = '';
+      if (w.masterId != null) {
+        final master = await (select(masters)
+              ..where((t) => t.id.equals(w.masterId!)))
+            .getSingleOrNull();
+        masterName = master?.name ?? '';
+      }
+      final buf = StringBuffer()
+        ..write(w.title)
+        ..write(' ')
+        ..write(masterName)
+        ..write(' ')
+        ..write(w.shelfmark ?? '')
+        ..write(' ')
+        ..write(w.dating ?? '');
+      for (final tr in trans) {
+        buf
+          ..write(' ')
+          ..write(tr.title ?? '')
+          ..write(' ')
+          ..write(tr.description ?? '');
+      }
+      await _indexCatalog('work', w.id, buf.toString());
+    }
+
+    final chapterRows = await select(chapters).get();
+    for (final c in chapterRows) {
+      final trans = await (select(chapterTranslations)
+            ..where((x) => x.chapterId.equals(c.id)))
+          .get();
+      final buf = StringBuffer()
+        ..write(c.slug)
+        ..write(' ')
+        ..write(c.titleSource ?? '')
+        ..write(' ')
+        ..write(c.origin);
+      for (final tr in trans) {
+        buf
+          ..write(' ')
+          ..write(tr.title);
+      }
+      await _indexCatalog('chapter', c.id, buf.toString());
     }
   }
 
@@ -167,5 +280,32 @@ class HemaDatabase extends _$HemaDatabase {
       readsFrom: {techniques},
     ).get();
     return rows.map((r) => r.read<String>('technique_id')).toList();
+  }
+
+  Future<List<({String kind, String id})>> searchCatalog(
+    String query, {
+    int limit = 80,
+  }) async {
+    final match = historicalText.ftsQuery(query);
+    if (match == '""') return const [];
+    const kinds = <String>['master', 'work', 'chapter', 'technique', 'passage'];
+    final hits = <({String kind, String id})>[];
+    for (final kind in kinds) {
+      final rows = await customSelect(
+        'SELECT kind, item_id FROM catalog_fts WHERE catalog_fts MATCH ? AND kind = ? LIMIT ?',
+        variables: [
+          Variable.withString(match),
+          Variable.withString(kind),
+          Variable.withInt(limit),
+        ],
+        readsFrom: {masters, manuscripts, chapters, textPassages, techniques},
+      ).get();
+      hits.addAll(
+        rows.map(
+          (r) => (kind: r.read<String>('kind'), id: r.read<String>('item_id')),
+        ),
+      );
+    }
+    return hits;
   }
 }

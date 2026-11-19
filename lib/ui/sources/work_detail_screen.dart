@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,7 +19,10 @@ class WorkDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(workDetailProvider(workId));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.workDetailTitle)),
+      appBar: AppBar(
+        title: Text(l10n.workDetailTitle),
+        actions: const [LocaleToggleButton()],
+      ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(message: e.toString()),
@@ -24,7 +30,7 @@ class WorkDetailScreen extends ConsumerWidget {
           if (data == null) return EmptyState(message: l10n.emptyWorks);
           final w = data.work;
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
               Text(w.title, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 8),
@@ -37,7 +43,7 @@ class WorkDetailScreen extends ConsumerWidget {
                 Text(w.description!),
               ],
               if (w.attribution != null)
-                AttributionWidget(attribution: w.attribution!),
+                AttributionWidget(attribution: w.attribution!, compact: true),
               if (data.exemplars.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -45,75 +51,139 @@ class WorkDetailScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                for (final e in data.exemplars)
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.photo_library_outlined),
-                      title: Text(
-                        [
-                          if (e.archiveName != null) e.archiveName!,
-                          if (e.shelfmark != null) e.shelfmark!,
-                        ].where((s) => s.isNotEmpty).join(' · '),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (e.isPrimary) Text(l10n.primaryExemplar),
-                          if (e.licenseCode != null)
-                            Text('${l10n.licenseLabel}: ${e.licenseCode}'),
-                          if (e.attribution != null)
-                            AttributionWidget(
-                              attribution: e.attribution!,
-                              compact: true,
-                            ),
-                        ],
-                      ),
-                      isThreeLine: true,
-                      trailing: const Icon(Icons.open_in_new),
-                      onTap: () {
-                        final uri = Uri.tryParse(e.url);
-                        if (uri != null) {
-                          launchUrl(uri, mode: LaunchMode.externalApplication);
-                        }
-                      },
-                    ),
-                  ),
+                for (final e in data.exemplars) ArchiveLinkTile(exemplar: e),
               ],
               const SizedBox(height: 16),
               Text(
-                l10n.passagesTitle,
+                l10n.chaptersTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              if (data.passages.isEmpty) Text(l10n.emptyPassages),
-              for (final p in data.passages)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (p.folioLabel.isNotEmpty)
-                          Text(
-                            '${l10n.folioLabel} ${p.folioLabel}',
-                            style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                        if (p.text != null) ...[
-                          const SizedBox(height: 6),
-                          Text(p.text!),
-                        ],
-                        if (p.attribution != null)
-                          AttributionWidget(
-                            attribution: p.attribution!,
-                            compact: true,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+              if (data.chapters.isEmpty) Text(l10n.emptyChapters),
+              for (final chapter in data.chapters)
+                ChapterTreeTile(workId: workId, chapter: chapter),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class ArchiveLinkTile extends StatelessWidget {
+  const ArchiveLinkTile({super.key, required this.exemplar});
+
+  final DigitalExemplarView exemplar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.photo_library_outlined),
+        title: Text(
+          [
+            if (exemplar.archiveName != null) exemplar.archiveName!,
+            if (exemplar.shelfmark != null) exemplar.shelfmark!,
+          ].where((s) => s.isNotEmpty).join(' · '),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.openArchiveScan),
+            if (exemplar.isPrimary) Text(l10n.primaryExemplar),
+            if (exemplar.licenseCode != null)
+              Text('${l10n.licenseLabel}: ${exemplar.licenseCode}'),
+            if (exemplar.attribution != null)
+              AttributionWidget(
+                attribution: exemplar.attribution!,
+                compact: true,
+              ),
+          ],
+        ),
+        isThreeLine: true,
+        trailing: const Icon(Icons.open_in_new),
+        onTap: () {
+          final uri = Uri.tryParse(exemplar.url);
+          if (uri != null) {
+            launchUrl(uri, mode: LaunchMode.externalApplication);
+          }
+        },
+      ),
+    );
+  }
+}
+
+class ChapterTreeTile extends StatelessWidget {
+  const ChapterTreeTile({
+    super.key,
+    required this.workId,
+    required this.chapter,
+    this.depth = 0,
+  });
+
+  final String workId;
+  final ChapterListItem chapter;
+  final int depth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final subtitle = [
+      if (chapter.folioLabel.isNotEmpty)
+        '${l10n.folioLabel} ${chapter.folioLabel}',
+      if (chapter.passageCount > 0) '${chapter.passageCount}',
+    ].join(' · ');
+    final titleRow = Row(
+      children: [
+        Expanded(child: Text(chapter.title)),
+        if (chapter.isProposed)
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Chip(
+              key: const Key('proposed-chapter-badge'),
+              visualDensity: VisualDensity.compact,
+              label: Text(l10n.proposedChapterBadge),
+            ),
+          ),
+      ],
+    );
+    if (chapter.children.isEmpty) {
+      return Card(
+        margin: EdgeInsets.only(left: depth * 12, bottom: 8),
+        child: ListTile(
+          title: titleRow,
+          subtitle: subtitle.isEmpty ? null : Text(subtitle),
+          onTap: () => context.push(
+            '/sources/works/$workId/chapters/${chapter.id}',
+          ),
+        ),
+      );
+    }
+    return Card(
+      margin: EdgeInsets.only(left: depth * 12, bottom: 8),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: depth == 0,
+          title: titleRow,
+          subtitle: subtitle.isEmpty ? null : Text(subtitle),
+          children: [
+            ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(l10n.chapterDetailTitle),
+              onTap: () => context.push(
+                '/sources/works/$workId/chapters/${chapter.id}',
+              ),
+            ),
+            for (final child in chapter.children)
+              ChapterTreeTile(
+                workId: workId,
+                chapter: child,
+                depth: depth + 1,
+              ),
+          ],
+        ),
       ),
     );
   }

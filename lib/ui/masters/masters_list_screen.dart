@@ -1,69 +1,261 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
-class MastersListScreen extends ConsumerWidget {
+class MastersListScreen extends ConsumerStatefulWidget {
   const MastersListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MastersListScreen> createState() => _MastersListScreenState();
+}
+
+class _MastersListScreenState extends ConsumerState<MastersListScreen> {
+  final _controller = TextEditingController();
+  Timer? _debounce;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      setState(() => _query = value.trim());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final masters = ref.watch(mastersProvider);
+    final results = _query.isEmpty
+        ? const AsyncValue<SearchResults>.data(SearchResults(query: ''))
+        : ref.watch(searchResultsProvider(_query));
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.mastersTitle),
-        actions: const [SearchButton(), SyncActionButton(), AccountButton()],
+        actions: const [LocaleToggleButton(), SearchButton(), SyncActionButton()],
       ),
-      body: masters.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => EmptyState(message: e.toString()),
-        data: (items) {
-          if (items.isEmpty) {
-            return EmptyState(message: l10n.emptyMasters);
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final m = items[index];
-              final years = [
-                if (m.birth != null && m.birth!.isNotEmpty) m.birth,
-                if (m.death != null && m.death!.isNotEmpty) m.death,
-              ].join('–');
-              return Card(
-                child: ListTile(
-                  title: Text(m.name),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (years.isNotEmpty || m.traditionName != null)
-                        Text(
-                          [
-                            if (years.isNotEmpty) years,
-                            if (m.traditionName != null) m.traditionName!,
-                          ].join(' · '),
-                        ),
-                      if (m.attribution != null)
-                        AttributionWidget(
-                          attribution: m.attribution!,
-                          compact: true,
-                        ),
-                    ],
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: TextField(
+              key: const Key('masters-search-field'),
+              controller: _controller,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.searchHintFull,
+                border: const OutlineInputBorder(),
+                isDense: true,
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.cancel,
+                        onPressed: () {
+                          _controller.clear();
+                          setState(() => _query = '');
+                        },
+                        icon: const Icon(Icons.clear),
+                      ),
+              ),
+              onChanged: _onChanged,
+              onSubmitted: (v) {
+                _debounce?.cancel();
+                setState(() => _query = v.trim());
+              },
+            ),
+          ),
+          Expanded(
+            child: _query.isEmpty
+                ? _MastersList(masters: masters)
+                : results.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => EmptyState(message: e.toString()),
+                    data: (data) {
+                      if (data.isEmpty) {
+                        return EmptyState(
+                          message: l10n.searchNoResults(_query),
+                          icon: Icons.search_off,
+                        );
+                      }
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                        children: [
+                          if (data.masters.isNotEmpty) ...[
+                            Text(
+                              '${l10n.mastersSection} (${data.masters.length})',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            for (final hit in data.masters)
+                              _SearchHitTile(hit: hit),
+                            const SizedBox(height: 16),
+                          ],
+                          if (data.works.isNotEmpty) ...[
+                            Text(
+                              '${l10n.worksSection} (${data.works.length})',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            for (final hit in data.works)
+                              _SearchHitTile(hit: hit),
+                            const SizedBox(height: 16),
+                          ],
+                          if (data.chapters.isNotEmpty) ...[
+                            Text(
+                              '${l10n.chaptersSection} (${data.chapters.length})',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            for (final hit in data.chapters)
+                              _SearchHitTile(hit: hit),
+                            const SizedBox(height: 16),
+                          ],
+                          if (data.techniques.isNotEmpty) ...[
+                            Text(
+                              '${l10n.techniquesSection} (${data.techniques.length})',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            for (final hit in data.techniques)
+                              _SearchHitTile(hit: hit),
+                            const SizedBox(height: 16),
+                          ],
+                          if (data.passages.isNotEmpty) ...[
+                            Text(
+                              '${l10n.passagesTitle} (${data.passages.length})',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            for (final hit in data.passages)
+                              _SearchHitTile(hit: hit),
+                          ],
+                        ],
+                      );
+                    },
                   ),
-                  isThreeLine: true,
-                  onTap: () => context.push('/masters/${m.id}'),
-                ),
-              );
-            },
-          );
-        },
+          ),
+        ],
       ),
     );
+  }
+}
+
+class _MastersList extends StatelessWidget {
+  const _MastersList({required this.masters});
+
+  final AsyncValue<List<MasterListItem>> masters;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return masters.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => EmptyState(message: e.toString()),
+      data: (items) {
+        if (items.isEmpty) {
+          return EmptyState(message: l10n.emptyMasters);
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          itemBuilder: (context, index) {
+            final m = items[index];
+            return Card(
+              child: ListTile(
+                title: Text(m.name),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (m.lifeDates.isNotEmpty || m.traditionName != null)
+                      Text(
+                        [
+                          if (m.lifeDates.isNotEmpty) m.lifeDates,
+                          if (m.traditionName != null) m.traditionName!,
+                        ].join(' · '),
+                      ),
+                    if (m.attribution != null)
+                      AttributionWidget(
+                        attribution: m.attribution!,
+                        compact: true,
+                      ),
+                  ],
+                ),
+                isThreeLine: true,
+                onTap: () => context.push('/masters/${m.id}'),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _SearchHitTile extends StatelessWidget {
+  const _SearchHitTile({required this.hit});
+
+  final SearchHit hit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        title: Text(hit.title),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (hit.subtitle != null && hit.subtitle!.isNotEmpty)
+              Text(hit.subtitle!),
+            if (hit.snippet.isNotEmpty)
+              Text(
+                hit.snippet,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+          ],
+        ),
+        isThreeLine: hit.snippet.isNotEmpty,
+        onTap: () => openSearchHit(context, hit),
+      ),
+    );
+  }
+}
+
+void openSearchHit(BuildContext context, SearchHit hit) {
+  switch (hit.kind) {
+    case SearchHitKind.master:
+      context.push('/masters/${hit.id}');
+    case SearchHitKind.work:
+      context.push('/sources/works/${hit.id}');
+    case SearchHitKind.chapter:
+      if (hit.workId != null) {
+        context.push('/sources/works/${hit.workId}/chapters/${hit.id}');
+      }
+    case SearchHitKind.technique:
+      context.push('/sources/techniques/${hit.id}');
+    case SearchHitKind.passage:
+      if (hit.workId != null && hit.chapterId != null) {
+        context.push('/sources/works/${hit.workId}/chapters/${hit.chapterId}');
+      } else if (hit.workId != null) {
+        context.push('/sources/works/${hit.workId}');
+      }
   }
 }

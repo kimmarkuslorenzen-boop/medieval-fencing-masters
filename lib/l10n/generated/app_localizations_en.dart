@@ -324,11 +324,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchHintFull => 'Search techniques and passages';
+  String get searchHintFull =>
+      'Search masters, works, chapters, techniques and passages';
 
   @override
   String get searchEmptyPrompt =>
-      'Search techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.';
+      'Search masters, works, chapters, techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.';
 
   @override
   String searchNoResults(String query) {
@@ -337,4 +338,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchTitle => 'Search';
+
+  @override
+  String get chaptersTitle => 'Chapters';
+
+  @override
+  String get chapterDetailTitle => 'Chapter';
+
+  @override
+  String get emptyChapters => 'No chapters have been stored for this work yet.';
+
+  @override
+  String get proposedChapterBadge => 'Proposed';
+
+  @override
+  String get historicalSourceTitle => 'Historical source';
+
+  @override
+  String get transcriptionTitle => 'Transcribed original text';
+
+  @override
+  String get translationTitle => 'Modern translation';
+
+  @override
+  String get translationPending => 'Translation forthcoming';
+
+  @override
+  String get openArchiveScan => 'Open scan in the archive';
+
+  @override
+  String get trainingComingSoon =>
+      'Training will follow in a later step. The catalogue of masters and sources is already available.';
+
+  @override
+  String get subchaptersTitle => 'Subchapters';
+
+  @override
+  String get languageToggle => 'Language';
+
+  @override
+  String get mastersSection => 'Masters';
+
+  @override
+  String get chaptersSection => 'Chapters';
 }

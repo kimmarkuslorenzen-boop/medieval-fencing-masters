@@ -151,11 +151,43 @@ class ManuscriptTranslations extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+
+class Chapters extends Table {
+  TextColumn get id => text()();
+  TextColumn get manuscriptId => text()();
+  TextColumn get parentId => text().nullable()();
+  IntColumn get sortOrder => integer()();
+  TextColumn get slug => text()();
+  TextColumn get titleSource => text().nullable()();
+  TextColumn get origin => text()();
+  TextColumn get attributionId => text()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class ChapterTranslations extends Table {
+  TextColumn get id => text()();
+  TextColumn get chapterId => text()();
+  TextColumn get lang => text()();
+  TextColumn get title => text()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class TextPassages extends Table {
   TextColumn get id => text()();
   TextColumn get manuscriptId => text()();
   TextColumn get folioStart => text().nullable()();
   TextColumn get folioEnd => text().nullable()();
+  TextColumn get chapterId => text().nullable()();
   IntColumn get sortOrder => integer()();
   TextColumn get originalText => text().nullable()();
   TextColumn get transcription => text().nullable()();
@@ -178,6 +210,9 @@ class PassageTranslations extends Table {
   DateTimeColumn get createdAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   IntColumn get contentVersion => integer()();
+  BoolColumn get isAiGenerated => boolean().withDefault(const Constant(false))();
+  TextColumn get reviewStatus => text().withDefault(const Constant('unreviewed'))();
+  TextColumn get generator => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

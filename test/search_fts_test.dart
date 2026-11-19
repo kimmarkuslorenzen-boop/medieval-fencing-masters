@@ -124,6 +124,37 @@ Future<HemaDatabase> _seeded() async {
     folio: '3.4r',
     passage: 'Die Kreutzhut mit dem Rappier oder Degen.',
   );
+  await db.into(db.masters).insert(
+        MastersCompanion.insert(
+          id: 'm-talhoffer',
+          name: 'Hans Talhoffer',
+          nameVariants: const Value('["Hans Thalhofer","Hans Talhofer"]'),
+          birth: const Value('fl. 1433–1467'),
+          attributionId: const Value('attr-1'),
+          contentVersion: 1,
+        ),
+      );
+  await db.into(db.chapters).insert(
+        ChaptersCompanion.insert(
+          id: 'ch-ringen',
+          manuscriptId: 'ms-meyer',
+          sortOrder: 1,
+          slug: 'ringen',
+          titleSource: const Value('Ringen'),
+          origin: 'source',
+          attributionId: 'attr-1',
+          contentVersion: 1,
+        ),
+      );
+  await db.into(db.chapterTranslations).insert(
+        ChapterTranslationsCompanion.insert(
+          id: 'ch-ringen-de',
+          chapterId: 'ch-ringen',
+          lang: 'de',
+          title: 'Ringen',
+          contentVersion: 1,
+        ),
+      );
   await db.rebuildFts();
   return db;
 }
@@ -155,6 +186,14 @@ void main() {
     // u/v variant of hut
     final hutV = await repo.search('oberhvt');
     expect(hutV.total, greaterThan(0));
+
+    final master = await repo.search('Talhoffer');
+    expect(master.masters, isNotEmpty, reason: 'master FTS should find Talhoffer');
+    expect(master.masters.first.title, contains('Talhoffer'));
+    expect(master.masters.first.subtitle, contains('fl. 1433'));
+
+    final chapter = await repo.search('Ringen');
+    expect(chapter.chapters.any((h) => h.title.contains('Ringen')), isTrue);
   });
 
   final config = _loadConfig();
@@ -175,10 +214,20 @@ void main() {
       await db.rebuildFts();
       final repo = ContentRepository(db);
       final counts = <String, int>{};
-      for (final term in ['zornhau', 'Oberhut', 'Kreutzhut']) {
+      for (final term in ['zornhau', 'Oberhut', 'Kreutzhut', 'Talhoffer', 'Meyer']) {
         final r = await repo.search(term);
         counts[term] = r.total;
         expect(r.total, greaterThan(0), reason: 'expected hits for $term');
+        if (term == 'Talhoffer') {
+          expect(r.masters, isNotEmpty, reason: 'Talhoffer should hit masters');
+        }
+        if (term == 'Meyer') {
+          expect(
+            r.masters.isNotEmpty || r.works.isNotEmpty,
+            isTrue,
+            reason: 'Meyer should hit a master or work',
+          );
+        }
       }
       File('docs/screenshots/search_live_report.json')
         ..parent.createSync(recursive: true)

@@ -1,0 +1,87 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "steps": [
+    {
+      "name": "app_start",
+      "ok": true,
+      "detail": "Meister"
+    },
+    {
+      "name": "catalogue",
+      "ok": false,
+      "detail": "no masters"
+    },
+    {
+      "name": "talhoffer_date",
+      "ok": false,
+      "detail": "date missing on masters list"
+    },
+    {
+      "name": "talhoffer_detail",
+      "ok": true,
+      "detail": "detail=Talhoffer date=True clean=True"
+    },
+    {
+      "name": "work_chapters",
+      "ok": true,
+      "detail": "Kapitel"
+    },
+    {
+      "name": "chapter_ringen",
+      "ok": true,
+      "detail": "Ringen"
+    },
+    {
+      "name": "chapter_source",
+      "ok": true,
+      "detail": "source/archive present"
+    },
+    {
+      "name": "chapter_transcription",
+      "ok": false,
+      "detail": "missing transcription"
+    },
+    {
+      "name": "chapter_translation_de",
+      "ok": false,
+      "detail": "missing DE translation"
+    },
+    {
+      "name": "chapter_ai_label",
+      "ok": true,
+      "detail": "KI label visible"
+    },
+    {
+      "name": "locale_en",
+      "ok": true,
+      "detail": "EN content visible"
+    },
+    {
+      "name": "masters_search_field",
+      "ok": true,
+      "detail": "typed Talhoffer in masters search"
+    },
+    {
+      "name": "masters_search_hits",
+      "ok": true,
+      "detail": "Talhoffer hit visible"
+    },
+    {
+      "name": "training_coming_soon",
+      "ok": true,
+      "detail": "kommt bald|Coming soon|Training folgt|later step"
+    }
+  ],
+  "screenshots": [
+    "/workspace/hema-app/docs/screenshots/web_masters.png",
+    "/workspace/hema-app/docs/screenshots/web_master_detail.png",
+    "/workspace/hema-app/docs/screenshots/web_work_chapters.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_de.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_en.png",
+    "/workspace/hema-app/docs/screenshots/web_masters_search.png",
+    "/workspace/hema-app/docs/screenshots/web_training.png"
+  ],
+  "page_errors": [],
+  "last_visible_text": "Meister\nDE | EN\nSuche\nSynchronisieren\nLink öffnen\nLink öffnen\nLink öffnen\nHEMA\nMeister\nDE | EN\nSuche\nSynchronisieren\nMeister\nDE | EN\nSuche\nSynchronisieren\nMeister, Werke, Kapitel, Techniken und Passagen suchen\nLink öffnen\nLink öffnen\nLink öffnen\nLink öffnen\nLizenz: CC BY-SA 4.0\nQuellen / Techniken\nTraining\nflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable=\"true\"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;}",
+  "ok": false
+}

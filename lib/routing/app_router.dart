@@ -6,6 +6,7 @@ import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/sources_hub_screen.dart';
 import 'package:hema_app/ui/sources/technique_detail_screen.dart';
 import 'package:hema_app/ui/sources/techniques_list_screen.dart';
+import 'package:hema_app/ui/sources/chapter_detail_screen.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
 import 'package:hema_app/ui/account/account_screen.dart';
 import 'package:hema_app/ui/search/search_screen.dart';
@@ -67,6 +68,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => WorkDetailScreen(
                       workId: state.pathParameters['id']!,
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'chapters/:chapterId',
+                        name: 'chapter-detail',
+                        builder: (context, state) => ChapterDetailScreen(
+                          workId: state.pathParameters['id']!,
+                          chapterId: state.pathParameters['chapterId']!,
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'techniques',

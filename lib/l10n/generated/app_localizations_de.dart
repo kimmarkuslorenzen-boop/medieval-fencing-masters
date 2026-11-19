@@ -325,11 +325,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get searchHintFull => 'Techniken und Passagen suchen';
+  String get searchHintFull =>
+      'Meister, Werke, Kapitel, Techniken und Passagen suchen';
 
   @override
   String get searchEmptyPrompt =>
-      'Suche in Techniken und Passagen. Vorsilben und historische Schreibweisen (Hau/Hauw, u/v) werden berücksichtigt.';
+      'Suche in Meistern, Werken, Kapiteln, Techniken und Passagen. Vorsilben und historische Schreibweisen (Hau/Hauw, u/v) werden berücksichtigt.';
 
   @override
   String searchNoResults(String query) {
@@ -338,4 +339,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchTitle => 'Suche';
+
+  @override
+  String get chaptersTitle => 'Kapitel';
+
+  @override
+  String get chapterDetailTitle => 'Kapitel';
+
+  @override
+  String get emptyChapters =>
+      'Für dieses Werk sind noch keine Kapitel hinterlegt.';
+
+  @override
+  String get proposedChapterBadge => 'Vorgeschlagen';
+
+  @override
+  String get historicalSourceTitle => 'Historische Quelle';
+
+  @override
+  String get transcriptionTitle => 'Transkribierter Originaltext';
+
+  @override
+  String get translationTitle => 'Moderne Übersetzung';
+
+  @override
+  String get translationPending => 'Übersetzung folgt';
+
+  @override
+  String get openArchiveScan => 'Scan im Archiv öffnen';
+
+  @override
+  String get trainingComingSoon =>
+      'Training folgt in einem späteren Schritt. Der Katalog der Meister und Quellen steht bereits zur Verfügung.';
+
+  @override
+  String get subchaptersTitle => 'Unterkapitel';
+
+  @override
+  String get languageToggle => 'Sprache';
+
+  @override
+  String get mastersSection => 'Meister';
+
+  @override
+  String get chaptersSection => 'Kapitel';
 }

@@ -16,6 +16,8 @@ const kSyncedTables = <String>[
   'master_translations',
   'manuscripts',
   'manuscript_translations',
+  'chapters',
+  'chapter_translations',
   'text_passages',
   'passage_translations',
   'digital_exemplars',
@@ -167,6 +169,26 @@ class ContentSyncService {
           (b) => b.insertAllOnConflictUpdate(
             _db.manuscriptTranslations,
             rows.map(mapper.manuscriptTranslation).toList(),
+          ),
+        ),
+      );
+      counts['chapters'] = await _pull(
+        'chapters',
+        localVersion,
+        (rows) => _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.chapters,
+            rows.map(mapper.chapter).toList(),
+          ),
+        ),
+      );
+      counts['chapter_translations'] = await _pull(
+        'chapter_translations',
+        localVersion,
+        (rows) => _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.chapterTranslations,
+            rows.map(mapper.chapterTranslation).toList(),
           ),
         ),
       );

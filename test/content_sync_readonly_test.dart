@@ -74,6 +74,9 @@ void main() {
         'manuscripts': (await db.select(db.manuscripts).get()).length,
         'manuscript_translations':
             (await db.select(db.manuscriptTranslations).get()).length,
+        'chapters': (await db.select(db.chapters).get()).length,
+        'chapter_translations':
+            (await db.select(db.chapterTranslations).get()).length,
         'text_passages': (await db.select(db.textPassages).get()).length,
         'passage_translations':
             (await db.select(db.passageTranslations).get()).length,
@@ -88,12 +91,17 @@ void main() {
       };
 
       expect(local['masters'], 3);
+      final talhoffer = (await db.select(db.masters).get())
+          .firstWhere((m) => m.name.contains('Talhoffer'));
+      expect(talhoffer.birth, contains('1433'));
       expect(local['manuscripts'], 2);
       expect(local['text_passages'], 602);
       expect(local['techniques'], 179);
       expect(local['technique_translations'], 358);
       expect(local['technique_sources'], 519);
-      expect(local['digital_exemplars'], 2);
+      expect(local['digital_exemplars'], 3);
+      expect(local['chapters'], 59);
+      expect(local['chapter_translations'], 118);
       expect(local['glossary_terms'], 16);
 
       final meta = await db.readSyncMeta();

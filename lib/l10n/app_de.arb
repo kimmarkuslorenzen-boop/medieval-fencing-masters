@@ -135,8 +135,8 @@
       }
     }
   },
-  "searchHintFull": "Techniken und Passagen suchen",
-  "searchEmptyPrompt": "Suche in Techniken und Passagen. Vorsilben und historische Schreibweisen (Hau/Hauw, u/v) werden berücksichtigt.",
+  "searchHintFull": "Meister, Werke, Kapitel, Techniken und Passagen suchen",
+  "searchEmptyPrompt": "Suche in Meistern, Werken, Kapiteln, Techniken und Passagen. Vorsilben und historische Schreibweisen (Hau/Hauw, u/v) werden berücksichtigt.",
   "searchNoResults": "Keine Treffer für „{query}“.",
   "@searchNoResults": {
     "placeholders": {
@@ -145,5 +145,19 @@
       }
     }
   },
-  "searchTitle": "Suche"
+  "searchTitle": "Suche",
+  "chaptersTitle": "Kapitel",
+  "chapterDetailTitle": "Kapitel",
+  "emptyChapters": "Für dieses Werk sind noch keine Kapitel hinterlegt.",
+  "proposedChapterBadge": "Vorgeschlagen",
+  "historicalSourceTitle": "Historische Quelle",
+  "transcriptionTitle": "Transkribierter Originaltext",
+  "translationTitle": "Moderne Übersetzung",
+  "translationPending": "Übersetzung folgt",
+  "openArchiveScan": "Scan im Archiv öffnen",
+  "trainingComingSoon": "Training folgt in einem späteren Schritt. Der Katalog der Meister und Quellen steht bereits zur Verfügung.",
+  "subchaptersTitle": "Unterkapitel",
+  "languageToggle": "Sprache",
+  "mastersSection": "Meister",
+  "chaptersSection": "Kapitel"
 }

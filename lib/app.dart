@@ -101,6 +101,7 @@ class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
         primaryTextTheme: dark.primaryTextTheme.apply(fontFamily: family),
       );
     }
+    final overrideLang = ref.watch(localeOverrideProvider);
     return MaterialApp.router(
       title: 'HEMA',
       theme: light,
@@ -108,6 +109,7 @@ class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
       themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: widget.showDebugBanner,
       routerConfig: router,
+      locale: overrideLang == null ? null : Locale(overrideLang),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

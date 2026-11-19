@@ -17,26 +17,23 @@ class TrainingListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.trainingTitle),
-        actions: const [SearchButton(), AccountButton()],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openCreateDialog(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.newSession),
+        actions: const [LocaleToggleButton(), SearchButton()],
       ),
       body: sessions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(message: e.toString()),
         data: (items) {
+          // Training is deferred; keep the tab so the 3-destination
+          // shell stays stable, and show a modest "coming soon".
           if (items.isEmpty) {
             return EmptyState(
-              message: l10n.emptyTraining,
+              message: l10n.trainingComingSoon,
               icon: Icons.sports_martial_arts_outlined,
             );
           }
           final dateFmt = DateFormat.yMMMd(l10n.localeName).add_Hm();
           return ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
@@ -62,6 +59,8 @@ class TrainingListScreen extends ConsumerWidget {
     );
   }
 
+  // Kept for the later training release; hidden from the UI for now.
+  // ignore: unused_element
   Future<void> _openCreateDialog(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final titleCtrl = TextEditingController();

@@ -53,16 +53,9 @@ class AttributionWidget extends StatelessWidget {
             ),
           ],
         ),
-        if (!compact &&
-            attribution.attributionText != null &&
-            attribution.attributionText!.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(
-            attribution.attributionText!,
-            style: theme.textTheme.bodySmall,
-            key: const Key('attribution-text'),
-          ),
-        ],
+        // The long attribution_text field is kept in the database for
+        // provenance but is not shown: it often repeats author/licence
+        // and can contain an internal English note.
         if (url != null && url.isNotEmpty)
           TextButton.icon(
             key: const Key('attribution-link'),
@@ -76,8 +69,8 @@ class AttributionWidget extends StatelessWidget {
     if (compact) return body;
     return Card(
       key: const Key('attribution-card'),
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: Padding(padding: const EdgeInsets.all(12), child: body),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 4), child: body),
     );
   }
 

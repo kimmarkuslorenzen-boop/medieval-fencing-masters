@@ -53,6 +53,16 @@ class MasterListItem {
   final String? traditionName;
   final String? bio;
   final AttributionView? attribution;
+
+  /// Floruit-only values live in [birth] (e.g. "fl. 1433–1467") and must
+  /// not be joined with a missing death as "fl. …–?".
+  String get lifeDates {
+    final b = (birth ?? '').trim();
+    final d = (death ?? '').trim();
+    if (b.isNotEmpty && d.isNotEmpty) return '$b–$d';
+    if (b.isNotEmpty) return b;
+    return d;
+  }
 }
 
 class WorkListItem {
@@ -84,8 +94,16 @@ class PassageView {
     required this.sortOrder,
     this.folioStart,
     this.folioEnd,
+    this.chapterId,
     this.text,
+    this.transcription,
+    this.originalText,
+    this.translation,
+    this.isAiGenerated = false,
+    this.reviewStatus,
+    this.generator,
     this.attribution,
+    this.translationAttribution,
   });
 
   final String id;
@@ -93,8 +111,16 @@ class PassageView {
   final int sortOrder;
   final String? folioStart;
   final String? folioEnd;
+  final String? chapterId;
   final String? text;
+  final String? transcription;
+  final String? originalText;
+  final String? translation;
+  final bool isAiGenerated;
+  final String? reviewStatus;
+  final String? generator;
   final AttributionView? attribution;
+  final AttributionView? translationAttribution;
 
   String get folioLabel {
     final start = folioStart;
@@ -198,9 +224,71 @@ class WorkDetail {
     required this.work,
     required this.passages,
     required this.exemplars,
+    this.chapters = const [],
   });
 
   final WorkListItem work;
+  final List<PassageView> passages;
+  final List<DigitalExemplarView> exemplars;
+  final List<ChapterListItem> chapters;
+}
+
+class ChapterListItem {
+  const ChapterListItem({
+    required this.id,
+    required this.manuscriptId,
+    required this.sortOrder,
+    required this.slug,
+    required this.title,
+    required this.origin,
+    this.parentId,
+    this.titleSource,
+    this.passageCount = 0,
+    this.folioStart,
+    this.folioEnd,
+    this.children = const [],
+    this.attribution,
+  });
+
+  final String id;
+  final String manuscriptId;
+  final String? parentId;
+  final int sortOrder;
+  final String slug;
+  final String title;
+  final String? titleSource;
+  final String origin;
+  final int passageCount;
+  final String? folioStart;
+  final String? folioEnd;
+  final List<ChapterListItem> children;
+  final AttributionView? attribution;
+
+  bool get isProposed => origin == 'proposed';
+
+  String get folioLabel {
+    final start = folioStart;
+    final end = folioEnd;
+    if (start == null || start.isEmpty) return '';
+    if (end == null || end.isEmpty || end == start) return start;
+    return '$start–$end';
+  }
+}
+
+class ChapterDetail {
+  const ChapterDetail({
+    required this.chapter,
+    required this.work,
+    required this.passages,
+    required this.exemplars,
+    this.parent,
+    this.children = const [],
+  });
+
+  final ChapterListItem chapter;
+  final WorkListItem work;
+  final ChapterListItem? parent;
+  final List<ChapterListItem> children;
   final List<PassageView> passages;
   final List<DigitalExemplarView> exemplars;
 }
@@ -215,6 +303,8 @@ class SearchHit {
     this.folio,
     this.workTitle,
     this.workId,
+    this.chapterId,
+    this.masterId,
     this.isAiGenerated = false,
     this.reviewStatus,
     this.aiLabel,
@@ -229,26 +319,39 @@ class SearchHit {
   final String? folio;
   final String? workTitle;
   final String? workId;
+  final String? chapterId;
+  final String? masterId;
   final bool isAiGenerated;
   final String? reviewStatus;
   final String? aiLabel;
   final AttributionView? attribution;
 }
 
-enum SearchHitKind { technique, passage }
+enum SearchHitKind { master, work, chapter, technique, passage }
 
 class SearchResults {
   const SearchResults({
     required this.query,
+    this.masters = const [],
+    this.works = const [],
+    this.chapters = const [],
     this.techniques = const [],
     this.passages = const [],
   });
 
   final String query;
+  final List<SearchHit> masters;
+  final List<SearchHit> works;
+  final List<SearchHit> chapters;
   final List<SearchHit> techniques;
   final List<SearchHit> passages;
 
-  int get total => techniques.length + passages.length;
+  int get total =>
+      masters.length +
+      works.length +
+      chapters.length +
+      techniques.length +
+      passages.length;
 
   bool get isEmpty => total == 0;
 }

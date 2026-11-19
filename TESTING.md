@@ -6,18 +6,20 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://proud-number-pi3mk.ship.place/**
+**https://same-reaper-4jcwc.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Donnerstag, 26. November 2026, 12:07 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Donnerstag, 26. November 2026, 14:28 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
 
 Bitte prüfe mindestens:
 
-1. App startet, nach dem Sync erscheinen Meister und Werke.
-2. Alle drei Tabs: **Meister**, **Quellen / Techniken**, **Training**.
-3. Ein Werk öffnen (z. B. Meyers *Kunst des Fechtens*) und Passagen sowie Digitalisat-Links ansehen.
-4. Eine Technik öffnen; **Quelle und Lizenz** sowie ggf. **KI-generiert / ungeprüft** müssen sichtbar sein.
+1. App startet, nach dem Sync erscheinen Meister und Werke. Bei Hans Talhoffer steht das Datum **fl. 1433–1467**.
+2. Alle drei Tabs: **Meister**, **Quellen / Techniken**, **Training** (Training zeigt „kommt bald“; der Login ist aus der Hauptnavigation ausgeblendet).
+3. Ein Werk öffnen (Talhoffer oder Meyer), die **Kapitel** durchblättern und ein Kapitel öffnen: historische Quelle inkl. Archiv-Link, transkribierter Originaltext, moderne Übersetzung sowie der Hinweis **KI-generiert / ungeprüft**.
+4. Oben rechts **DE | EN** umschalten; die Übersetzung folgt der App-Sprache (wo noch keine Übersetzung vorliegt, steht „Übersetzung folgt“).
+5. Die Suche unter **Meister** (Suchfeld) liefert Treffer, z. B. nach „Talhoffer“.
+6. Eine Technik öffnen; **Quelle und Lizenz** sowie ggf. **KI-generiert / ungeprüft** müssen sichtbar sein.
 5. Suche (Lupen-Icon) nach `zornhau` – Treffer mit Snippet und Hervorhebung.
 6. Im Tab Training eine Einheit anlegen. Ohne Login bleibt sie nur lokal auf diesem Gerät/Browser.
 7. Konto-Icon: Registrierung/Login testen (siehe Abschnitt „Testkonto“).
@@ -101,7 +103,7 @@ Die Auth-Einstellungen im gehosteten Dashboard kann dieses Setup nicht auslesen 
   - Wenn **an** und **kein SMTP** konfiguriert ist: Die Registrierung legt oft einen User an, die Bestätigungsmail kommt aber nicht an. Ein Login ist dann erst möglich, nachdem du den User im Dashboard manuell bestätigt oder „Confirm email“ für den internen Test ausgeschaltet hast.
   - Wenn **aus**: Registrierung mit E-Mail und Passwort sollte sofort funktionieren, auch ohne SMTP.
 - **SMTP** (Project Settings → Authentication): nötig für Bestätigungsmails, **Passwort vergessen** und **Magic Link**. Ohne SMTP kommen diese Mails nicht an.
-- **Authentication → URL Configuration**: Für den Web-Test muss die Preview-URL in **Redirect URLs** stehen, z. B. `https://proud-number-pi3mk.ship.place/` (und ggf. `http://localhost:4173/` bzw. `http://localhost:*/` für lokale Läufe). Der App-Deep-Link `de.hema.app://login-callback` gilt für Android/iOS, nicht für den Browser.
+- **Authentication → URL Configuration**: Für den Web-Test muss die Preview-URL in **Redirect URLs** stehen, z. B. `https://same-reaper-4jcwc.ship.place/` (und ggf. `http://localhost:4173/` bzw. `http://localhost:*/` für lokale Läufe). Der App-Deep-Link `de.hema.app://login-callback` gilt für Android/iOS, nicht für den Browser.
 
 Ohne Konto bleibt die App nutzbar; Trainingseinheiten liegen dann nur lokal im jeweiligen Browser bzw. auf dem Gerät.
 

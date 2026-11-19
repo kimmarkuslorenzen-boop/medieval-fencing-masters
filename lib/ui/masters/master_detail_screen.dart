@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
@@ -17,7 +18,10 @@ class MasterDetailScreen extends ConsumerWidget {
     final master = ref.watch(masterDetailProvider(masterId));
     final works = ref.watch(worksForMasterProvider(masterId));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.masterDetailTitle)),
+      appBar: AppBar(
+        title: Text(l10n.masterDetailTitle),
+        actions: const [LocaleToggleButton()],
+      ),
       body: master.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(message: e.toString()),
@@ -26,16 +30,15 @@ class MasterDetailScreen extends ConsumerWidget {
             return EmptyState(message: l10n.emptyMasters);
           }
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
               Text(m.name, style: Theme.of(context).textTheme.headlineSmall),
-              if (m.traditionName != null || m.birth != null || m.death != null)
+              if (m.lifeDates.isNotEmpty || m.traditionName != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4, bottom: 12),
                   child: Text(
                     [
-                      if (m.birth != null || m.death != null)
-                        '${m.birth ?? '?'}–${m.death ?? '?'}',
+                      if (m.lifeDates.isNotEmpty) m.lifeDates,
                       if (m.traditionName != null) m.traditionName!,
                     ].join(' · '),
                   ),
@@ -50,7 +53,7 @@ class MasterDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
               ],
               if (m.attribution != null)
-                AttributionWidget(attribution: m.attribution!),
+                AttributionWidget(attribution: m.attribution!, compact: true),
               const SizedBox(height: 16),
               Text(
                 l10n.worksSection,

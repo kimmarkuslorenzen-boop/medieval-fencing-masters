@@ -185,6 +185,7 @@ class ContentMapper {
       manuscriptId: Value(row['manuscript_id'] as String),
       folioStart: opt(row['folio_start'] as String?),
       folioEnd: opt(row['folio_end'] as String?),
+      chapterId: opt(row['chapter_id'] as String?),
       sortOrder: Value(parseInt(row['sort_order'])),
       originalText: opt(row['original_text'] as String?),
       transcription: opt(row['transcription'] as String?),
@@ -203,6 +204,37 @@ class ContentMapper {
       translatedText: Value((row['text'] ?? '') as String),
       translator: opt(row['translator'] as String?),
       attributionId: opt(row['attribution_id'] as String?),
+      createdAt: opt(parseTime(row['created_at'])),
+      updatedAt: opt(parseTime(row['updated_at'])),
+      contentVersion: Value(parseInt(row['content_version'])),
+      isAiGenerated: Value(parseBool(row['is_ai_generated'])),
+      reviewStatus: Value((row['review_status'] as String?) ?? 'unreviewed'),
+      generator: opt(row['generator'] as String?),
+    );
+  }
+
+  ChaptersCompanion chapter(Map<String, dynamic> row) {
+    return ChaptersCompanion(
+      id: Value(row['id'] as String),
+      manuscriptId: Value(row['manuscript_id'] as String),
+      parentId: opt(row['parent_id'] as String?),
+      sortOrder: Value(parseInt(row['sort_order'])),
+      slug: Value((row['slug'] ?? '') as String),
+      titleSource: opt(row['title_source'] as String?),
+      origin: Value((row['origin'] ?? 'source') as String),
+      attributionId: Value(row['attribution_id'] as String),
+      createdAt: opt(parseTime(row['created_at'])),
+      updatedAt: opt(parseTime(row['updated_at'])),
+      contentVersion: Value(parseInt(row['content_version'])),
+    );
+  }
+
+  ChapterTranslationsCompanion chapterTranslation(Map<String, dynamic> row) {
+    return ChapterTranslationsCompanion(
+      id: Value(row['id'] as String),
+      chapterId: Value(row['chapter_id'] as String),
+      lang: Value((row['lang'] ?? 'de') as String),
+      title: Value((row['title'] ?? '') as String),
       createdAt: opt(parseTime(row['created_at'])),
       updatedAt: opt(parseTime(row['updated_at'])),
       contentVersion: Value(parseInt(row['content_version'])),

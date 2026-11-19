@@ -82,8 +82,35 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             return EmptyState(message: l10n.searchNoResults(_query), icon: Icons.search_off);
           }
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
+              if (results.masters.isNotEmpty) ...[
+                Text(
+                  '${l10n.mastersSection} (${results.masters.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                for (final hit in results.masters) _HitCard(hit: hit, query: results.query),
+                const SizedBox(height: 16),
+              ],
+              if (results.works.isNotEmpty) ...[
+                Text(
+                  '${l10n.worksSection} (${results.works.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                for (final hit in results.works) _HitCard(hit: hit, query: results.query),
+                const SizedBox(height: 16),
+              ],
+              if (results.chapters.isNotEmpty) ...[
+                Text(
+                  '${l10n.chaptersSection} (${results.chapters.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                for (final hit in results.chapters) _HitCard(hit: hit, query: results.query),
+                const SizedBox(height: 16),
+              ],
               if (results.techniques.isNotEmpty) ...[
                 Text(
                   '${l10n.techniquesSection} (${results.techniques.length})',
@@ -149,10 +176,23 @@ class _HitCard extends StatelessWidget {
         ),
         isThreeLine: true,
         onTap: () {
-          if (hit.kind == SearchHitKind.technique) {
-            context.push('/sources/techniques/${hit.id}');
-          } else if (hit.workId != null) {
-            context.push('/sources/works/${hit.workId}');
+          switch (hit.kind) {
+            case SearchHitKind.master:
+              context.push('/masters/${hit.id}');
+            case SearchHitKind.work:
+              context.push('/sources/works/${hit.id}');
+            case SearchHitKind.chapter:
+              if (hit.workId != null) {
+                context.push('/sources/works/${hit.workId}/chapters/${hit.id}');
+              }
+            case SearchHitKind.technique:
+              context.push('/sources/techniques/${hit.id}');
+            case SearchHitKind.passage:
+              if (hit.workId != null && hit.chapterId != null) {
+                context.push('/sources/works/${hit.workId}/chapters/${hit.chapterId}');
+              } else if (hit.workId != null) {
+                context.push('/sources/works/${hit.workId}');
+              }
           }
         },
       ),

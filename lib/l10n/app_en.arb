@@ -135,8 +135,8 @@
       }
     }
   },
-  "searchHintFull": "Search techniques and passages",
-  "searchEmptyPrompt": "Search techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.",
+  "searchHintFull": "Search masters, works, chapters, techniques and passages",
+  "searchEmptyPrompt": "Search masters, works, chapters, techniques and passages. Prefixes and historical spellings (hau/hauw, u/v) are included.",
   "searchNoResults": "No results for “{query}”.",
   "@searchNoResults": {
     "placeholders": {
@@ -145,5 +145,19 @@
       }
     }
   },
-  "searchTitle": "Search"
+  "searchTitle": "Search",
+  "chaptersTitle": "Chapters",
+  "chapterDetailTitle": "Chapter",
+  "emptyChapters": "No chapters have been stored for this work yet.",
+  "proposedChapterBadge": "Proposed",
+  "historicalSourceTitle": "Historical source",
+  "transcriptionTitle": "Transcribed original text",
+  "translationTitle": "Modern translation",
+  "translationPending": "Translation forthcoming",
+  "openArchiveScan": "Open scan in the archive",
+  "trainingComingSoon": "Training will follow in a later step. The catalogue of masters and sources is already available.",
+  "subchaptersTitle": "Subchapters",
+  "languageToggle": "Language",
+  "mastersSection": "Masters",
+  "chaptersSection": "Chapters"
 }

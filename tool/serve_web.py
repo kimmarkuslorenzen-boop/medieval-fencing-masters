@@ -49,7 +49,10 @@ class Handler(SimpleHTTPRequestHandler):
             "index.html",
             "flutter_bootstrap.js",
             "flutter.js",
+            "flutter_service_worker.js",
+            "main.dart.js",
             "manifest.json",
+            "version.json",
         } or path.endswith("/"):
             self.send_header("Cache-Control", "no-cache")
         elif path.endswith(".wasm") or "/canvaskit/" in path:

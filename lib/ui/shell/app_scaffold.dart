@@ -15,6 +15,9 @@ class AppScaffold extends ConsumerWidget {
     final config = ref.watch(appConfigProvider);
     final sync = ref.watch(syncControllerProvider);
 
+    // Put the NavigationBar in the body Column (not bottomNavigationBar)
+    // so Flutter web's full-viewport canvas cannot paint list items
+    // underneath it.
     return Scaffold(
       body: Column(
         children: [
@@ -34,30 +37,30 @@ class AppScaffold extends ConsumerWidget {
                 ),
               ],
             ),
-          Expanded(child: navigationShell),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        ),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: l10n.tabMasters,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            selectedIcon: const Icon(Icons.menu_book),
-            label: l10n.tabSources,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.sports_martial_arts_outlined),
-            selectedIcon: const Icon(Icons.sports_martial_arts),
-            label: l10n.tabTraining,
+          Expanded(child: ClipRect(child: navigationShell)),
+          NavigationBar(
+            selectedIndex: navigationShell.currentIndex,
+            onDestinationSelected: (index) => navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            ),
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person),
+                label: l10n.tabMasters,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book),
+                label: l10n.tabSources,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.sports_martial_arts_outlined),
+                selectedIcon: const Icon(Icons.sports_martial_arts),
+                label: l10n.tabTraining,
+              ),
+            ],
           ),
         ],
       ),
@@ -114,6 +117,24 @@ class SearchButton extends StatelessWidget {
       tooltip: l10n.searchTitle,
       icon: const Icon(Icons.search),
       onPressed: () => context.push('/search'),
+    );
+  }
+}
+
+class LocaleToggleButton extends ConsumerWidget {
+  const LocaleToggleButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(localeOverrideProvider) ??
+        Localizations.localeOf(context).languageCode;
+    final isDe = current != 'en';
+    return TextButton(
+      key: const Key('locale-toggle'),
+      onPressed: () {
+        ref.read(localeOverrideProvider.notifier).setLang(isDe ? 'en' : 'de');
+      },
+      child: Text(isDe ? 'DE | EN' : 'EN | DE'),
     );
   }
 }

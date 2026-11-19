@@ -43,7 +43,20 @@ final contentSyncServiceProvider = Provider<ContentSyncService?>((ref) {
   );
 });
 
-final localeLangProvider = Provider<String>((ref) => 'de');
+final localeOverrideProvider = NotifierProvider<LocaleOverride, String?>(
+  LocaleOverride.new,
+);
+
+class LocaleOverride extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void setLang(String lang) => state = lang;
+}
+
+final localeLangProvider = Provider<String>((ref) {
+  return ref.watch(localeOverrideProvider) ?? 'de';
+});
 
 class SyncController extends Notifier<AsyncValue<SyncReport?>> {
   @override
@@ -65,6 +78,9 @@ class SyncController extends Notifier<AsyncValue<SyncReport?>> {
     ref.invalidate(worksProvider);
     ref.invalidate(techniquesProvider);
     ref.invalidate(weaponsProvider);
+    ref.invalidate(workDetailProvider);
+    ref.invalidate(chapterDetailProvider);
+    ref.invalidate(searchResultsProvider);
   }
 }
 
@@ -100,6 +116,12 @@ final worksProvider = FutureProvider<List<WorkListItem>>((ref) {
 final workDetailProvider = FutureProvider.family<WorkDetail?, String>((ref, id) {
   final lang = ref.watch(localeLangProvider);
   return ref.watch(contentRepositoryProvider).getWork(id, lang: lang);
+});
+
+final chapterDetailProvider =
+    FutureProvider.family<ChapterDetail?, String>((ref, id) {
+  final lang = ref.watch(localeLangProvider);
+  return ref.watch(contentRepositoryProvider).getChapter(id, lang: lang);
 });
 
 class TechniqueFilter {

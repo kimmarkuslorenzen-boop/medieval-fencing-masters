@@ -95,4 +95,42 @@ void main() {
     expect(companion.isPrimary.value, isTrue);
     expect(companion.shelfmark.value, 'Milit.111');
   });
+
+  test('maps a chapter and a passage translation with AI flags', () {
+    final chapter = mapper.chapter({
+      'id': 'c1',
+      'manuscript_id': 'm1',
+      'parent_id': null,
+      'sort_order': 3,
+      'slug': 'oberhau',
+      'title_source': 'Oberhau',
+      'origin': 'source',
+      'attribution_id': 'attr-1',
+      'created_at': '2026-11-19T00:00:00Z',
+      'updated_at': '2026-11-19T00:00:00Z',
+      'content_version': 12,
+    });
+    expect(chapter.slug.value, 'oberhau');
+    expect(chapter.origin.value, 'source');
+    expect(chapter.sortOrder.value, 3);
+
+    final tr = mapper.passageTranslation({
+      'id': 'pt1',
+      'passage_id': 'p1',
+      'lang': 'de',
+      'text': 'Ein moderner Satz.',
+      'translator': 'editorial',
+      'attribution_id': 'attr-ai',
+      'created_at': '2026-11-19T00:00:00Z',
+      'updated_at': '2026-11-19T00:00:00Z',
+      'content_version': 5,
+      'is_ai_generated': true,
+      'review_status': 'unreviewed',
+      'generator': 'editorial-extract-passages-2026-11-19',
+    });
+    expect(tr.translatedText.value, 'Ein moderner Satz.');
+    expect(tr.isAiGenerated.value, isTrue);
+    expect(tr.reviewStatus.value, 'unreviewed');
+    expect(tr.generator.value, 'editorial-extract-passages-2026-11-19');
+  });
 }
