@@ -58,6 +58,7 @@ env.json
 *.aab
 *.ipa
 hema-app.tar.gz
+hema-app-web.tar.gz
 
 # Platform build leftovers
 **/Pods/

@@ -1,0 +1,149 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "steps": [
+    {
+      "name": "load",
+      "ok": true,
+      "detail": "loaded http://127.0.0.1:4173 title=HEMA"
+    },
+    {
+      "name": "flutter_view",
+      "ok": true,
+      "detail": "flutter-view/canvas present"
+    },
+    {
+      "name": "app_start",
+      "ok": true,
+      "detail": "Meister"
+    },
+    {
+      "name": "sync_data",
+      "ok": false,
+      "detail": "match=Noch keine Meister has_master=False empty=True failed=False"
+    },
+    {
+      "name": "manual_sync_click",
+      "ok": true,
+      "detail": "Synchronisieren"
+    },
+    {
+      "name": "sync_after_retry",
+      "ok": false,
+      "detail": "still no masters"
+    },
+    {
+      "name": "nav_sources",
+      "ok": true,
+      "detail": "Quellen / Techniken"
+    },
+    {
+      "name": "sources_content",
+      "ok": true,
+      "detail": "Werke"
+    },
+    {
+      "name": "open_work",
+      "ok": true,
+      "detail": "Kunst des Fechtens"
+    },
+    {
+      "name": "work_detail",
+      "ok": true,
+      "detail": "Passagen"
+    },
+    {
+      "name": "see_all_techniques",
+      "ok": true,
+      "detail": "Alle anzeigen"
+    },
+    {
+      "name": "open_technique",
+      "ok": false,
+      "detail": "no technique clicked"
+    },
+    {
+      "name": "technique_detail",
+      "ok": true,
+      "detail": "match=KI-generiert attribution=False ai_label=True"
+    },
+    {
+      "name": "open_search",
+      "ok": true,
+      "detail": "Suche"
+    },
+    {
+      "name": "search_fill",
+      "ok": true,
+      "detail": "typed zornhau"
+    },
+    {
+      "name": "search_zornhau",
+      "ok": true,
+      "detail": "match=Zornhau"
+    },
+    {
+      "name": "nav_training",
+      "ok": true,
+      "detail": "Neue Einheit"
+    },
+    {
+      "name": "open_create_session",
+      "ok": true,
+      "detail": "Neue Einheit"
+    },
+    {
+      "name": "fill_session",
+      "ok": true,
+      "detail": "title set"
+    },
+    {
+      "name": "save_session",
+      "ok": true,
+      "detail": "^Speichern$"
+    },
+    {
+      "name": "create_training_session",
+      "ok": true,
+      "detail": "session visible in list"
+    }
+  ],
+  "console": [
+    {
+      "type": "debug",
+      "text": "Injecting <script> tag. Using callback."
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x3d24003d4400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x3d24003d4400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x3d24003d4400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x3d24003d4400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    },
+    {
+      "type": "log",
+      "text": "Using WasmStorageImplementation.opfsLocks due to missing browser features: {MissingBrowserFeature.dedicatedWorkersInSharedWorkers}"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "/workspace/hema-app/docs/screenshots/web_boot.png",
+    "/workspace/hema-app/docs/screenshots/web_masters.png",
+    "/workspace/hema-app/docs/screenshots/web_work_detail.png",
+    "/workspace/hema-app/docs/screenshots/web_technique_detail.png",
+    "/workspace/hema-app/docs/screenshots/web_search.png",
+    "/workspace/hema-app/docs/screenshots/web_training.png"
+  ],
+  "last_visible_text": "Meister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nHEMA\nMeister\nSuche\nSynchronisieren\nNicht angemeldet\nMeister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nLink öffnen\nLizenz: CC BY-SA 4.0\nQuellen / Techniken\nTraining\nflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable=\"true\"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;}",
+  "semantics_dump": "flt-semantics |  | Meister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nflt-semantics |  | Meister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nflt-semantics |  | Meister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nflt-semantics |  | Meister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nflt-semantics |  | Meister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nflt-semantics |  | Meister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nflt-semantics |  | Meister\nSuche\nSynchronisieren\nNicht angemeldet\nLink öffnen\nLink öffnen\nLink öffnen\nflt-semantics |  | Meister\nSuche\nSynchronisieren\nNicht angemeldet\nh2 |  | Meister\nbutton |  | Suche\nbutton |  | Synchronisieren\nbutton |  | Nicht angemeldet\nflt-semantics |  | Link öffnen\nLink öffnen\nLink öffnen\ngroup |  | Link öffnen\nLink öffnen\nLink öffnen\nflt-semantics |  | Link öffnen\nbutton | Hans Talhoffer\nLiechtenauer-Tradition\nUrheber: Wiktenauer contributors (article / infobox metadata)\nQuelle: Wiktenauer | Link öffnen\ncheckbox | Lizenz: CC BY-SA 4.0 | \nbutton |  | Link öffnen\nflt-semantics |  | Link öffnen\nbutton | Joachim Meyer\n1571 · Liechtenauer-Tradition\nUrheber: Wiktenauer contributors (article / infobox metadata)\nQuelle: Wiktenauer | Link öffnen\ncheckbox | Lizenz: CC BY-SA 4.0 | \nbutton |  | Link öffnen\nflt-semantics |  | Link öffnen\nbutton | Johannes Liechtenauer\nLiechtenauer-Tradition\nUrheber: Wiktenauer contributors (article / infobox metadata)\nQuelle: Wiktenauer | Link öffnen\ncheckbox | Lizenz: CC BY-SA 4.0 | \nbutton |  | Link öffnen\ntablist |  | \ntab | Meister | \ntab | Quellen / Techniken | \ntab | Training | ",
+  "final_url": "http://127.0.0.1:4173/#/training",
+  "final_text_excerpt": "Training\nSuche\nNicht angemeldet\nPlaywright-Testeinheit 19. Nov. 2026 11:51 Nur lokal gespeichert\nNeue Einheit\nEinheit lokal gespeichert\nHEMA\nTraining\nSuche\nNicht angemeldet\nPlaywright-Testeinheit 19. Nov. 2026 11:51 Nur lokal gespeichert\nNeue Einheit\nTraining\nSuche\nNicht angemeldet\nTraining\nSuche\nNicht angemeldet\nPlaywright-Testeinheit 19. Nov. 2026 11:51 Nur lokal gespeichert\nNeue Einheit\nEinheit lokal gespeichert\nMeister\nQuellen / Techniken\nflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable=\"true\"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;}"
+}

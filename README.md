@@ -64,15 +64,27 @@ Der Sync-Test lädt `env.json` bzw. die Umgebungsvariablen, zieht die
 öffentlichen Content-Tabellen per Anon-Key (RLS) und schreibt die
 Zählwerte nach `docs/screenshots/sync_report.json`.
 
-## Optionaler Web-Smoke-Test
+## Web
+
+`web/sqlite3.wasm` und `web/drift_worker.js` gehören zur jeweiligen Drift-Version
+(siehe `pubspec.lock`, aktuell 2.35.4) und können bei Bedarf mit
+`./tool/download_drift_web_assets.sh` erneut geladen werden. Dokumentation:
+https://drift.simonbinder.eu/platforms/web/
 
 ```bash
-flutter build web
-# Für einen Lauf mit Sync:
-# flutter build web --dart-define-from-file=env.json
-# und sqlite3.wasm plus drift_worker.js nach web/ legen
-# (siehe https://drift.simonbinder.eu/platforms/web/).
+flutter build web --release --dart-define-from-file=env.json --no-web-resources-cdn
+python3 tool/serve_web.py --bind 127.0.0.1 --port 4173
+# oder direkt:
+flutter run -d chrome --dart-define-from-file=env.json
 ```
+
+`tool/serve_web.py` setzt den MIME-Typ `application/wasm` sowie die Header
+`Cross-Origin-Opener-Policy: same-origin` und
+`Cross-Origin-Embedder-Policy: credentialless` (für Drift/OPFS; ohne Header
+fällt Drift auf IndexedDB zurück).
+
+Eine ausführliche Testanleitung (öffentlicher Preview-Link, Emulator,
+Simulator, Testkonto) steht in `TESTING.md`.
 
 Ein Linux-Desktop- oder Debug-APK-Build setzt clang/CMake/ninja bzw.
 JDK plus Android-SDK voraus.
