@@ -8,6 +8,7 @@ import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
 import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
 class ChapterDetailScreen extends ConsumerWidget {
@@ -111,64 +112,130 @@ class PassageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final hasTranslation = passage.translation != null &&
+        passage.translation!.trim().isNotEmpty;
     return Card(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 24),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (passage.folioLabel.isNotEmpty)
+            if (passage.folioLabel.isNotEmpty) ...[
               Text(
-                '${l10n.folioLabel} ${passage.folioLabel}',
-                style: theme.textTheme.labelLarge,
+                passage.folioLabel,
+                key: const Key('passage-folio'),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.transcriptionTitle,
-              style: theme.textTheme.titleSmall,
+              const SizedBox(height: 12),
+            ],
+            PassageTextBlock(
+              heading: l10n.transcriptionTitle,
+              headingKey: const Key('passage-transcription-heading'),
+              accent: AppTheme.forest,
+              fill: AppTheme.parchment.withValues(alpha: 0.85),
+              child: (passage.transcription != null &&
+                      passage.transcription!.isNotEmpty)
+                  ? Text(passage.transcription!)
+                  : Text(l10n.emptyPassages),
             ),
-            const SizedBox(height: 4),
-            if (passage.transcription != null &&
-                passage.transcription!.isNotEmpty)
-              Text(passage.transcription!)
-            else
-              Text(l10n.emptyPassages),
             if (passage.attribution != null)
               AttributionWidget(
                 attribution: passage.attribution!,
                 compact: true,
               ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.translationTitle,
-              style: theme.textTheme.titleSmall,
-            ),
-            const SizedBox(height: 4),
-            if (passage.translation != null &&
-                passage.translation!.isNotEmpty) ...[
-              AiGeneratedLabel(
-                isAiGenerated: passage.isAiGenerated,
-                reviewStatus: passage.reviewStatus,
+            const SizedBox(height: 16),
+            const Divider(height: 1),
+            const SizedBox(height: 16),
+            PassageTextBlock(
+              heading: l10n.translationTitle,
+              headingKey: const Key('passage-translation-heading'),
+              accent: AppTheme.rust,
+              fill: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.55,
               ),
-              const SizedBox(height: 6),
-              Text(passage.translation!),
-              if (passage.translationAttribution != null)
-                AttributionWidget(
-                  attribution: passage.translationAttribution!,
-                  compact: true,
-                ),
-            ] else
-              Text(
-                l10n.translationPending,
-                key: const Key('translation-pending'),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontStyle: FontStyle.italic,
-                ),
+              badge: hasTranslation
+                  ? AiGeneratedLabel(
+                      isAiGenerated: passage.isAiGenerated,
+                      reviewStatus: passage.reviewStatus,
+                    )
+                  : null,
+              child: hasTranslation
+                  ? Text(passage.translation!)
+                  : Text(
+                      l10n.translationPending,
+                      key: const Key('translation-pending'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+            ),
+            if (hasTranslation && passage.translationAttribution != null)
+              AttributionWidget(
+                attribution: passage.translationAttribution!,
+                compact: true,
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A headed text panel. The heading is always bold so transcription and
+/// modern translation stay visually distinct.
+class PassageTextBlock extends StatelessWidget {
+  const PassageTextBlock({
+    super.key,
+    required this.heading,
+    required this.child,
+    required this.accent,
+    this.fill,
+    this.headingKey,
+    this.badge,
+  });
+
+  final String heading;
+  final Key? headingKey;
+  final Color accent;
+  final Color? fill;
+  final Widget? badge;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          heading,
+          key: headingKey,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        if (badge != null) ...[
+          const SizedBox(height: 6),
+          badge!,
+        ],
+        const SizedBox(height: 8),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(10),
+            border: Border(
+              left: BorderSide(color: accent, width: 4),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+            child: SizedBox(width: double.infinity, child: child),
+          ),
+        ),
+      ],
     );
   }
 }

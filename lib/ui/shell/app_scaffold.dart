@@ -37,7 +37,19 @@ class AppScaffold extends ConsumerWidget {
                 ),
               ],
             ),
-          Expanded(child: ClipRect(child: navigationShell)),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final mq = MediaQuery.of(context);
+                return MediaQuery(
+                  data: mq.copyWith(
+                    size: Size(constraints.maxWidth, constraints.maxHeight),
+                  ),
+                  child: ClipRect(child: navigationShell),
+                );
+              },
+            ),
+          ),
           NavigationBar(
             selectedIndex: navigationShell.currentIndex,
             onDestinationSelected: (index) => navigationShell.goBranch(

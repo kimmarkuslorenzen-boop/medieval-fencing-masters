@@ -743,7 +743,7 @@ abstract class AppLocalizations {
   /// No description provided for @transcriptionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Transcribed original text'**
+  /// **'Original text (transcription)'**
   String get transcriptionTitle;
 
   /// No description provided for @translationTitle.

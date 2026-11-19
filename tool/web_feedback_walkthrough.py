@@ -178,12 +178,12 @@ def main() -> int:
         goto_hash(page, f"/sources/works/{WORK_ID}/chapters/{CHAPTER_ID}")
         chapter = wait_for_any(
             page,
-            [r"Ringen", r"Transkribierter", r"Transcribed", r"Übersetzung", r"translation", r"Historische Quelle", r"Historical source"],
+            [r"Ringen", r"Originaltext", r"Original text", r"Transkription", r"transcription", r"Übersetzung", r"translation", r"Historische Quelle", r"Historical source"],
             30000,
         )
         text = visible_text(page)
         has_source = bool(re.search(r"Historische Quelle|Historical source|Wiktenauer|Kongelige|Digitalisat|Scan", text, re.I))
-        has_transcription = bool(re.search(r"Transkribierter Originaltext|Transcribed original|zulouffens|uß den armen|aus den Armen", text, re.I))
+        has_transcription = bool(re.search(r"Originaltext \(Transkription\)|Original text \(transcription\)|Transkribierter|zulouffens|uß den armen|aus den Armen", text, re.I))
         has_translation = bool(re.search(r"zulaufende Ringen|wrestling at the run-in|Moderne Übersetzung|Modern translation|aus den Armen", text, re.I))
         has_ai = bool(re.search(r"KI-generiert|AI-generated|ungeprüft|unreviewed", text, re.I))
         log_step("chapter_ringen", chapter is not None, chapter or "chapter not loaded")

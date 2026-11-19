@@ -357,7 +357,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historicalSourceTitle => 'Historische Quelle';
 
   @override
-  String get transcriptionTitle => 'Transkribierter Originaltext';
+  String get transcriptionTitle => 'Originaltext (Transkription)';
 
   @override
   String get translationTitle => 'Moderne Übersetzung';

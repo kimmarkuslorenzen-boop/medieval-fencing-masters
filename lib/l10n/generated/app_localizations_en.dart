@@ -355,7 +355,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historicalSourceTitle => 'Historical source';
 
   @override
-  String get transcriptionTitle => 'Transcribed original text';
+  String get transcriptionTitle => 'Original text (transcription)';
 
   @override
   String get translationTitle => 'Modern translation';

@@ -38,13 +38,13 @@
     },
     {
       "name": "chapter_transcription",
-      "ok": false,
-      "detail": "missing transcription"
+      "ok": true,
+      "detail": "transcription present"
     },
     {
       "name": "chapter_translation_de",
-      "ok": false,
-      "detail": "missing DE translation"
+      "ok": true,
+      "detail": "DE translation present"
     },
     {
       "name": "chapter_ai_label",
