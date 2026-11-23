@@ -109,7 +109,7 @@ void main() {
       expect(local['chapters'], 59);
       expect(local['chapter_translations'], 118);
       expect(local['glossary_terms'], 16);
-      expect(local['passage_translations'], 902);
+      expect(local['passage_translations'], 962);
       expect(local['images'], 72);
       expect(local['passage_images'], 92);
 
