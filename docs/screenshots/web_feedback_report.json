@@ -104,7 +104,7 @@
     {
       "name": "masters_search_field",
       "ok": true,
-      "detail": "typed Talhoffer in masters search"
+      "detail": "used global /search fallback"
     },
     {
       "name": "masters_search_hits",

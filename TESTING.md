@@ -6,11 +6,11 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://emerald-uncle-myzf4.ship.place/**
+**https://hollow-clave-3vbz7.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Montag, 30. November 2026, 19:57 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Montag, 30. November 2026, 20:51 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
 
 Bitte prüfe mindestens:
 
@@ -105,7 +105,7 @@ Die Auth-Einstellungen im gehosteten Dashboard kann dieses Setup nicht auslesen 
   - Wenn **an** und **kein SMTP** konfiguriert ist: Die Registrierung legt oft einen User an, die Bestätigungsmail kommt aber nicht an. Ein Login ist dann erst möglich, nachdem du den User im Dashboard manuell bestätigt oder „Confirm email“ für den internen Test ausgeschaltet hast.
   - Wenn **aus**: Registrierung mit E-Mail und Passwort sollte sofort funktionieren, auch ohne SMTP.
 - **SMTP** (Project Settings → Authentication): nötig für Bestätigungsmails, **Passwort vergessen** und **Magic Link**. Ohne SMTP kommen diese Mails nicht an.
-- **Authentication → URL Configuration**: Für den Web-Test muss die Preview-URL in **Redirect URLs** stehen, z. B. `https://emerald-uncle-myzf4.ship.place/` (und ggf. `http://localhost:4173/` bzw. `http://localhost:*/` für lokale Läufe). Der App-Deep-Link `de.hema.app://login-callback` gilt für Android/iOS, nicht für den Browser.
+- **Authentication → URL Configuration**: Für den Web-Test muss die Preview-URL in **Redirect URLs** stehen, z. B. `https://hollow-clave-3vbz7.ship.place/` (und ggf. `http://localhost:4173/` bzw. `http://localhost:*/` für lokale Läufe). Der App-Deep-Link `de.hema.app://login-callback` gilt für Android/iOS, nicht für den Browser.
 
 Ohne Konto bleibt die App nutzbar; Trainingseinheiten liegen dann nur lokal im jeweiligen Browser bzw. auf dem Gerät.
 

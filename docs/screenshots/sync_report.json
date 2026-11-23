@@ -1,6 +1,6 @@
 {
-  "remote_version": 3326,
-  "local_version": 3326,
+  "remote_version": 3554,
+  "local_version": 3554,
   "pulled": {
     "attributions": 9,
     "archives": 3,
@@ -15,7 +15,7 @@
     "chapters": 59,
     "chapter_translations": 118,
     "text_passages": 602,
-    "passage_translations": 590,
+    "passage_translations": 818,
     "digital_exemplars": 3,
     "techniques": 179,
     "technique_translations": 358,
@@ -39,7 +39,7 @@
     "chapters": 59,
     "chapter_translations": 118,
     "text_passages": 602,
-    "passage_translations": 590,
+    "passage_translations": 818,
     "digital_exemplars": 3,
     "techniques": 179,
     "technique_translations": 358,
