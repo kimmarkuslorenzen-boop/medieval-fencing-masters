@@ -117,6 +117,19 @@ class ContentRepository {
     );
   }
 
+  Future<List<WorkDetail>> listWorksWithChaptersForMaster(
+    String masterId, {
+    String lang = 'de',
+  }) async {
+    final works = await listWorks(lang: lang, masterId: masterId);
+    final details = <WorkDetail>[];
+    for (final w in works) {
+      final detail = await getWork(w.id, lang: lang);
+      if (detail != null) details.add(detail);
+    }
+    return details;
+  }
+
   Future<WorkDetail?> getWork(String id, {String lang = 'de'}) async {
     final row = await (_db.select(_db.manuscripts)
           ..where((t) => t.id.equals(id)))
@@ -311,7 +324,50 @@ class ContentRepository {
       generator: picked?.generator,
       attribution: await attributionById(p.attributionId),
       translationAttribution: await attributionById(picked?.attributionId),
+      images: await _imagesForPassage(p.id),
     );
+  }
+
+  Future<List<PassageImageView>> _imagesForPassage(String passageId) async {
+    final links = await (_db.select(_db.passageImages)
+          ..where((t) => t.passageId.equals(passageId))
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+    final out = <PassageImageView>[];
+    for (final link in links) {
+      final image = await (_db.select(_db.images)
+            ..where((t) => t.id.equals(link.imageId)))
+          .getSingleOrNull();
+      if (image == null) continue;
+      final url = (image.publicUrl ?? '').trim();
+      if (url.isEmpty) continue;
+      String? archiveName;
+      final archive = await (_db.select(_db.archives)
+            ..where((t) => t.id.equals(image.archiveId)))
+          .getSingleOrNull();
+      archiveName = archive?.name;
+      out.add(
+        PassageImageView(
+          id: link.id,
+          imageId: image.id,
+          publicUrl: url,
+          figureLabel: link.figureLabel ?? image.label,
+          sortOrder: link.sortOrder,
+          folio: image.folio,
+          shelfmark: image.shelfmark,
+          archiveName: archiveName,
+          viewerUrl: image.viewerUrl,
+          licenseCode: image.licenseCode,
+          licenseUrl: image.licenseUrl,
+          assignmentConfidence: link.assignmentConfidence,
+          width: image.width,
+          height: image.height,
+          bytes: image.bytes,
+          attribution: await attributionById(image.attributionId),
+        ),
+      );
+    }
+    return out;
   }
 
   Future<List<WeaponOption>> listWeapons({String lang = 'de'}) async {

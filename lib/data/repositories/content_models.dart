@@ -104,6 +104,7 @@ class PassageView {
     this.generator,
     this.attribution,
     this.translationAttribution,
+    this.images = const [],
   });
 
   final String id;
@@ -121,6 +122,7 @@ class PassageView {
   final String? generator;
   final AttributionView? attribution;
   final AttributionView? translationAttribution;
+  final List<PassageImageView> images;
 
   String get folioLabel {
     final start = folioStart;
@@ -129,6 +131,46 @@ class PassageView {
     if (end == null || end.isEmpty || end == start) return start;
     return '$start–$end';
   }
+}
+
+class PassageImageView {
+  const PassageImageView({
+    required this.id,
+    required this.imageId,
+    required this.publicUrl,
+    this.figureLabel,
+    this.sortOrder = 0,
+    this.folio,
+    this.shelfmark,
+    this.archiveName,
+    this.viewerUrl,
+    this.licenseCode,
+    this.licenseUrl,
+    this.assignmentConfidence = 'certain',
+    this.width,
+    this.height,
+    this.bytes,
+    this.attribution,
+  });
+
+  final String id;
+  final String imageId;
+  final String publicUrl;
+  final String? figureLabel;
+  final int sortOrder;
+  final String? folio;
+  final String? shelfmark;
+  final String? archiveName;
+  final String? viewerUrl;
+  final String? licenseCode;
+  final String? licenseUrl;
+  final String assignmentConfidence;
+  final int? width;
+  final int? height;
+  final int? bytes;
+  final AttributionView? attribution;
+
+  bool get isUncertain => assignmentConfidence == 'uncertain';
 }
 
 class DigitalExemplarView {

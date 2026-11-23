@@ -159,5 +159,67 @@
   "subchaptersTitle": "Unterkapitel",
   "languageToggle": "Sprache",
   "mastersSection": "Meister",
-  "chaptersSection": "Kapitel"
+  "chaptersSection": "Kapitel"  ,
+  "attrWhatDoesItMean": "Was bedeutet das?",
+  "attrInfoBody": "Diese Hinweise sagen, woher ein Text oder Bild stammt und was du damit tun darfst.\n\nGemeinfrei heißt: Das Werk ist nicht mehr urheberrechtlich geschützt und darf frei genutzt werden.\n\nMit Namensnennung (z. B. CC BY 4.0) heißt: Du darfst den Text nutzen, musst aber die angegebene Person oder Quelle nennen.\n\nWeitergabe unter gleichen Bedingungen (CC BY-SA) heißt zusätzlich, dass Bearbeitungen unter derselben Lizenz stehen müssen.\n\nEin Link führt zur Lizenz und zur originalen Quelle.",
+  "attrOpenLicense": "Lizenztext öffnen",
+  "attrOpenSource": "Quelle öffnen",
+  "attrPlainTranscriptionBy": "Text: Transkription von {author} ({source}), frei nutzbar mit Namensnennung ({license})",
+  "@attrPlainTranscriptionBy": {
+    "placeholders": {
+      "author": {"type": "String"},
+      "source": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "attrPlainTranscriptionShareAlike": "Text: Angaben von {author} ({source}), frei nutzbar mit Namensnennung und Weitergabe unter gleichen Bedingungen ({license})",
+  "@attrPlainTranscriptionShareAlike": {
+    "placeholders": {
+      "author": {"type": "String"},
+      "source": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "attrPlainTranscriptionPublicDomain": "Text: Transkription von {author} ({source}), gemeinfrei ({license})",
+  "@attrPlainTranscriptionPublicDomain": {
+    "placeholders": {
+      "author": {"type": "String"},
+      "source": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "attrPlainImagePublicDomain": "Bild: Scan der {archive}, gemeinfrei",
+  "@attrPlainImagePublicDomain": {
+    "placeholders": {
+      "archive": {"type": "String"}
+    }
+  },
+  "attrPlainImagePublicDomainLicense": "Bild: Scan der {archive}, gemeinfrei ({license})",
+  "@attrPlainImagePublicDomainLicense": {
+    "placeholders": {
+      "archive": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "attrPlainEditorialTranslation": "Übersetzung: modern formuliert, KI-generiert und ungeprüft; keine historische Quelle.",
+  "attrPlainGeneric": "{kind}: {author} ({source}), Lizenz {license}",
+  "@attrPlainGeneric": {
+    "placeholders": {
+      "kind": {"type": "String"},
+      "author": {"type": "String"},
+      "source": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "figureLabel": "Figur {letter}",
+  "@figureLabel": {
+    "placeholders": {
+      "letter": {"type": "String"}
+    }
+  },
+  "imageAssignmentUncertain": "Zuordnung unsicher",
+  "imageLoadError": "Bild konnte nicht geladen werden.",
+  "imageOpenFullscreen": "Bild vergrößern",
+  "closeAction": "Schließen"
+
 }

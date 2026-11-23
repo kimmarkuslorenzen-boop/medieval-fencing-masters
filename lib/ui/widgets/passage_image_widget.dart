@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+import 'package:hema_app/data/repositories/content_models.dart';
+import 'package:hema_app/l10n/generated/app_localizations.dart';
+import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// Lazily loads a reduced archive scan (the browser or engine may cache it)
+/// and opens a pinch-to-zoom viewer on tap. Text remains available offline
+/// even if the image cannot be fetched.
+class PassageImageCard extends StatelessWidget {
+  const PassageImageCard({super.key, required this.image});
+
+  final PassageImageView image;
+
+  void _openFullscreen(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx);
+        return Dialog(
+          insetPadding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: l10n.closeAction,
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  icon: const Icon(Icons.close),
+                ),
+              ),
+              Expanded(
+                child: InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 6,
+                  child: _NetworkPlate(url: image.publicUrl, fit: BoxFit.contain),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final letter = (image.figureLabel ?? '').trim();
+    return Card(
+      key: Key('passage-image-${image.imageId}'),
+      margin: const EdgeInsets.only(top: 12, bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (letter.isNotEmpty || image.isUncertain)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              child: Row(
+                children: [
+                  if (letter.isNotEmpty)
+                    Text(
+                      l10n.figureLabel(letter),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  if (image.isUncertain) ...[
+                    const SizedBox(width: 8),
+                    Chip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(l10n.imageAssignmentUncertain),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          InkWell(
+            onTap: () => _openFullscreen(context),
+            child: Semantics(
+              button: true,
+              label: l10n.imageOpenFullscreen,
+              child: _NetworkPlate(url: image.publicUrl),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (image.attribution != null)
+                  AttributionWidget(
+                    attribution: image.attribution!,
+                    compact: true,
+                    kind: AttributionKind.image,
+                    archiveName: image.archiveName,
+                  )
+                else if (image.archiveName != null)
+                  Text(l10n.attrPlainImagePublicDomain(image.archiveName!)),
+                if (image.viewerUrl != null && image.viewerUrl!.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: () {
+                      final uri = Uri.tryParse(image.viewerUrl!);
+                      if (uri != null) {
+                        launchUrl(uri, mode: LaunchMode.externalApplication);
+                      }
+                    },
+                    icon: const Icon(Icons.open_in_new, size: 16),
+                    label: Text(l10n.attrOpenSource),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NetworkPlate extends StatelessWidget {
+  const _NetworkPlate({required this.url, this.fit = BoxFit.fitWidth});
+
+  final String url;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Image.network(
+      url,
+      fit: fit,
+      width: double.infinity,
+      filterQuality: FilterQuality.medium,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return const SizedBox(
+          height: 180,
+          child: Center(child: CircularProgressIndicator()),
+        );
+      },
+      errorBuilder: (context, error, stack) {
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(l10n.imageLoadError),
+        );
+      },
+    );
+  }
+}

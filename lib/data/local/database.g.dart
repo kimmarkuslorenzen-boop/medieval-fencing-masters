@@ -12578,6 +12578,1800 @@ class GlossaryTranslationsCompanion
   }
 }
 
+class $ImagesTable extends Images with TableInfo<$ImagesTable, Image> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ImagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _archiveIdMeta = const VerificationMeta(
+    'archiveId',
+  );
+  @override
+  late final GeneratedColumn<String> archiveId = GeneratedColumn<String>(
+    'archive_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _manuscriptIdMeta = const VerificationMeta(
+    'manuscriptId',
+  );
+  @override
+  late final GeneratedColumn<String> manuscriptId = GeneratedColumn<String>(
+    'manuscript_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shelfmarkMeta = const VerificationMeta(
+    'shelfmark',
+  );
+  @override
+  late final GeneratedColumn<String> shelfmark = GeneratedColumn<String>(
+    'shelfmark',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _folioMeta = const VerificationMeta('folio');
+  @override
+  late final GeneratedColumn<String> folio = GeneratedColumn<String>(
+    'folio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iiifSourceUrlMeta = const VerificationMeta(
+    'iiifSourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> iiifSourceUrl = GeneratedColumn<String>(
+    'iiif_source_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _viewerUrlMeta = const VerificationMeta(
+    'viewerUrl',
+  );
+  @override
+  late final GeneratedColumn<String> viewerUrl = GeneratedColumn<String>(
+    'viewer_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseCodeMeta = const VerificationMeta(
+    'licenseCode',
+  );
+  @override
+  late final GeneratedColumn<String> licenseCode = GeneratedColumn<String>(
+    'license_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _licenseUrlMeta = const VerificationMeta(
+    'licenseUrl',
+  );
+  @override
+  late final GeneratedColumn<String> licenseUrl = GeneratedColumn<String>(
+    'license_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attributionIdMeta = const VerificationMeta(
+    'attributionId',
+  );
+  @override
+  late final GeneratedColumn<String> attributionId = GeneratedColumn<String>(
+    'attribution_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storagePathMeta = const VerificationMeta(
+    'storagePath',
+  );
+  @override
+  late final GeneratedColumn<String> storagePath = GeneratedColumn<String>(
+    'storage_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _publicUrlMeta = const VerificationMeta(
+    'publicUrl',
+  );
+  @override
+  late final GeneratedColumn<String> publicUrl = GeneratedColumn<String>(
+    'public_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<int> width = GeneratedColumn<int>(
+    'width',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heightMeta = const VerificationMeta('height');
+  @override
+  late final GeneratedColumn<int> height = GeneratedColumn<int>(
+    'height',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<int> bytes = GeneratedColumn<int>(
+    'bytes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentVersionMeta = const VerificationMeta(
+    'contentVersion',
+  );
+  @override
+  late final GeneratedColumn<int> contentVersion = GeneratedColumn<int>(
+    'content_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    archiveId,
+    manuscriptId,
+    shelfmark,
+    folio,
+    label,
+    iiifSourceUrl,
+    viewerUrl,
+    licenseCode,
+    licenseUrl,
+    attributionId,
+    storagePath,
+    publicUrl,
+    mimeType,
+    width,
+    height,
+    bytes,
+    notes,
+    createdAt,
+    updatedAt,
+    contentVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Image> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('archive_id')) {
+      context.handle(
+        _archiveIdMeta,
+        archiveId.isAcceptableOrUnknown(data['archive_id']!, _archiveIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_archiveIdMeta);
+    }
+    if (data.containsKey('manuscript_id')) {
+      context.handle(
+        _manuscriptIdMeta,
+        manuscriptId.isAcceptableOrUnknown(
+          data['manuscript_id']!,
+          _manuscriptIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('shelfmark')) {
+      context.handle(
+        _shelfmarkMeta,
+        shelfmark.isAcceptableOrUnknown(data['shelfmark']!, _shelfmarkMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shelfmarkMeta);
+    }
+    if (data.containsKey('folio')) {
+      context.handle(
+        _folioMeta,
+        folio.isAcceptableOrUnknown(data['folio']!, _folioMeta),
+      );
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    }
+    if (data.containsKey('iiif_source_url')) {
+      context.handle(
+        _iiifSourceUrlMeta,
+        iiifSourceUrl.isAcceptableOrUnknown(
+          data['iiif_source_url']!,
+          _iiifSourceUrlMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_iiifSourceUrlMeta);
+    }
+    if (data.containsKey('viewer_url')) {
+      context.handle(
+        _viewerUrlMeta,
+        viewerUrl.isAcceptableOrUnknown(data['viewer_url']!, _viewerUrlMeta),
+      );
+    }
+    if (data.containsKey('license_code')) {
+      context.handle(
+        _licenseCodeMeta,
+        licenseCode.isAcceptableOrUnknown(
+          data['license_code']!,
+          _licenseCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_licenseCodeMeta);
+    }
+    if (data.containsKey('license_url')) {
+      context.handle(
+        _licenseUrlMeta,
+        licenseUrl.isAcceptableOrUnknown(data['license_url']!, _licenseUrlMeta),
+      );
+    }
+    if (data.containsKey('attribution_id')) {
+      context.handle(
+        _attributionIdMeta,
+        attributionId.isAcceptableOrUnknown(
+          data['attribution_id']!,
+          _attributionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_attributionIdMeta);
+    }
+    if (data.containsKey('storage_path')) {
+      context.handle(
+        _storagePathMeta,
+        storagePath.isAcceptableOrUnknown(
+          data['storage_path']!,
+          _storagePathMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_storagePathMeta);
+    }
+    if (data.containsKey('public_url')) {
+      context.handle(
+        _publicUrlMeta,
+        publicUrl.isAcceptableOrUnknown(data['public_url']!, _publicUrlMeta),
+      );
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('width')) {
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
+    }
+    if (data.containsKey('height')) {
+      context.handle(
+        _heightMeta,
+        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
+      );
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('content_version')) {
+      context.handle(
+        _contentVersionMeta,
+        contentVersion.isAcceptableOrUnknown(
+          data['content_version']!,
+          _contentVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Image map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Image(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      archiveId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}archive_id'],
+      )!,
+      manuscriptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manuscript_id'],
+      ),
+      shelfmark: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shelfmark'],
+      )!,
+      folio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folio'],
+      ),
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      ),
+      iiifSourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}iiif_source_url'],
+      )!,
+      viewerUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}viewer_url'],
+      ),
+      licenseCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license_code'],
+      )!,
+      licenseUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license_url'],
+      ),
+      attributionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attribution_id'],
+      )!,
+      storagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}storage_path'],
+      )!,
+      publicUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}public_url'],
+      ),
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      ),
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      ),
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      ),
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bytes'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      contentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}content_version'],
+      )!,
+    );
+  }
+
+  @override
+  $ImagesTable createAlias(String alias) {
+    return $ImagesTable(attachedDatabase, alias);
+  }
+}
+
+class Image extends DataClass implements Insertable<Image> {
+  final String id;
+  final String archiveId;
+  final String? manuscriptId;
+  final String shelfmark;
+  final String? folio;
+  final String? label;
+  final String iiifSourceUrl;
+  final String? viewerUrl;
+  final String licenseCode;
+  final String? licenseUrl;
+  final String attributionId;
+  final String storagePath;
+  final String? publicUrl;
+  final String? mimeType;
+  final int? width;
+  final int? height;
+  final int? bytes;
+  final String? notes;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final int contentVersion;
+  const Image({
+    required this.id,
+    required this.archiveId,
+    this.manuscriptId,
+    required this.shelfmark,
+    this.folio,
+    this.label,
+    required this.iiifSourceUrl,
+    this.viewerUrl,
+    required this.licenseCode,
+    this.licenseUrl,
+    required this.attributionId,
+    required this.storagePath,
+    this.publicUrl,
+    this.mimeType,
+    this.width,
+    this.height,
+    this.bytes,
+    this.notes,
+    this.createdAt,
+    this.updatedAt,
+    required this.contentVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['archive_id'] = Variable<String>(archiveId);
+    if (!nullToAbsent || manuscriptId != null) {
+      map['manuscript_id'] = Variable<String>(manuscriptId);
+    }
+    map['shelfmark'] = Variable<String>(shelfmark);
+    if (!nullToAbsent || folio != null) {
+      map['folio'] = Variable<String>(folio);
+    }
+    if (!nullToAbsent || label != null) {
+      map['label'] = Variable<String>(label);
+    }
+    map['iiif_source_url'] = Variable<String>(iiifSourceUrl);
+    if (!nullToAbsent || viewerUrl != null) {
+      map['viewer_url'] = Variable<String>(viewerUrl);
+    }
+    map['license_code'] = Variable<String>(licenseCode);
+    if (!nullToAbsent || licenseUrl != null) {
+      map['license_url'] = Variable<String>(licenseUrl);
+    }
+    map['attribution_id'] = Variable<String>(attributionId);
+    map['storage_path'] = Variable<String>(storagePath);
+    if (!nullToAbsent || publicUrl != null) {
+      map['public_url'] = Variable<String>(publicUrl);
+    }
+    if (!nullToAbsent || mimeType != null) {
+      map['mime_type'] = Variable<String>(mimeType);
+    }
+    if (!nullToAbsent || width != null) {
+      map['width'] = Variable<int>(width);
+    }
+    if (!nullToAbsent || height != null) {
+      map['height'] = Variable<int>(height);
+    }
+    if (!nullToAbsent || bytes != null) {
+      map['bytes'] = Variable<int>(bytes);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['content_version'] = Variable<int>(contentVersion);
+    return map;
+  }
+
+  ImagesCompanion toCompanion(bool nullToAbsent) {
+    return ImagesCompanion(
+      id: Value(id),
+      archiveId: Value(archiveId),
+      manuscriptId: manuscriptId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manuscriptId),
+      shelfmark: Value(shelfmark),
+      folio: folio == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folio),
+      label: label == null && nullToAbsent
+          ? const Value.absent()
+          : Value(label),
+      iiifSourceUrl: Value(iiifSourceUrl),
+      viewerUrl: viewerUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(viewerUrl),
+      licenseCode: Value(licenseCode),
+      licenseUrl: licenseUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(licenseUrl),
+      attributionId: Value(attributionId),
+      storagePath: Value(storagePath),
+      publicUrl: publicUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(publicUrl),
+      mimeType: mimeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mimeType),
+      width: width == null && nullToAbsent
+          ? const Value.absent()
+          : Value(width),
+      height: height == null && nullToAbsent
+          ? const Value.absent()
+          : Value(height),
+      bytes: bytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bytes),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      contentVersion: Value(contentVersion),
+    );
+  }
+
+  factory Image.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Image(
+      id: serializer.fromJson<String>(json['id']),
+      archiveId: serializer.fromJson<String>(json['archiveId']),
+      manuscriptId: serializer.fromJson<String?>(json['manuscriptId']),
+      shelfmark: serializer.fromJson<String>(json['shelfmark']),
+      folio: serializer.fromJson<String?>(json['folio']),
+      label: serializer.fromJson<String?>(json['label']),
+      iiifSourceUrl: serializer.fromJson<String>(json['iiifSourceUrl']),
+      viewerUrl: serializer.fromJson<String?>(json['viewerUrl']),
+      licenseCode: serializer.fromJson<String>(json['licenseCode']),
+      licenseUrl: serializer.fromJson<String?>(json['licenseUrl']),
+      attributionId: serializer.fromJson<String>(json['attributionId']),
+      storagePath: serializer.fromJson<String>(json['storagePath']),
+      publicUrl: serializer.fromJson<String?>(json['publicUrl']),
+      mimeType: serializer.fromJson<String?>(json['mimeType']),
+      width: serializer.fromJson<int?>(json['width']),
+      height: serializer.fromJson<int?>(json['height']),
+      bytes: serializer.fromJson<int?>(json['bytes']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      contentVersion: serializer.fromJson<int>(json['contentVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'archiveId': serializer.toJson<String>(archiveId),
+      'manuscriptId': serializer.toJson<String?>(manuscriptId),
+      'shelfmark': serializer.toJson<String>(shelfmark),
+      'folio': serializer.toJson<String?>(folio),
+      'label': serializer.toJson<String?>(label),
+      'iiifSourceUrl': serializer.toJson<String>(iiifSourceUrl),
+      'viewerUrl': serializer.toJson<String?>(viewerUrl),
+      'licenseCode': serializer.toJson<String>(licenseCode),
+      'licenseUrl': serializer.toJson<String?>(licenseUrl),
+      'attributionId': serializer.toJson<String>(attributionId),
+      'storagePath': serializer.toJson<String>(storagePath),
+      'publicUrl': serializer.toJson<String?>(publicUrl),
+      'mimeType': serializer.toJson<String?>(mimeType),
+      'width': serializer.toJson<int?>(width),
+      'height': serializer.toJson<int?>(height),
+      'bytes': serializer.toJson<int?>(bytes),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'contentVersion': serializer.toJson<int>(contentVersion),
+    };
+  }
+
+  Image copyWith({
+    String? id,
+    String? archiveId,
+    Value<String?> manuscriptId = const Value.absent(),
+    String? shelfmark,
+    Value<String?> folio = const Value.absent(),
+    Value<String?> label = const Value.absent(),
+    String? iiifSourceUrl,
+    Value<String?> viewerUrl = const Value.absent(),
+    String? licenseCode,
+    Value<String?> licenseUrl = const Value.absent(),
+    String? attributionId,
+    String? storagePath,
+    Value<String?> publicUrl = const Value.absent(),
+    Value<String?> mimeType = const Value.absent(),
+    Value<int?> width = const Value.absent(),
+    Value<int?> height = const Value.absent(),
+    Value<int?> bytes = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    int? contentVersion,
+  }) => Image(
+    id: id ?? this.id,
+    archiveId: archiveId ?? this.archiveId,
+    manuscriptId: manuscriptId.present ? manuscriptId.value : this.manuscriptId,
+    shelfmark: shelfmark ?? this.shelfmark,
+    folio: folio.present ? folio.value : this.folio,
+    label: label.present ? label.value : this.label,
+    iiifSourceUrl: iiifSourceUrl ?? this.iiifSourceUrl,
+    viewerUrl: viewerUrl.present ? viewerUrl.value : this.viewerUrl,
+    licenseCode: licenseCode ?? this.licenseCode,
+    licenseUrl: licenseUrl.present ? licenseUrl.value : this.licenseUrl,
+    attributionId: attributionId ?? this.attributionId,
+    storagePath: storagePath ?? this.storagePath,
+    publicUrl: publicUrl.present ? publicUrl.value : this.publicUrl,
+    mimeType: mimeType.present ? mimeType.value : this.mimeType,
+    width: width.present ? width.value : this.width,
+    height: height.present ? height.value : this.height,
+    bytes: bytes.present ? bytes.value : this.bytes,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    contentVersion: contentVersion ?? this.contentVersion,
+  );
+  Image copyWithCompanion(ImagesCompanion data) {
+    return Image(
+      id: data.id.present ? data.id.value : this.id,
+      archiveId: data.archiveId.present ? data.archiveId.value : this.archiveId,
+      manuscriptId: data.manuscriptId.present
+          ? data.manuscriptId.value
+          : this.manuscriptId,
+      shelfmark: data.shelfmark.present ? data.shelfmark.value : this.shelfmark,
+      folio: data.folio.present ? data.folio.value : this.folio,
+      label: data.label.present ? data.label.value : this.label,
+      iiifSourceUrl: data.iiifSourceUrl.present
+          ? data.iiifSourceUrl.value
+          : this.iiifSourceUrl,
+      viewerUrl: data.viewerUrl.present ? data.viewerUrl.value : this.viewerUrl,
+      licenseCode: data.licenseCode.present
+          ? data.licenseCode.value
+          : this.licenseCode,
+      licenseUrl: data.licenseUrl.present
+          ? data.licenseUrl.value
+          : this.licenseUrl,
+      attributionId: data.attributionId.present
+          ? data.attributionId.value
+          : this.attributionId,
+      storagePath: data.storagePath.present
+          ? data.storagePath.value
+          : this.storagePath,
+      publicUrl: data.publicUrl.present ? data.publicUrl.value : this.publicUrl,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      width: data.width.present ? data.width.value : this.width,
+      height: data.height.present ? data.height.value : this.height,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      contentVersion: data.contentVersion.present
+          ? data.contentVersion.value
+          : this.contentVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Image(')
+          ..write('id: $id, ')
+          ..write('archiveId: $archiveId, ')
+          ..write('manuscriptId: $manuscriptId, ')
+          ..write('shelfmark: $shelfmark, ')
+          ..write('folio: $folio, ')
+          ..write('label: $label, ')
+          ..write('iiifSourceUrl: $iiifSourceUrl, ')
+          ..write('viewerUrl: $viewerUrl, ')
+          ..write('licenseCode: $licenseCode, ')
+          ..write('licenseUrl: $licenseUrl, ')
+          ..write('attributionId: $attributionId, ')
+          ..write('storagePath: $storagePath, ')
+          ..write('publicUrl: $publicUrl, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('bytes: $bytes, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    archiveId,
+    manuscriptId,
+    shelfmark,
+    folio,
+    label,
+    iiifSourceUrl,
+    viewerUrl,
+    licenseCode,
+    licenseUrl,
+    attributionId,
+    storagePath,
+    publicUrl,
+    mimeType,
+    width,
+    height,
+    bytes,
+    notes,
+    createdAt,
+    updatedAt,
+    contentVersion,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Image &&
+          other.id == this.id &&
+          other.archiveId == this.archiveId &&
+          other.manuscriptId == this.manuscriptId &&
+          other.shelfmark == this.shelfmark &&
+          other.folio == this.folio &&
+          other.label == this.label &&
+          other.iiifSourceUrl == this.iiifSourceUrl &&
+          other.viewerUrl == this.viewerUrl &&
+          other.licenseCode == this.licenseCode &&
+          other.licenseUrl == this.licenseUrl &&
+          other.attributionId == this.attributionId &&
+          other.storagePath == this.storagePath &&
+          other.publicUrl == this.publicUrl &&
+          other.mimeType == this.mimeType &&
+          other.width == this.width &&
+          other.height == this.height &&
+          other.bytes == this.bytes &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.contentVersion == this.contentVersion);
+}
+
+class ImagesCompanion extends UpdateCompanion<Image> {
+  final Value<String> id;
+  final Value<String> archiveId;
+  final Value<String?> manuscriptId;
+  final Value<String> shelfmark;
+  final Value<String?> folio;
+  final Value<String?> label;
+  final Value<String> iiifSourceUrl;
+  final Value<String?> viewerUrl;
+  final Value<String> licenseCode;
+  final Value<String?> licenseUrl;
+  final Value<String> attributionId;
+  final Value<String> storagePath;
+  final Value<String?> publicUrl;
+  final Value<String?> mimeType;
+  final Value<int?> width;
+  final Value<int?> height;
+  final Value<int?> bytes;
+  final Value<String?> notes;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<int> contentVersion;
+  final Value<int> rowid;
+  const ImagesCompanion({
+    this.id = const Value.absent(),
+    this.archiveId = const Value.absent(),
+    this.manuscriptId = const Value.absent(),
+    this.shelfmark = const Value.absent(),
+    this.folio = const Value.absent(),
+    this.label = const Value.absent(),
+    this.iiifSourceUrl = const Value.absent(),
+    this.viewerUrl = const Value.absent(),
+    this.licenseCode = const Value.absent(),
+    this.licenseUrl = const Value.absent(),
+    this.attributionId = const Value.absent(),
+    this.storagePath = const Value.absent(),
+    this.publicUrl = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.contentVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ImagesCompanion.insert({
+    required String id,
+    required String archiveId,
+    this.manuscriptId = const Value.absent(),
+    required String shelfmark,
+    this.folio = const Value.absent(),
+    this.label = const Value.absent(),
+    required String iiifSourceUrl,
+    this.viewerUrl = const Value.absent(),
+    required String licenseCode,
+    this.licenseUrl = const Value.absent(),
+    required String attributionId,
+    required String storagePath,
+    this.publicUrl = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int contentVersion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       archiveId = Value(archiveId),
+       shelfmark = Value(shelfmark),
+       iiifSourceUrl = Value(iiifSourceUrl),
+       licenseCode = Value(licenseCode),
+       attributionId = Value(attributionId),
+       storagePath = Value(storagePath),
+       contentVersion = Value(contentVersion);
+  static Insertable<Image> custom({
+    Expression<String>? id,
+    Expression<String>? archiveId,
+    Expression<String>? manuscriptId,
+    Expression<String>? shelfmark,
+    Expression<String>? folio,
+    Expression<String>? label,
+    Expression<String>? iiifSourceUrl,
+    Expression<String>? viewerUrl,
+    Expression<String>? licenseCode,
+    Expression<String>? licenseUrl,
+    Expression<String>? attributionId,
+    Expression<String>? storagePath,
+    Expression<String>? publicUrl,
+    Expression<String>? mimeType,
+    Expression<int>? width,
+    Expression<int>? height,
+    Expression<int>? bytes,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? contentVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (archiveId != null) 'archive_id': archiveId,
+      if (manuscriptId != null) 'manuscript_id': manuscriptId,
+      if (shelfmark != null) 'shelfmark': shelfmark,
+      if (folio != null) 'folio': folio,
+      if (label != null) 'label': label,
+      if (iiifSourceUrl != null) 'iiif_source_url': iiifSourceUrl,
+      if (viewerUrl != null) 'viewer_url': viewerUrl,
+      if (licenseCode != null) 'license_code': licenseCode,
+      if (licenseUrl != null) 'license_url': licenseUrl,
+      if (attributionId != null) 'attribution_id': attributionId,
+      if (storagePath != null) 'storage_path': storagePath,
+      if (publicUrl != null) 'public_url': publicUrl,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (width != null) 'width': width,
+      if (height != null) 'height': height,
+      if (bytes != null) 'bytes': bytes,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (contentVersion != null) 'content_version': contentVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ImagesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? archiveId,
+    Value<String?>? manuscriptId,
+    Value<String>? shelfmark,
+    Value<String?>? folio,
+    Value<String?>? label,
+    Value<String>? iiifSourceUrl,
+    Value<String?>? viewerUrl,
+    Value<String>? licenseCode,
+    Value<String?>? licenseUrl,
+    Value<String>? attributionId,
+    Value<String>? storagePath,
+    Value<String?>? publicUrl,
+    Value<String?>? mimeType,
+    Value<int?>? width,
+    Value<int?>? height,
+    Value<int?>? bytes,
+    Value<String?>? notes,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<int>? contentVersion,
+    Value<int>? rowid,
+  }) {
+    return ImagesCompanion(
+      id: id ?? this.id,
+      archiveId: archiveId ?? this.archiveId,
+      manuscriptId: manuscriptId ?? this.manuscriptId,
+      shelfmark: shelfmark ?? this.shelfmark,
+      folio: folio ?? this.folio,
+      label: label ?? this.label,
+      iiifSourceUrl: iiifSourceUrl ?? this.iiifSourceUrl,
+      viewerUrl: viewerUrl ?? this.viewerUrl,
+      licenseCode: licenseCode ?? this.licenseCode,
+      licenseUrl: licenseUrl ?? this.licenseUrl,
+      attributionId: attributionId ?? this.attributionId,
+      storagePath: storagePath ?? this.storagePath,
+      publicUrl: publicUrl ?? this.publicUrl,
+      mimeType: mimeType ?? this.mimeType,
+      width: width ?? this.width,
+      height: height ?? this.height,
+      bytes: bytes ?? this.bytes,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      contentVersion: contentVersion ?? this.contentVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (archiveId.present) {
+      map['archive_id'] = Variable<String>(archiveId.value);
+    }
+    if (manuscriptId.present) {
+      map['manuscript_id'] = Variable<String>(manuscriptId.value);
+    }
+    if (shelfmark.present) {
+      map['shelfmark'] = Variable<String>(shelfmark.value);
+    }
+    if (folio.present) {
+      map['folio'] = Variable<String>(folio.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (iiifSourceUrl.present) {
+      map['iiif_source_url'] = Variable<String>(iiifSourceUrl.value);
+    }
+    if (viewerUrl.present) {
+      map['viewer_url'] = Variable<String>(viewerUrl.value);
+    }
+    if (licenseCode.present) {
+      map['license_code'] = Variable<String>(licenseCode.value);
+    }
+    if (licenseUrl.present) {
+      map['license_url'] = Variable<String>(licenseUrl.value);
+    }
+    if (attributionId.present) {
+      map['attribution_id'] = Variable<String>(attributionId.value);
+    }
+    if (storagePath.present) {
+      map['storage_path'] = Variable<String>(storagePath.value);
+    }
+    if (publicUrl.present) {
+      map['public_url'] = Variable<String>(publicUrl.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<int>(bytes.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (contentVersion.present) {
+      map['content_version'] = Variable<int>(contentVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImagesCompanion(')
+          ..write('id: $id, ')
+          ..write('archiveId: $archiveId, ')
+          ..write('manuscriptId: $manuscriptId, ')
+          ..write('shelfmark: $shelfmark, ')
+          ..write('folio: $folio, ')
+          ..write('label: $label, ')
+          ..write('iiifSourceUrl: $iiifSourceUrl, ')
+          ..write('viewerUrl: $viewerUrl, ')
+          ..write('licenseCode: $licenseCode, ')
+          ..write('licenseUrl: $licenseUrl, ')
+          ..write('attributionId: $attributionId, ')
+          ..write('storagePath: $storagePath, ')
+          ..write('publicUrl: $publicUrl, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('bytes: $bytes, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PassageImagesTable extends PassageImages
+    with TableInfo<$PassageImagesTable, PassageImage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PassageImagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passageIdMeta = const VerificationMeta(
+    'passageId',
+  );
+  @override
+  late final GeneratedColumn<String> passageId = GeneratedColumn<String>(
+    'passage_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imageIdMeta = const VerificationMeta(
+    'imageId',
+  );
+  @override
+  late final GeneratedColumn<String> imageId = GeneratedColumn<String>(
+    'image_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _figureLabelMeta = const VerificationMeta(
+    'figureLabel',
+  );
+  @override
+  late final GeneratedColumn<String> figureLabel = GeneratedColumn<String>(
+    'figure_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _assignmentConfidenceMeta =
+      const VerificationMeta('assignmentConfidence');
+  @override
+  late final GeneratedColumn<String> assignmentConfidence =
+      GeneratedColumn<String>(
+        'assignment_confidence',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('certain'),
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentVersionMeta = const VerificationMeta(
+    'contentVersion',
+  );
+  @override
+  late final GeneratedColumn<int> contentVersion = GeneratedColumn<int>(
+    'content_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    passageId,
+    imageId,
+    figureLabel,
+    sortOrder,
+    assignmentConfidence,
+    notes,
+    createdAt,
+    updatedAt,
+    contentVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'passage_images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PassageImage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('passage_id')) {
+      context.handle(
+        _passageIdMeta,
+        passageId.isAcceptableOrUnknown(data['passage_id']!, _passageIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_passageIdMeta);
+    }
+    if (data.containsKey('image_id')) {
+      context.handle(
+        _imageIdMeta,
+        imageId.isAcceptableOrUnknown(data['image_id']!, _imageIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_imageIdMeta);
+    }
+    if (data.containsKey('figure_label')) {
+      context.handle(
+        _figureLabelMeta,
+        figureLabel.isAcceptableOrUnknown(
+          data['figure_label']!,
+          _figureLabelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('assignment_confidence')) {
+      context.handle(
+        _assignmentConfidenceMeta,
+        assignmentConfidence.isAcceptableOrUnknown(
+          data['assignment_confidence']!,
+          _assignmentConfidenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('content_version')) {
+      context.handle(
+        _contentVersionMeta,
+        contentVersion.isAcceptableOrUnknown(
+          data['content_version']!,
+          _contentVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PassageImage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PassageImage(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      passageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}passage_id'],
+      )!,
+      imageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_id'],
+      )!,
+      figureLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}figure_label'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      assignmentConfidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assignment_confidence'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      contentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}content_version'],
+      )!,
+    );
+  }
+
+  @override
+  $PassageImagesTable createAlias(String alias) {
+    return $PassageImagesTable(attachedDatabase, alias);
+  }
+}
+
+class PassageImage extends DataClass implements Insertable<PassageImage> {
+  final String id;
+  final String passageId;
+  final String imageId;
+  final String? figureLabel;
+  final int sortOrder;
+  final String assignmentConfidence;
+  final String? notes;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final int contentVersion;
+  const PassageImage({
+    required this.id,
+    required this.passageId,
+    required this.imageId,
+    this.figureLabel,
+    required this.sortOrder,
+    required this.assignmentConfidence,
+    this.notes,
+    this.createdAt,
+    this.updatedAt,
+    required this.contentVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['passage_id'] = Variable<String>(passageId);
+    map['image_id'] = Variable<String>(imageId);
+    if (!nullToAbsent || figureLabel != null) {
+      map['figure_label'] = Variable<String>(figureLabel);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['assignment_confidence'] = Variable<String>(assignmentConfidence);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['content_version'] = Variable<int>(contentVersion);
+    return map;
+  }
+
+  PassageImagesCompanion toCompanion(bool nullToAbsent) {
+    return PassageImagesCompanion(
+      id: Value(id),
+      passageId: Value(passageId),
+      imageId: Value(imageId),
+      figureLabel: figureLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(figureLabel),
+      sortOrder: Value(sortOrder),
+      assignmentConfidence: Value(assignmentConfidence),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      contentVersion: Value(contentVersion),
+    );
+  }
+
+  factory PassageImage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PassageImage(
+      id: serializer.fromJson<String>(json['id']),
+      passageId: serializer.fromJson<String>(json['passageId']),
+      imageId: serializer.fromJson<String>(json['imageId']),
+      figureLabel: serializer.fromJson<String?>(json['figureLabel']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      assignmentConfidence: serializer.fromJson<String>(
+        json['assignmentConfidence'],
+      ),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      contentVersion: serializer.fromJson<int>(json['contentVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'passageId': serializer.toJson<String>(passageId),
+      'imageId': serializer.toJson<String>(imageId),
+      'figureLabel': serializer.toJson<String?>(figureLabel),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'assignmentConfidence': serializer.toJson<String>(assignmentConfidence),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'contentVersion': serializer.toJson<int>(contentVersion),
+    };
+  }
+
+  PassageImage copyWith({
+    String? id,
+    String? passageId,
+    String? imageId,
+    Value<String?> figureLabel = const Value.absent(),
+    int? sortOrder,
+    String? assignmentConfidence,
+    Value<String?> notes = const Value.absent(),
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    int? contentVersion,
+  }) => PassageImage(
+    id: id ?? this.id,
+    passageId: passageId ?? this.passageId,
+    imageId: imageId ?? this.imageId,
+    figureLabel: figureLabel.present ? figureLabel.value : this.figureLabel,
+    sortOrder: sortOrder ?? this.sortOrder,
+    assignmentConfidence: assignmentConfidence ?? this.assignmentConfidence,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    contentVersion: contentVersion ?? this.contentVersion,
+  );
+  PassageImage copyWithCompanion(PassageImagesCompanion data) {
+    return PassageImage(
+      id: data.id.present ? data.id.value : this.id,
+      passageId: data.passageId.present ? data.passageId.value : this.passageId,
+      imageId: data.imageId.present ? data.imageId.value : this.imageId,
+      figureLabel: data.figureLabel.present
+          ? data.figureLabel.value
+          : this.figureLabel,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      assignmentConfidence: data.assignmentConfidence.present
+          ? data.assignmentConfidence.value
+          : this.assignmentConfidence,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      contentVersion: data.contentVersion.present
+          ? data.contentVersion.value
+          : this.contentVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PassageImage(')
+          ..write('id: $id, ')
+          ..write('passageId: $passageId, ')
+          ..write('imageId: $imageId, ')
+          ..write('figureLabel: $figureLabel, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('assignmentConfidence: $assignmentConfidence, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    passageId,
+    imageId,
+    figureLabel,
+    sortOrder,
+    assignmentConfidence,
+    notes,
+    createdAt,
+    updatedAt,
+    contentVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PassageImage &&
+          other.id == this.id &&
+          other.passageId == this.passageId &&
+          other.imageId == this.imageId &&
+          other.figureLabel == this.figureLabel &&
+          other.sortOrder == this.sortOrder &&
+          other.assignmentConfidence == this.assignmentConfidence &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.contentVersion == this.contentVersion);
+}
+
+class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
+  final Value<String> id;
+  final Value<String> passageId;
+  final Value<String> imageId;
+  final Value<String?> figureLabel;
+  final Value<int> sortOrder;
+  final Value<String> assignmentConfidence;
+  final Value<String?> notes;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<int> contentVersion;
+  final Value<int> rowid;
+  const PassageImagesCompanion({
+    this.id = const Value.absent(),
+    this.passageId = const Value.absent(),
+    this.imageId = const Value.absent(),
+    this.figureLabel = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.assignmentConfidence = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.contentVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PassageImagesCompanion.insert({
+    required String id,
+    required String passageId,
+    required String imageId,
+    this.figureLabel = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.assignmentConfidence = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int contentVersion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       passageId = Value(passageId),
+       imageId = Value(imageId),
+       contentVersion = Value(contentVersion);
+  static Insertable<PassageImage> custom({
+    Expression<String>? id,
+    Expression<String>? passageId,
+    Expression<String>? imageId,
+    Expression<String>? figureLabel,
+    Expression<int>? sortOrder,
+    Expression<String>? assignmentConfidence,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? contentVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (passageId != null) 'passage_id': passageId,
+      if (imageId != null) 'image_id': imageId,
+      if (figureLabel != null) 'figure_label': figureLabel,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (assignmentConfidence != null)
+        'assignment_confidence': assignmentConfidence,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (contentVersion != null) 'content_version': contentVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PassageImagesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? passageId,
+    Value<String>? imageId,
+    Value<String?>? figureLabel,
+    Value<int>? sortOrder,
+    Value<String>? assignmentConfidence,
+    Value<String?>? notes,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<int>? contentVersion,
+    Value<int>? rowid,
+  }) {
+    return PassageImagesCompanion(
+      id: id ?? this.id,
+      passageId: passageId ?? this.passageId,
+      imageId: imageId ?? this.imageId,
+      figureLabel: figureLabel ?? this.figureLabel,
+      sortOrder: sortOrder ?? this.sortOrder,
+      assignmentConfidence: assignmentConfidence ?? this.assignmentConfidence,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      contentVersion: contentVersion ?? this.contentVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (passageId.present) {
+      map['passage_id'] = Variable<String>(passageId.value);
+    }
+    if (imageId.present) {
+      map['image_id'] = Variable<String>(imageId.value);
+    }
+    if (figureLabel.present) {
+      map['figure_label'] = Variable<String>(figureLabel.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (assignmentConfidence.present) {
+      map['assignment_confidence'] = Variable<String>(
+        assignmentConfidence.value,
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (contentVersion.present) {
+      map['content_version'] = Variable<int>(contentVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PassageImagesCompanion(')
+          ..write('id: $id, ')
+          ..write('passageId: $passageId, ')
+          ..write('imageId: $imageId, ')
+          ..write('figureLabel: $figureLabel, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('assignmentConfidence: $assignmentConfidence, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LocalSyncMetaTable extends LocalSyncMeta
     with TableInfo<$LocalSyncMetaTable, LocalSyncMetaData> {
   @override
@@ -14283,6 +16077,8 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
   late final $GlossaryTermsTable glossaryTerms = $GlossaryTermsTable(this);
   late final $GlossaryTranslationsTable glossaryTranslations =
       $GlossaryTranslationsTable(this);
+  late final $ImagesTable images = $ImagesTable(this);
+  late final $PassageImagesTable passageImages = $PassageImagesTable(this);
   late final $LocalSyncMetaTable localSyncMeta = $LocalSyncMetaTable(this);
   late final $LocalTrainingSessionsTable localTrainingSessions =
       $LocalTrainingSessionsTable(this);
@@ -14313,6 +16109,8 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
     techniqueSources,
     glossaryTerms,
     glossaryTranslations,
+    images,
+    passageImages,
     localSyncMeta,
     localTrainingSessions,
     localSessionEntries,
@@ -20658,6 +22456,835 @@ typedef $$GlossaryTranslationsTableProcessedTableManager =
       GlossaryTranslation,
       PrefetchHooks Function()
     >;
+typedef $$ImagesTableCreateCompanionBuilder = ImagesCompanion Function({
+  required String id,
+  required String archiveId,
+  Value<String?> manuscriptId,
+  required String shelfmark,
+  Value<String?> folio,
+  Value<String?> label,
+  required String iiifSourceUrl,
+  Value<String?> viewerUrl,
+  required String licenseCode,
+  Value<String?> licenseUrl,
+  required String attributionId,
+  required String storagePath,
+  Value<String?> publicUrl,
+  Value<String?> mimeType,
+  Value<int?> width,
+  Value<int?> height,
+  Value<int?> bytes,
+  Value<String?> notes,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  required int contentVersion,
+  Value<int> rowid,
+});
+typedef $$ImagesTableUpdateCompanionBuilder = ImagesCompanion Function({
+  Value<String> id,
+  Value<String> archiveId,
+  Value<String?> manuscriptId,
+  Value<String> shelfmark,
+  Value<String?> folio,
+  Value<String?> label,
+  Value<String> iiifSourceUrl,
+  Value<String?> viewerUrl,
+  Value<String> licenseCode,
+  Value<String?> licenseUrl,
+  Value<String> attributionId,
+  Value<String> storagePath,
+  Value<String?> publicUrl,
+  Value<String?> mimeType,
+  Value<int?> width,
+  Value<int?> height,
+  Value<int?> bytes,
+  Value<String?> notes,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> contentVersion,
+  Value<int> rowid,
+});
+
+class $$ImagesTableFilterComposer
+    extends Composer<_$HemaDatabase, $ImagesTable> {
+  $$ImagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get archiveId => $composableBuilder(
+    column: $table.archiveId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shelfmark => $composableBuilder(
+    column: $table.shelfmark,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folio => $composableBuilder(
+    column: $table.folio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iiifSourceUrl => $composableBuilder(
+    column: $table.iiifSourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get viewerUrl => $composableBuilder(
+    column: $table.viewerUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get licenseCode => $composableBuilder(
+    column: $table.licenseCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attributionId => $composableBuilder(
+    column: $table.attributionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get storagePath => $composableBuilder(
+    column: $table.storagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get publicUrl => $composableBuilder(
+    column: $table.publicUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ImagesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $ImagesTable> {
+  $$ImagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get archiveId => $composableBuilder(
+    column: $table.archiveId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shelfmark => $composableBuilder(
+    column: $table.shelfmark,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get folio => $composableBuilder(
+    column: $table.folio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iiifSourceUrl => $composableBuilder(
+    column: $table.iiifSourceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get viewerUrl => $composableBuilder(
+    column: $table.viewerUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get licenseCode => $composableBuilder(
+    column: $table.licenseCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attributionId => $composableBuilder(
+    column: $table.attributionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get storagePath => $composableBuilder(
+    column: $table.storagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get publicUrl => $composableBuilder(
+    column: $table.publicUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ImagesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $ImagesTable> {
+  $$ImagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get archiveId =>
+      $composableBuilder(column: $table.archiveId, builder: (column) => column);
+
+  GeneratedColumn<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get shelfmark =>
+      $composableBuilder(column: $table.shelfmark, builder: (column) => column);
+
+  GeneratedColumn<String> get folio =>
+      $composableBuilder(column: $table.folio, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get iiifSourceUrl => $composableBuilder(
+    column: $table.iiifSourceUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get viewerUrl =>
+      $composableBuilder(column: $table.viewerUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get licenseCode => $composableBuilder(
+    column: $table.licenseCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get attributionId => $composableBuilder(
+    column: $table.attributionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get storagePath => $composableBuilder(
+    column: $table.storagePath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get publicUrl =>
+      $composableBuilder(column: $table.publicUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+
+  GeneratedColumn<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => column);
+
+  GeneratedColumn<int> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$ImagesTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $ImagesTable,
+          Image,
+          $$ImagesTableFilterComposer,
+          $$ImagesTableOrderingComposer,
+          $$ImagesTableAnnotationComposer,
+          $$ImagesTableCreateCompanionBuilder,
+          $$ImagesTableUpdateCompanionBuilder,
+          (Image, BaseReferences<_$HemaDatabase, $ImagesTable, Image>),
+          Image,
+          PrefetchHooks Function()
+        > {
+  $$ImagesTableTableManager(_$HemaDatabase db, $ImagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ImagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ImagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ImagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> archiveId = const Value.absent(),
+                Value<String?> manuscriptId = const Value.absent(),
+                Value<String> shelfmark = const Value.absent(),
+                Value<String?> folio = const Value.absent(),
+                Value<String?> label = const Value.absent(),
+                Value<String> iiifSourceUrl = const Value.absent(),
+                Value<String?> viewerUrl = const Value.absent(),
+                Value<String> licenseCode = const Value.absent(),
+                Value<String?> licenseUrl = const Value.absent(),
+                Value<String> attributionId = const Value.absent(),
+                Value<String> storagePath = const Value.absent(),
+                Value<String?> publicUrl = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<int?> width = const Value.absent(),
+                Value<int?> height = const Value.absent(),
+                Value<int?> bytes = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> contentVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ImagesCompanion(
+                id: id,
+                archiveId: archiveId,
+                manuscriptId: manuscriptId,
+                shelfmark: shelfmark,
+                folio: folio,
+                label: label,
+                iiifSourceUrl: iiifSourceUrl,
+                viewerUrl: viewerUrl,
+                licenseCode: licenseCode,
+                licenseUrl: licenseUrl,
+                attributionId: attributionId,
+                storagePath: storagePath,
+                publicUrl: publicUrl,
+                mimeType: mimeType,
+                width: width,
+                height: height,
+                bytes: bytes,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String archiveId,
+                Value<String?> manuscriptId = const Value.absent(),
+                required String shelfmark,
+                Value<String?> folio = const Value.absent(),
+                Value<String?> label = const Value.absent(),
+                required String iiifSourceUrl,
+                Value<String?> viewerUrl = const Value.absent(),
+                required String licenseCode,
+                Value<String?> licenseUrl = const Value.absent(),
+                required String attributionId,
+                required String storagePath,
+                Value<String?> publicUrl = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<int?> width = const Value.absent(),
+                Value<int?> height = const Value.absent(),
+                Value<int?> bytes = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                required int contentVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => ImagesCompanion.insert(
+                id: id,
+                archiveId: archiveId,
+                manuscriptId: manuscriptId,
+                shelfmark: shelfmark,
+                folio: folio,
+                label: label,
+                iiifSourceUrl: iiifSourceUrl,
+                viewerUrl: viewerUrl,
+                licenseCode: licenseCode,
+                licenseUrl: licenseUrl,
+                attributionId: attributionId,
+                storagePath: storagePath,
+                publicUrl: publicUrl,
+                mimeType: mimeType,
+                width: width,
+                height: height,
+                bytes: bytes,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ImagesTable, Image>(table),
+                  BaseReferences<_$HemaDatabase, $ImagesTable, Image>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ImagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $ImagesTable,
+      Image,
+      $$ImagesTableFilterComposer,
+      $$ImagesTableOrderingComposer,
+      $$ImagesTableAnnotationComposer,
+      $$ImagesTableCreateCompanionBuilder,
+      $$ImagesTableUpdateCompanionBuilder,
+      (Image, BaseReferences<_$HemaDatabase, $ImagesTable, Image>),
+      Image,
+      PrefetchHooks Function()
+    >;
+typedef $$PassageImagesTableCreateCompanionBuilder =
+    PassageImagesCompanion Function({
+      required String id,
+      required String passageId,
+      required String imageId,
+      Value<String?> figureLabel,
+      Value<int> sortOrder,
+      Value<String> assignmentConfidence,
+      Value<String?> notes,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      required int contentVersion,
+      Value<int> rowid,
+    });
+typedef $$PassageImagesTableUpdateCompanionBuilder =
+    PassageImagesCompanion Function({
+      Value<String> id,
+      Value<String> passageId,
+      Value<String> imageId,
+      Value<String?> figureLabel,
+      Value<int> sortOrder,
+      Value<String> assignmentConfidence,
+      Value<String?> notes,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<int> contentVersion,
+      Value<int> rowid,
+    });
+
+class $$PassageImagesTableFilterComposer
+    extends Composer<_$HemaDatabase, $PassageImagesTable> {
+  $$PassageImagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passageId => $composableBuilder(
+    column: $table.passageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imageId => $composableBuilder(
+    column: $table.imageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get figureLabel => $composableBuilder(
+    column: $table.figureLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assignmentConfidence => $composableBuilder(
+    column: $table.assignmentConfidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PassageImagesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $PassageImagesTable> {
+  $$PassageImagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get passageId => $composableBuilder(
+    column: $table.passageId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imageId => $composableBuilder(
+    column: $table.imageId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get figureLabel => $composableBuilder(
+    column: $table.figureLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assignmentConfidence => $composableBuilder(
+    column: $table.assignmentConfidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PassageImagesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $PassageImagesTable> {
+  $$PassageImagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get passageId =>
+      $composableBuilder(column: $table.passageId, builder: (column) => column);
+
+  GeneratedColumn<String> get imageId =>
+      $composableBuilder(column: $table.imageId, builder: (column) => column);
+
+  GeneratedColumn<String> get figureLabel => $composableBuilder(
+    column: $table.figureLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get assignmentConfidence => $composableBuilder(
+    column: $table.assignmentConfidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$PassageImagesTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $PassageImagesTable,
+          PassageImage,
+          $$PassageImagesTableFilterComposer,
+          $$PassageImagesTableOrderingComposer,
+          $$PassageImagesTableAnnotationComposer,
+          $$PassageImagesTableCreateCompanionBuilder,
+          $$PassageImagesTableUpdateCompanionBuilder,
+          (
+            PassageImage,
+            BaseReferences<_$HemaDatabase, $PassageImagesTable, PassageImage>,
+          ),
+          PassageImage,
+          PrefetchHooks Function()
+        > {
+  $$PassageImagesTableTableManager(_$HemaDatabase db, $PassageImagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PassageImagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PassageImagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PassageImagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> passageId = const Value.absent(),
+                Value<String> imageId = const Value.absent(),
+                Value<String?> figureLabel = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String> assignmentConfidence = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> contentVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PassageImagesCompanion(
+                id: id,
+                passageId: passageId,
+                imageId: imageId,
+                figureLabel: figureLabel,
+                sortOrder: sortOrder,
+                assignmentConfidence: assignmentConfidence,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String passageId,
+                required String imageId,
+                Value<String?> figureLabel = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String> assignmentConfidence = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                required int contentVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => PassageImagesCompanion.insert(
+                id: id,
+                passageId: passageId,
+                imageId: imageId,
+                figureLabel: figureLabel,
+                sortOrder: sortOrder,
+                assignmentConfidence: assignmentConfidence,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PassageImagesTable, PassageImage>(table),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $PassageImagesTable,
+                    PassageImage
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PassageImagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $PassageImagesTable,
+      PassageImage,
+      $$PassageImagesTableFilterComposer,
+      $$PassageImagesTableOrderingComposer,
+      $$PassageImagesTableAnnotationComposer,
+      $$PassageImagesTableCreateCompanionBuilder,
+      $$PassageImagesTableUpdateCompanionBuilder,
+      (
+        PassageImage,
+        BaseReferences<_$HemaDatabase, $PassageImagesTable, PassageImage>,
+      ),
+      PassageImage,
+      PrefetchHooks Function()
+    >;
 typedef $$LocalSyncMetaTableCreateCompanionBuilder =
     LocalSyncMetaCompanion Function({
       Value<int> id,
@@ -21597,6 +24224,10 @@ class $HemaDatabaseManager {
       $$GlossaryTermsTableTableManager(_db, _db.glossaryTerms);
   $$GlossaryTranslationsTableTableManager get glossaryTranslations =>
       $$GlossaryTranslationsTableTableManager(_db, _db.glossaryTranslations);
+  $$ImagesTableTableManager get images =>
+      $$ImagesTableTableManager(_db, _db.images);
+  $$PassageImagesTableTableManager get passageImages =>
+      $$PassageImagesTableTableManager(_db, _db.passageImages);
   $$LocalSyncMetaTableTableManager get localSyncMeta =>
       $$LocalSyncMetaTableTableManager(_db, _db.localSyncMeta);
   $$LocalTrainingSessionsTableTableManager get localTrainingSessions =>

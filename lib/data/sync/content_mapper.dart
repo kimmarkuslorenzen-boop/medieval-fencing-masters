@@ -340,6 +340,48 @@ class ContentMapper {
       label: opt(row['label'] as String?),
     );
   }
+
+  ImagesCompanion image(Map<String, dynamic> row) {
+    return ImagesCompanion(
+      id: Value(row['id'] as String),
+      archiveId: Value(row['archive_id'] as String),
+      manuscriptId: opt(row['manuscript_id'] as String?),
+      shelfmark: Value((row['shelfmark'] ?? '') as String),
+      folio: opt(row['folio'] as String?),
+      label: opt(row['label'] as String?),
+      iiifSourceUrl: Value((row['iiif_source_url'] ?? '') as String),
+      viewerUrl: opt(row['viewer_url'] as String?),
+      licenseCode: Value((row['license_code'] ?? '') as String),
+      licenseUrl: opt(row['license_url'] as String?),
+      attributionId: Value(row['attribution_id'] as String),
+      storagePath: Value((row['storage_path'] ?? '') as String),
+      publicUrl: opt(row['public_url'] as String?),
+      mimeType: opt(row['mime_type'] as String?),
+      width: opt(row['width'] == null ? null : parseInt(row['width'])),
+      height: opt(row['height'] == null ? null : parseInt(row['height'])),
+      bytes: opt(row['bytes'] == null ? null : parseInt(row['bytes'])),
+      notes: opt(row['notes'] as String?),
+      createdAt: opt(parseTime(row['created_at'])),
+      updatedAt: opt(parseTime(row['updated_at'])),
+      contentVersion: Value(parseInt(row['content_version'])),
+    );
+  }
+
+  PassageImagesCompanion passageImage(Map<String, dynamic> row) {
+    return PassageImagesCompanion(
+      id: Value(row['id'] as String),
+      passageId: Value(row['passage_id'] as String),
+      imageId: Value(row['image_id'] as String),
+      figureLabel: opt(row['figure_label'] as String?),
+      sortOrder: Value(parseInt(row['sort_order'])),
+      assignmentConfidence:
+          Value((row['assignment_confidence'] ?? 'certain') as String),
+      notes: opt(row['notes'] as String?),
+      createdAt: opt(parseTime(row['created_at'])),
+      updatedAt: opt(parseTime(row['updated_at'])),
+      contentVersion: Value(parseInt(row['content_version'])),
+    );
+  }
 }
 
 /// Result of a content sync pass, used by the UI and tests.

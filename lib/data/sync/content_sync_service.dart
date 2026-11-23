@@ -26,6 +26,8 @@ const kSyncedTables = <String>[
   'technique_sources',
   'glossary_terms',
   'glossary_translations',
+  'images',
+  'passage_images',
 ];
 
 typedef RowUpserter = Future<void> Function(List<Map<String, dynamic>> rows);
@@ -269,6 +271,26 @@ class ContentSyncService {
           (b) => b.insertAllOnConflictUpdate(
             _db.glossaryTranslations,
             rows.map(mapper.glossaryTranslation).toList(),
+          ),
+        ),
+      );
+      counts['images'] = await _pull(
+        'images',
+        localVersion,
+        (rows) => _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.images,
+            rows.map(mapper.image).toList(),
+          ),
+        ),
+      );
+      counts['passage_images'] = await _pull(
+        'passage_images',
+        localVersion,
+        (rows) => _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.passageImages,
+            rows.map(mapper.passageImage).toList(),
           ),
         ),
       );

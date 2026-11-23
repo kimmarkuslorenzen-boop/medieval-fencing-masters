@@ -27,8 +27,7 @@ void main() {
     author: 'Michael Chidester',
     licenseCode: 'CC BY 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-    attributionText:
-        'Meyer, Joachim. Transcribed by Michael Chidester. Medford: HEMA Bookshelf, 2023.',
+    attributionText: 'Meyer, Joachim. Transcribed by Michael Chidester. Medford: HEMA Bookshelf, 2023.',
   );
 
   testWidgets('shows author, licence and source in German', (tester) async {
@@ -37,13 +36,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('attribution-author')), findsOneWidget);
     expect(find.textContaining('Michael Chidester'), findsWidgets);
-    expect(find.byKey(const Key('attribution-license')), findsOneWidget);
     expect(find.textContaining('CC BY 4.0'), findsWidgets);
-    expect(find.byKey(const Key('attribution-source')), findsOneWidget);
     expect(find.textContaining('HEMA Bookshelf'), findsWidgets);
     expect(find.text('Quelle und Lizenz'), findsOneWidget);
+    expect(find.byKey(const Key('attribution-plain')), findsOneWidget);
+    expect(find.textContaining('frei nutzbar mit Namensnennung'), findsWidgets);
+    expect(find.byKey(const Key('attribution-info')), findsOneWidget);
+    expect(find.byTooltip('Was bedeutet das?'), findsOneWidget);
     expect(find.byKey(const Key('attribution-link')), findsOneWidget);
   });
 

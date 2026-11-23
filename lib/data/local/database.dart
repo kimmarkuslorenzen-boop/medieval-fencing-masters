@@ -27,6 +27,8 @@ part 'database.g.dart';
     TechniqueSources,
     GlossaryTerms,
     GlossaryTranslations,
+    Images,
+    PassageImages,
     LocalSyncMeta,
     LocalTrainingSessions,
     LocalSessionEntries,
@@ -40,7 +42,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +81,10 @@ class HemaDatabase extends _$HemaDatabase {
               passageTranslations.generator,
             );
             await _createFts();
+          }
+          if (from < 4) {
+            await m.createTable(images);
+            await m.createTable(passageImages);
           }
         },
       );

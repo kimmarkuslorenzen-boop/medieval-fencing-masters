@@ -375,3 +375,50 @@ class LocalSessionEntries extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+
+/// Metadata for original archive scans stored in Supabase Storage.
+/// Bytes are not kept in SQLite; the app loads [publicUrl] lazily.
+class Images extends Table {
+  TextColumn get id => text()();
+  TextColumn get archiveId => text()();
+  TextColumn get manuscriptId => text().nullable()();
+  TextColumn get shelfmark => text()();
+  TextColumn get folio => text().nullable()();
+  TextColumn get label => text().nullable()();
+  TextColumn get iiifSourceUrl => text()();
+  TextColumn get viewerUrl => text().nullable()();
+  TextColumn get licenseCode => text()();
+  TextColumn get licenseUrl => text().nullable()();
+  TextColumn get attributionId => text()();
+  TextColumn get storagePath => text()();
+  TextColumn get publicUrl => text().nullable()();
+  TextColumn get mimeType => text().nullable()();
+  IntColumn get width => integer().nullable()();
+  IntColumn get height => integer().nullable()();
+  IntColumn get bytes => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class PassageImages extends Table {
+  TextColumn get id => text()();
+  TextColumn get passageId => text()();
+  TextColumn get imageId => text()();
+  TextColumn get figureLabel => text().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  TextColumn get assignmentConfidence =>
+      text().withDefault(const Constant('certain'))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

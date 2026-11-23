@@ -159,5 +159,67 @@
   "subchaptersTitle": "Subchapters",
   "languageToggle": "Language",
   "mastersSection": "Masters",
-  "chaptersSection": "Chapters"
+  "chaptersSection": "Chapters"  ,
+  "attrWhatDoesItMean": "What does this mean?",
+  "attrInfoBody": "These notes say where a text or image comes from and what you may do with it.\n\nPublic domain means the work is no longer under copyright and may be used freely.\n\nAttribution (e.g. CC BY 4.0) means you may use the text but must credit the named person or source.\n\nShareAlike (CC BY-SA) additionally means that adaptations must be released under the same licence.\n\nA link leads to the licence and to the original source.",
+  "attrOpenLicense": "Open licence text",
+  "attrOpenSource": "Open source",
+  "attrPlainTranscriptionBy": "Text: Transcription by {author} ({source}), free to use with attribution ({license})",
+  "@attrPlainTranscriptionBy": {
+    "placeholders": {
+      "author": {"type": "String"},
+      "source": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "attrPlainTranscriptionShareAlike": "Text: Information from {author} ({source}), free to use with attribution and sharing under the same terms ({license})",
+  "@attrPlainTranscriptionShareAlike": {
+    "placeholders": {
+      "author": {"type": "String"},
+      "source": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "attrPlainTranscriptionPublicDomain": "Text: Transcription by {author} ({source}), public domain ({license})",
+  "@attrPlainTranscriptionPublicDomain": {
+    "placeholders": {
+      "author": {"type": "String"},
+      "source": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "attrPlainImagePublicDomain": "Image: Scan from {archive}, public domain",
+  "@attrPlainImagePublicDomain": {
+    "placeholders": {
+      "archive": {"type": "String"}
+    }
+  },
+  "attrPlainImagePublicDomainLicense": "Image: Scan from {archive}, public domain ({license})",
+  "@attrPlainImagePublicDomainLicense": {
+    "placeholders": {
+      "archive": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "attrPlainEditorialTranslation": "Translation: modern wording, AI-generated and unreviewed; not a historical source.",
+  "attrPlainGeneric": "{kind}: {author} ({source}), licence {license}",
+  "@attrPlainGeneric": {
+    "placeholders": {
+      "kind": {"type": "String"},
+      "author": {"type": "String"},
+      "source": {"type": "String"},
+      "license": {"type": "String"}
+    }
+  },
+  "figureLabel": "Figure {letter}",
+  "@figureLabel": {
+    "placeholders": {
+      "letter": {"type": "String"}
+    }
+  },
+  "imageAssignmentUncertain": "Assignment uncertain",
+  "imageLoadError": "The image could not be loaded.",
+  "imageOpenFullscreen": "View larger image",
+  "closeAction": "Close"
+
 }

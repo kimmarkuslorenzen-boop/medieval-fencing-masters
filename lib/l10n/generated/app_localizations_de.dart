@@ -383,4 +383,85 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chaptersSection => 'Kapitel';
+
+  @override
+  String get attrWhatDoesItMean => 'Was bedeutet das?';
+
+  @override
+  String get attrInfoBody =>
+      'Diese Hinweise sagen, woher ein Text oder Bild stammt und was du damit tun darfst.\n\nGemeinfrei heißt: Das Werk ist nicht mehr urheberrechtlich geschützt und darf frei genutzt werden.\n\nMit Namensnennung (z. B. CC BY 4.0) heißt: Du darfst den Text nutzen, musst aber die angegebene Person oder Quelle nennen.\n\nWeitergabe unter gleichen Bedingungen (CC BY-SA) heißt zusätzlich, dass Bearbeitungen unter derselben Lizenz stehen müssen.\n\nEin Link führt zur Lizenz und zur originalen Quelle.';
+
+  @override
+  String get attrOpenLicense => 'Lizenztext öffnen';
+
+  @override
+  String get attrOpenSource => 'Quelle öffnen';
+
+  @override
+  String attrPlainTranscriptionBy(
+    String author,
+    String source,
+    String license,
+  ) {
+    return 'Text: Transkription von $author ($source), frei nutzbar mit Namensnennung ($license)';
+  }
+
+  @override
+  String attrPlainTranscriptionShareAlike(
+    String author,
+    String source,
+    String license,
+  ) {
+    return 'Text: Angaben von $author ($source), frei nutzbar mit Namensnennung und Weitergabe unter gleichen Bedingungen ($license)';
+  }
+
+  @override
+  String attrPlainTranscriptionPublicDomain(
+    String author,
+    String source,
+    String license,
+  ) {
+    return 'Text: Transkription von $author ($source), gemeinfrei ($license)';
+  }
+
+  @override
+  String attrPlainImagePublicDomain(String archive) {
+    return 'Bild: Scan der $archive, gemeinfrei';
+  }
+
+  @override
+  String attrPlainImagePublicDomainLicense(String archive, String license) {
+    return 'Bild: Scan der $archive, gemeinfrei ($license)';
+  }
+
+  @override
+  String get attrPlainEditorialTranslation =>
+      'Übersetzung: modern formuliert, KI-generiert und ungeprüft; keine historische Quelle.';
+
+  @override
+  String attrPlainGeneric(
+    String kind,
+    String author,
+    String source,
+    String license,
+  ) {
+    return '$kind: $author ($source), Lizenz $license';
+  }
+
+  @override
+  String figureLabel(String letter) {
+    return 'Figur $letter';
+  }
+
+  @override
+  String get imageAssignmentUncertain => 'Zuordnung unsicher';
+
+  @override
+  String get imageLoadError => 'Bild konnte nicht geladen werden.';
+
+  @override
+  String get imageOpenFullscreen => 'Bild vergrößern';
+
+  @override
+  String get closeAction => 'Schließen';
 }

@@ -10,6 +10,7 @@ import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
+import 'package:hema_app/ui/widgets/passage_image_widget.dart';
 
 class ChapterDetailScreen extends ConsumerWidget {
   const ChapterDetailScreen({
@@ -67,19 +68,12 @@ class ChapterDetailScreen extends ConsumerWidget {
                 ),
               if (chapter.folioLabel.isNotEmpty)
                 Text('${l10n.folioLabel} ${chapter.folioLabel}'),
-              const SizedBox(height: 16),
-              Text(
-                l10n.historicalSourceTitle,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
               if (data.work.attribution != null)
                 AttributionWidget(
                   attribution: data.work.attribution!,
                   compact: true,
+                  kind: AttributionKind.text,
                 ),
-              if (data.exemplars.isNotEmpty)
-                for (final e in data.exemplars) ArchiveLinkTile(exemplar: e),
               if (data.children.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -94,7 +88,10 @@ class ChapterDetailScreen extends ConsumerWidget {
               if (data.passages.isEmpty)
                 Text(l10n.emptyPassages)
               else
-                for (final p in data.passages) PassageCard(passage: p),
+                for (final p in data.passages) ...[
+                  PassageCard(passage: p),
+                  for (final img in p.images) PassageImageCard(image: img),
+                ],
             ],
           );
         },
@@ -145,6 +142,7 @@ class PassageCard extends StatelessWidget {
               AttributionWidget(
                 attribution: passage.attribution!,
                 compact: true,
+                kind: AttributionKind.text,
               ),
             const SizedBox(height: 16),
             const Divider(height: 1),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import re
 import sys
 import time
@@ -19,6 +20,9 @@ TALHOFFER_ID = "414fdcfc-d50f-54f6-b076-2a51c53e11b4"
 WORK_ID = "5a7bc1c1-f33a-5445-8c4c-fec0f0d2b2dd"
 CHAPTER_ID = "df5b05d0-3aab-50e4-8271-36b9f6ac70f7"  # Ringen, short + translated
 OPENING_ID = "86e68f38-f843-5a92-aeb6-9c7c5e817af8"
+MEYER_ID = "5574c7f2-6646-5ae8-9ec3-b74fd3cefaf9"
+MEYER_WORK_ID = "27f48f2f-1082-5f8a-b261-53d91cce8990"
+OCHS_CHAPTER_ID = "de7c8057-b9bc-518d-a822-fef418ca5c49"
 
 results: dict = {"base": BASE, "steps": [], "screenshots": [], "page_errors": []}
 
@@ -117,6 +121,67 @@ def clear_storage(page: Page) -> None:
         print(f"[warn] clear_storage: {e}", flush=True)
 
 
+def ocr_shot(path: Path) -> str:
+    try:
+        r = subprocess.run(
+            ["tesseract", str(path), "stdout", "-l", "deu+eng"],
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+        return r.stdout or ""
+    except Exception as e:
+        print(f"[warn] ocr failed: {e}", flush=True)
+        return ""
+
+
+def combined_text(page: Page, shot_path: Path | None = None) -> str:
+    bits = [visible_text(page)]
+    if shot_path and shot_path.exists():
+        bits.append(ocr_shot(shot_path))
+    return "\n".join(bits)
+
+
+def nudge_semantics(page: Page) -> None:
+    """Click the Flutter view and tab so CanvasKit may populate semantics."""
+    try:
+        loc = page.locator("flutter-view, flt-glass-pane, body").first
+        loc.click(position={"x": 24, "y": 24}, timeout=3000)
+    except Exception:
+        pass
+    try:
+        page.keyboard.press("Tab")
+        page.wait_for_timeout(300)
+        page.keyboard.press("Tab")
+    except Exception:
+        pass
+    page.wait_for_timeout(500)
+
+
+def scroll_down(page: Page, ticks: int = 8, delta: int = 900) -> None:
+    for _ in range(ticks):
+        try:
+            page.mouse.wheel(0, delta)
+        except Exception:
+            pass
+        try:
+            page.keyboard.press("PageDown")
+        except Exception:
+            pass
+        page.wait_for_timeout(350)
+
+
+def switch_locale(page: Page, target: str) -> None:
+    """target is 'DE' or 'EN'."""
+    if target.upper() == "EN":
+        labels = [r"DE\s*\|\s*EN", r"\bEN\b"]
+    else:
+        labels = [r"EN\s*\|\s*DE", r"\bDE\b"]
+    if click_text(page, labels, timeout=4000):
+        return
+    click_text(page, [r"locale-toggle", r"Language", r"Sprache"], timeout=2000)
+
+
 def main() -> int:
     with sync_playwright() as p:
         browser = p.chromium.launch(
@@ -139,70 +204,141 @@ def main() -> int:
         shell = wait_for_any(page, [r"Meister", r"\bMasters\b", r"Quellen", r"Training"], 60000)
         log_step("app_start", shell is not None, shell or "shell not found")
 
+        nudge_semantics(page)
         populated = wait_for_any(
             page,
             [r"Talhoffer", r"Meyer", r"Liechtenauer", r"Synchronisation fehlgeschlagen"],
             90000,
         )
         if populated is None:
+            nudge_semantics(page)
             page.wait_for_timeout(8000)
-            populated = wait_for_any(page, [r"Talhoffer", r"Meyer", r"Liechtenauer"], 15000)
-        shot(page, "masters")
-        text = visible_text(page)
-        # Canvas may have the list even if semantics lag; treat the later
-        # screenshot path and a second read as success if names appear.
-        catalogue_ok = populated is not None and "fehlgeschlagen" not in (populated or "").lower()
-        if not catalogue_ok:
-            catalogue_ok = bool(re.search(r"Talhoffer", text, re.I))
-        log_step("catalogue", catalogue_ok, populated or ("talhoffer in later text" if catalogue_ok else "no masters"))
+            populated = wait_for_any(page, [r"Talhoffer", r"Meyer", r"Liechtenauer"], 20000)
+        masters_shot = shot(page, "masters")
+        text = combined_text(page, masters_shot)
+        catalogue_ok = bool(re.search(r"Talhoffer", text, re.I)) and "fehlgeschlagen" not in text.lower()
         has_date = bool(re.search(r"fl\.?\s*1433", text, re.I))
+        log_step("catalogue", catalogue_ok, populated or ("Talhoffer visible" if catalogue_ok else "no masters"))
         log_step("talhoffer_date", has_date, "found fl. 1433" if has_date else "date missing on masters list")
 
         goto_hash(page, f"/masters/{TALHOFFER_ID}")
-        detail = wait_for_any(page, [r"Talhoffer", r"Lebenslauf", r"Biography", r"Werke", r"Works"], 30000)
-        text = visible_text(page)
+        detail = wait_for_any(page, [r"Talhoffer", r"Lebenslauf", r"Biography"], 30000)
+        chapters_hit = wait_for_any(
+            page,
+            [r"Ringen", r"Eröffnung", r"Opening", r"Bellifortis", r"Anonymes Gedicht", r"Hie Lert"],
+            45000,
+        )
+        if chapters_hit is None:
+            page.wait_for_timeout(8000)
+            chapters_hit = wait_for_any(page, [r"Ringen", r"Bellifortis", r"Anonymes Gedicht"], 15000)
+        master_shot = shot(page, "master_detail")
+        text = combined_text(page, master_shot)
         has_date = bool(re.search(r"fl\.?\s*1433", text, re.I))
         no_question = "1433–1467–?" not in text and "1433–?" not in text
+        chapters_on_master = chapters_hit is not None or bool(re.search(r"Ringen|Eröffnung|Opening|Hie Lert|Bellifortis|Anonymes Gedicht", text, re.I))
         log_step("talhoffer_detail", detail is not None and has_date and no_question,
                  f"detail={detail} date={has_date} clean={no_question}")
-        shot(page, "master_detail")
+        log_step("talhoffer_chapters_on_master", chapters_on_master,
+                 "chapters visible on master page" if chapters_on_master else "chapters missing on master page")
 
-        # Open the work from the master page if possible, else hash-navigate.
-        clicked = click_text(page, [r"Thott", r"Fechtbuch"], timeout=4000)
-        if not clicked:
-            goto_hash(page, f"/sources/works/{WORK_ID}")
+        # Deep link to the work page remains valid, even though the main UI skips the works hop.
+        goto_hash(page, f"/sources/works/{WORK_ID}")
         work = wait_for_any(page, [r"Kapitel", r"Chapters", r"Ringen", r"Eröffnung", r"Opening", r"Thott"], 30000)
-        log_step("work_chapters", work is not None, work or "no chapter list")
+        log_step("work_deeplink", work is not None, work or "work deep link failed")
         shot(page, "work_chapters")
 
         goto_hash(page, f"/sources/works/{WORK_ID}/chapters/{CHAPTER_ID}")
         chapter = wait_for_any(
             page,
-            [r"Ringen", r"Originaltext", r"Original text", r"Transkription", r"transcription", r"Übersetzung", r"translation", r"Historische Quelle", r"Historical source"],
+            [r"Ringen", r"Originaltext", r"Original text", r"Transkription", r"transcription", r"Übersetzung", r"translation"],
             30000,
         )
-        text = visible_text(page)
-        has_source = bool(re.search(r"Historische Quelle|Historical source|Wiktenauer|Kongelige|Digitalisat|Scan", text, re.I))
-        has_transcription = bool(re.search(r"Originaltext \(Transkription\)|Original text \(transcription\)|Transkribierter|zulouffens|uß den armen|aus den Armen", text, re.I))
+        log_step("chapter_ringen", chapter is not None, chapter or "chapter not loaded")
+        chapter_de_shot = shot(page, "chapter_de")
+        text = combined_text(page, chapter_de_shot)
+        has_wiktenauer = bool(re.search(r"Wiktenauer", text, re.I))
+        has_transcription = bool(re.search(r"Originaltext \(Transkription\)|Original text \(transcription\)|zulouffens|uß den armen|aus den Armen", text, re.I))
         has_translation = bool(re.search(r"zulaufende Ringen|wrestling at the run-in|Moderne Übersetzung|Modern translation|aus den Armen", text, re.I))
         has_ai = bool(re.search(r"KI-generiert|AI-generated|ungeprüft|unreviewed", text, re.I))
-        log_step("chapter_ringen", chapter is not None, chapter or "chapter not loaded")
-        log_step("chapter_source", has_source, "source/archive present" if has_source else "missing source")
+        has_archive_box = bool(re.search(r"Historische Quellen|Historical Sources", text, re.I))
+        log_step("chapter_wiktenauer", has_wiktenauer, "Wiktenauer present" if has_wiktenauer else "Wiktenauer missing")
+        log_step("chapter_no_archive_box", not has_archive_box, "archive box removed" if not has_archive_box else "archive box still visible")
         log_step("chapter_transcription", has_transcription, "transcription present" if has_transcription else "missing transcription")
         log_step("chapter_translation_de", has_translation, "DE translation present" if has_translation else "missing DE translation")
         log_step("chapter_ai_label", has_ai, "KI label visible" if has_ai else "KI label missing")
-        shot(page, "chapter_de")
+
 
         clicked = click_text(page, [r"DE\s*\|\s*EN", r"\bEN\b"], timeout=4000)
         if not clicked:
-            loc = page.locator("flutter-view, body").first
-            # try semantics button
             click_text(page, [r"locale-toggle", r"Language", r"Sprache"], timeout=2000)
         wait_for_any(page, [r"wrestling at the run-in", r"Modern translation", r"Translation forthcoming", r"AI-generated"], 20000)
-        text = visible_text(page)
+        chapter_en_shot = shot(page, "chapter_en")
+        text = combined_text(page, chapter_en_shot)
         has_en = bool(re.search(r"wrestling at the run-in|Modern translation|Translation forthcoming|AI-generated", text, re.I))
         log_step("locale_en", has_en, "EN content visible" if has_en else text[-800:])
-        shot(page, "chapter_en")
+
+        # Back to German before the Meyer path.
+        switch_locale(page, "DE")
+        wait_for_any(page, [r"Meister", r"Originaltext", r"Moderne Übersetzung", r"Quellen"], 15000)
+
+        # Meyer: master page shows chapters; Ochs has plates + AI translation.
+        goto_hash(page, f"/masters/{MEYER_ID}")
+        meyer = wait_for_any(page, [r"Joachim Meyer", r"Meyer"], 30000)
+        chapters_hit = wait_for_any(
+            page,
+            [r"\bOchs\b", r"Inhalt des ersten Buchs", r"Langschwert", r"Von dem Manne", r"Vorgeschlagen"],
+            45000,
+        )
+        if chapters_hit is None:
+            scroll_down(page, ticks=4, delta=600)
+            chapters_hit = wait_for_any(page, [r"\bOchs\b", r"Inhalt des ersten Buchs", r"Langschwert"], 15000)
+        text = visible_text(page)
+        meyer_chapters = chapters_hit is not None or bool(re.search(r"\bOchs\b|Inhalt des ersten Buchs|Von dem Manne", text, re.I))
+        log_step("meyer_detail", meyer is not None, meyer or "meyer master not loaded")
+        log_step("meyer_chapters_on_master", meyer_chapters,
+                 "chapters visible on Meyer page" if meyer_chapters else "chapters missing on Meyer page")
+        shot(page, "meyer_detail")
+
+        # Always hash-navigate so we don't miss a still-loading chapter list.
+        # Tall viewport so translation + plates appear without relying on CanvasKit wheel-scroll.
+        page.set_viewport_size({"width": 1280, "height": 2800})
+        goto_hash(page, f"/sources/works/{MEYER_WORK_ID}/chapters/{OCHS_CHAPTER_ID}")
+        ochs = wait_for_any(
+            page,
+            [r"Ochs", r"Ox", r"1\.6v", r"Originaltext", r"Original text", r"Transkription"],
+            30000,
+        )
+        page.wait_for_timeout(2500)
+        click_text(page, [r"Ochs"], timeout=1500)
+        scroll_down(page, ticks=6, delta=1200)
+        page.wait_for_timeout(2000)
+        ochs_de_shot = shot(page, "chapter_ochs_de")
+        text = combined_text(page, ochs_de_shot)
+        has_ochs_tr = bool(re.search(r"Der obere Teil des Mannes wird dem Ochsen zugeteilt|Hut des Ochsens", text, re.I))
+        has_ochs_ai = bool(re.search(r"KI-generiert|AI-generated|ungeprüft|unreviewed", text, re.I))
+        has_figure = bool(re.search(r"Figur B|Figure B|Figur C|Figure C", text, re.I))
+        has_image_attr = bool(re.search(r"gemeinfrei|public domain|Bayerische Staatsbibliothek|digitale-sammlungen|Scan der|Scan from", text, re.I))
+        img_count = 0
+        try:
+            img_count = page.evaluate("() => document.querySelectorAll('img').length")
+        except Exception:
+            img_count = 0
+        has_image = has_figure or has_image_attr or img_count > 0
+        log_step("chapter_ochs", ochs is not None, ochs or "Ochs chapter not loaded")
+        log_step("chapter_ochs_translation_de", has_ochs_tr, "Ochs DE translation present" if has_ochs_tr else "Ochs DE translation missing")
+        log_step("chapter_ochs_ai_label", has_ochs_ai, "Ochs KI label visible" if has_ochs_ai else "Ochs KI label missing")
+        log_step("chapter_ochs_image", has_image,
+                 f"figure={has_figure} attr={has_image_attr} imgs={img_count}")
+
+        switch_locale(page, "EN")
+        wait_for_any(page, [r"Ox", r"Original text", r"Modern translation", r"upper part of the man"], 25000)
+        page.wait_for_timeout(2000)
+        scroll_down(page, ticks=6, delta=1200)
+        ochs_en_shot = shot(page, "chapter_ochs_en")
+        text = combined_text(page, ochs_en_shot)
+        has_ochs_en = bool(re.search(r"upper part of the man is assigned to the Ox|Ox guard|letter B|AI-generated|Modern translation", text, re.I))
+        log_step("chapter_ochs_en", has_ochs_en, "Ochs EN translation present" if has_ochs_en else text[-800:])
+        page.set_viewport_size({"width": 1280, "height": 900})
 
         # Search on the Masters tab
         goto_hash(page, "/masters")

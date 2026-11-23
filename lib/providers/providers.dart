@@ -80,6 +80,7 @@ class SyncController extends Notifier<AsyncValue<SyncReport?>> {
     ref.invalidate(weaponsProvider);
     ref.invalidate(workDetailProvider);
     ref.invalidate(chapterDetailProvider);
+    ref.invalidate(worksWithChaptersForMasterProvider);
     ref.invalidate(searchResultsProvider);
   }
 }
@@ -116,6 +117,14 @@ final worksProvider = FutureProvider<List<WorkListItem>>((ref) {
 final workDetailProvider = FutureProvider.family<WorkDetail?, String>((ref, id) {
   final lang = ref.watch(localeLangProvider);
   return ref.watch(contentRepositoryProvider).getWork(id, lang: lang);
+});
+
+final worksWithChaptersForMasterProvider =
+    FutureProvider.family<List<WorkDetail>, String>((ref, masterId) {
+  final lang = ref.watch(localeLangProvider);
+  return ref
+      .watch(contentRepositoryProvider)
+      .listWorksWithChaptersForMaster(masterId, lang: lang);
 });
 
 final chapterDetailProvider =

@@ -39,7 +39,6 @@ class _AllowHttpOverrides extends HttpOverrides {
 }
 
 void main() {
-
   final config = _loadConfig();
 
   test(
@@ -68,9 +67,11 @@ void main() {
         'tradition_translations':
             (await db.select(db.traditionTranslations).get()).length,
         'weapons': (await db.select(db.weapons).get()).length,
-        'weapon_translations': (await db.select(db.weaponTranslations).get()).length,
+        'weapon_translations':
+            (await db.select(db.weaponTranslations).get()).length,
         'masters': (await db.select(db.masters).get()).length,
-        'master_translations': (await db.select(db.masterTranslations).get()).length,
+        'master_translations':
+            (await db.select(db.masterTranslations).get()).length,
         'manuscripts': (await db.select(db.manuscripts).get()).length,
         'manuscript_translations':
             (await db.select(db.manuscriptTranslations).get()).length,
@@ -80,19 +81,24 @@ void main() {
         'text_passages': (await db.select(db.textPassages).get()).length,
         'passage_translations':
             (await db.select(db.passageTranslations).get()).length,
-        'digital_exemplars': (await db.select(db.digitalExemplars).get()).length,
+        'digital_exemplars':
+            (await db.select(db.digitalExemplars).get()).length,
         'techniques': (await db.select(db.techniques).get()).length,
         'technique_translations':
             (await db.select(db.techniqueTranslations).get()).length,
-        'technique_sources': (await db.select(db.techniqueSources).get()).length,
+        'technique_sources':
+            (await db.select(db.techniqueSources).get()).length,
         'glossary_terms': (await db.select(db.glossaryTerms).get()).length,
         'glossary_translations':
             (await db.select(db.glossaryTranslations).get()).length,
+        'images': (await db.select(db.images).get()).length,
+        'passage_images': (await db.select(db.passageImages).get()).length,
       };
 
       expect(local['masters'], 3);
-      final talhoffer = (await db.select(db.masters).get())
-          .firstWhere((m) => m.name.contains('Talhoffer'));
+      final talhoffer = (await db.select(db.masters).get()).firstWhere(
+        (m) => m.name.contains('Talhoffer'),
+      );
       expect(talhoffer.birth, contains('1433'));
       expect(local['manuscripts'], 2);
       expect(local['text_passages'], 602);
@@ -103,6 +109,9 @@ void main() {
       expect(local['chapters'], 59);
       expect(local['chapter_translations'], 118);
       expect(local['glossary_terms'], 16);
+      expect(local['passage_translations'], 478);
+      expect(local['images'], 72);
+      expect(local['passage_images'], 87);
 
       final meta = await db.readSyncMeta();
       expect(meta.lastContentVersion, report.remoteVersion);

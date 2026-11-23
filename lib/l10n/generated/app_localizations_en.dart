@@ -381,4 +381,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chaptersSection => 'Chapters';
+
+  @override
+  String get attrWhatDoesItMean => 'What does this mean?';
+
+  @override
+  String get attrInfoBody =>
+      'These notes say where a text or image comes from and what you may do with it.\n\nPublic domain means the work is no longer under copyright and may be used freely.\n\nAttribution (e.g. CC BY 4.0) means you may use the text but must credit the named person or source.\n\nShareAlike (CC BY-SA) additionally means that adaptations must be released under the same licence.\n\nA link leads to the licence and to the original source.';
+
+  @override
+  String get attrOpenLicense => 'Open licence text';
+
+  @override
+  String get attrOpenSource => 'Open source';
+
+  @override
+  String attrPlainTranscriptionBy(
+    String author,
+    String source,
+    String license,
+  ) {
+    return 'Text: Transcription by $author ($source), free to use with attribution ($license)';
+  }
+
+  @override
+  String attrPlainTranscriptionShareAlike(
+    String author,
+    String source,
+    String license,
+  ) {
+    return 'Text: Information from $author ($source), free to use with attribution and sharing under the same terms ($license)';
+  }
+
+  @override
+  String attrPlainTranscriptionPublicDomain(
+    String author,
+    String source,
+    String license,
+  ) {
+    return 'Text: Transcription by $author ($source), public domain ($license)';
+  }
+
+  @override
+  String attrPlainImagePublicDomain(String archive) {
+    return 'Image: Scan from $archive, public domain';
+  }
+
+  @override
+  String attrPlainImagePublicDomainLicense(String archive, String license) {
+    return 'Image: Scan from $archive, public domain ($license)';
+  }
+
+  @override
+  String get attrPlainEditorialTranslation =>
+      'Translation: modern wording, AI-generated and unreviewed; not a historical source.';
+
+  @override
+  String attrPlainGeneric(
+    String kind,
+    String author,
+    String source,
+    String license,
+  ) {
+    return '$kind: $author ($source), licence $license';
+  }
+
+  @override
+  String figureLabel(String letter) {
+    return 'Figure $letter';
+  }
+
+  @override
+  String get imageAssignmentUncertain => 'Assignment uncertain';
+
+  @override
+  String get imageLoadError => 'The image could not be loaded.';
+
+  @override
+  String get imageOpenFullscreen => 'View larger image';
+
+  @override
+  String get closeAction => 'Close';
 }

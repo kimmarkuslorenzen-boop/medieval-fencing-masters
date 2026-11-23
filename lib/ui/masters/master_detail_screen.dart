@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:hema_app/ui/sources/work_detail_screen.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
 class MasterDetailScreen extends ConsumerWidget {
@@ -16,7 +16,7 @@ class MasterDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final master = ref.watch(masterDetailProvider(masterId));
-    final works = ref.watch(worksForMasterProvider(masterId));
+    final works = ref.watch(worksWithChaptersForMasterProvider(masterId));
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.masterDetailTitle),
@@ -55,33 +55,49 @@ class MasterDetailScreen extends ConsumerWidget {
               if (m.attribution != null)
                 AttributionWidget(attribution: m.attribution!, compact: true),
               const SizedBox(height: 16),
-              Text(
-                l10n.worksSection,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
               works.when(
                 loading: () => const LinearProgressIndicator(),
                 error: (e, _) => Text(e.toString()),
                 data: (items) {
                   if (items.isEmpty) {
-                    return Text(l10n.emptyWorks);
+                    return Text(l10n.emptyChapters);
                   }
                   return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final w in items)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(w.title),
-                          subtitle: Text(
-                            [
-                              if (w.dating != null) w.dating!,
-                              if (w.shelfmark != null) w.shelfmark!,
-                              '${w.passageCount}',
-                            ].join(' · '),
-                          ),
-                          onTap: () => context.push('/sources/works/${w.id}'),
+                      for (final detail in items) ...[
+                        Text(
+                          detail.work.title,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
+                        if (detail.work.dating != null ||
+                            detail.work.shelfmark != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2, bottom: 8),
+                            child: Text(
+                              [
+                                if (detail.work.dating != null)
+                                  detail.work.dating!,
+                                if (detail.work.shelfmark != null)
+                                  detail.work.shelfmark!,
+                              ].join(' · '),
+                            ),
+                          )
+                        else
+                          const SizedBox(height: 8),
+                        Text(
+                          l10n.chaptersSection,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        if (detail.chapters.isEmpty) Text(l10n.emptyChapters),
+                        for (final chapter in detail.chapters)
+                          ChapterTreeTile(
+                            workId: detail.work.id,
+                            chapter: chapter,
+                          ),
+                        const SizedBox(height: 16),
+                      ],
                     ],
                   );
                 },

@@ -793,6 +793,115 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chapters'**
   String get chaptersSection;
+
+  /// No description provided for @attrWhatDoesItMean.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this mean?'**
+  String get attrWhatDoesItMean;
+
+  /// No description provided for @attrInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These notes say where a text or image comes from and what you may do with it.\n\nPublic domain means the work is no longer under copyright and may be used freely.\n\nAttribution (e.g. CC BY 4.0) means you may use the text but must credit the named person or source.\n\nShareAlike (CC BY-SA) additionally means that adaptations must be released under the same licence.\n\nA link leads to the licence and to the original source.'**
+  String get attrInfoBody;
+
+  /// No description provided for @attrOpenLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Open licence text'**
+  String get attrOpenLicense;
+
+  /// No description provided for @attrOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source'**
+  String get attrOpenSource;
+
+  /// No description provided for @attrPlainTranscriptionBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Text: Transcription by {author} ({source}), free to use with attribution ({license})'**
+  String attrPlainTranscriptionBy(String author, String source, String license);
+
+  /// No description provided for @attrPlainTranscriptionShareAlike.
+  ///
+  /// In en, this message translates to:
+  /// **'Text: Information from {author} ({source}), free to use with attribution and sharing under the same terms ({license})'**
+  String attrPlainTranscriptionShareAlike(
+    String author,
+    String source,
+    String license,
+  );
+
+  /// No description provided for @attrPlainTranscriptionPublicDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Text: Transcription by {author} ({source}), public domain ({license})'**
+  String attrPlainTranscriptionPublicDomain(
+    String author,
+    String source,
+    String license,
+  );
+
+  /// No description provided for @attrPlainImagePublicDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Image: Scan from {archive}, public domain'**
+  String attrPlainImagePublicDomain(String archive);
+
+  /// No description provided for @attrPlainImagePublicDomainLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Image: Scan from {archive}, public domain ({license})'**
+  String attrPlainImagePublicDomainLicense(String archive, String license);
+
+  /// No description provided for @attrPlainEditorialTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation: modern wording, AI-generated and unreviewed; not a historical source.'**
+  String get attrPlainEditorialTranslation;
+
+  /// No description provided for @attrPlainGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {author} ({source}), licence {license}'**
+  String attrPlainGeneric(
+    String kind,
+    String author,
+    String source,
+    String license,
+  );
+
+  /// No description provided for @figureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure {letter}'**
+  String figureLabel(String letter);
+
+  /// No description provided for @imageAssignmentUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment uncertain'**
+  String get imageAssignmentUncertain;
+
+  /// No description provided for @imageLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The image could not be loaded.'**
+  String get imageLoadError;
+
+  /// No description provided for @imageOpenFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'View larger image'**
+  String get imageOpenFullscreen;
+
+  /// No description provided for @closeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeAction;
 }
 
 class _AppLocalizationsDelegate

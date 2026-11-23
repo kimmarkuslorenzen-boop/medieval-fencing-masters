@@ -133,4 +133,53 @@ void main() {
     expect(tr.reviewStatus.value, 'unreviewed');
     expect(tr.generator.value, 'editorial-extract-passages-2026-11-19');
   });
+
+  test('maps an archive image and a passage_image link', () {
+    final image = mapper.image({
+      'id': 'img1',
+      'archive_id': 'arch1',
+      'manuscript_id': 'm1',
+      'shelfmark': 'Res/4 Gymn. 26 t',
+      'folio': '1.6r',
+      'label': 'B',
+      'iiif_source_url': 'https://api.digitale-sammlungen.de/iiif/image/v2/bsb00024580_00031/full/1200,/0/default.jpg',
+      'viewer_url':
+          'https://www.digitale-sammlungen.de/view/bsb00024580?page=31',
+      'license_code': 'Public Domain Mark 1.0',
+      'license_url': 'https://creativecommons.org/publicdomain/mark/1.0/',
+      'attribution_id': 'attr-bsb',
+      'storage_path': 'meyer1570-bsb/bsb00024580_00031.jpg',
+      'public_url': 'https://example.supabase.co/storage/v1/object/public/archive-scans/meyer1570-bsb/bsb00024580_00031.jpg',
+      'mime_type': 'image/jpeg',
+      'width': '1200',
+      'height': 1600,
+      'bytes': 235427,
+      'notes': null,
+      'created_at': '2026-11-23T00:00:00Z',
+      'updated_at': '2026-11-23T00:00:00Z',
+      'content_version': 8,
+    });
+    expect(image.shelfmark.value, 'Res/4 Gymn. 26 t');
+    expect(image.width.value, 1200);
+    expect(image.height.value, 1600);
+    expect(image.bytes.value, 235427);
+    expect(image.storagePath.value, contains('bsb00024580_00031.jpg'));
+    expect(image.publicUrl.value, contains('archive-scans'));
+
+    final link = mapper.passageImage({
+      'id': 'pi1',
+      'passage_id': 'p1',
+      'image_id': 'img1',
+      'figure_label': 'B',
+      'sort_order': 1,
+      'assignment_confidence': 'certain',
+      'notes': null,
+      'created_at': '2026-11-23T00:00:00Z',
+      'updated_at': '2026-11-23T00:00:00Z',
+      'content_version': 8,
+    });
+    expect(link.figureLabel.value, 'B');
+    expect(link.sortOrder.value, 1);
+    expect(link.assignmentConfidence.value, 'certain');
+  });
 }
