@@ -74,6 +74,9 @@ class ContentSyncService {
 
     final counts = <String, int>{};
     try {
+      // Apply remote deletions first, then upserts, so a row that was
+      // deleted and later re-inserted in the same version window comes back.
+      counts['content_deletions'] = await _applyDeletions(localVersion);
       counts['attributions'] = await _pull(
         'attributions',
         localVersion,
@@ -319,6 +322,115 @@ class ContentSyncService {
         skipped: false,
         error: e.toString(),
       );
+    }
+  }
+
+
+  Future<int> _applyDeletions(int sinceVersion) async {
+    var from = 0;
+    var total = 0;
+    while (true) {
+      final to = from + pageSize - 1;
+      final rows = await _client
+          .from('content_deletions')
+          .select()
+          .gt('content_version', sinceVersion)
+          .order('content_version')
+          .order('id')
+          .range(from, to);
+      final list = (rows as List)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      for (final row in list) {
+        final table = row['table_name'] as String? ?? '';
+        final id = row['row_id'] as String? ?? '';
+        if (table.isEmpty || id.isEmpty) continue;
+        await _deleteLocalRow(table, id);
+        total++;
+      }
+      if (list.length < pageSize) break;
+      from += pageSize;
+    }
+    return total;
+  }
+
+  Future<void> _deleteLocalRow(String table, String id) async {
+    switch (table) {
+      case 'attributions':
+        await (_db.delete(_db.attributions)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'archives':
+        await (_db.delete(_db.archives)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'traditions':
+        await (_db.delete(_db.traditions)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'tradition_translations':
+        await (_db.delete(_db.traditionTranslations)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'weapons':
+        await (_db.delete(_db.weapons)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'weapon_translations':
+        await (_db.delete(_db.weaponTranslations)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'masters':
+        await (_db.delete(_db.masters)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'master_translations':
+        await (_db.delete(_db.masterTranslations)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'manuscripts':
+        await (_db.delete(_db.manuscripts)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'manuscript_translations':
+        await (_db.delete(_db.manuscriptTranslations)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'chapters':
+        await (_db.delete(_db.chapterTranslations)..where((t) => t.chapterId.equals(id))).go();
+        await (_db.delete(_db.chapters)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'chapter_translations':
+        await (_db.delete(_db.chapterTranslations)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'text_passages':
+        await (_db.delete(_db.passageTranslations)..where((t) => t.passageId.equals(id))).go();
+        await (_db.delete(_db.passageImages)..where((t) => t.passageId.equals(id))).go();
+        await (_db.delete(_db.textPassages)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'passage_translations':
+        await (_db.delete(_db.passageTranslations)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'digital_exemplars':
+        await (_db.delete(_db.digitalExemplars)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'techniques':
+        await (_db.delete(_db.techniqueTranslations)..where((t) => t.techniqueId.equals(id))).go();
+        await (_db.delete(_db.techniqueSources)..where((t) => t.techniqueId.equals(id))).go();
+        await (_db.delete(_db.techniques)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'technique_translations':
+        await (_db.delete(_db.techniqueTranslations)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'technique_sources':
+        await (_db.delete(_db.techniqueSources)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'glossary_terms':
+        await (_db.delete(_db.glossaryTranslations)..where((t) => t.termId.equals(id))).go();
+        await (_db.delete(_db.glossaryTerms)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'glossary_translations':
+        await (_db.delete(_db.glossaryTranslations)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'images':
+        await (_db.delete(_db.passageImages)..where((t) => t.imageId.equals(id))).go();
+        await (_db.delete(_db.images)..where((t) => t.id.equals(id))).go();
+        break;
+      case 'passage_images':
+        await (_db.delete(_db.passageImages)..where((t) => t.id.equals(id))).go();
+        break;
+      default:
+        break;
     }
   }
 

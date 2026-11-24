@@ -101,20 +101,50 @@ void main() {
       );
       expect(talhoffer.birth, contains('1433'));
       expect(local['manuscripts'], 2);
-      expect(local['text_passages'], 690);
+      expect(local['text_passages'], 780);
       expect(local['techniques'], 179);
       expect(local['technique_translations'], 358);
       expect(local['technique_sources'], 519);
       expect(local['digital_exemplars'], 3);
-      expect(local['chapters'], 172);
-      expect(local['chapter_translations'], 344);
+      expect(local['chapters'], 285);
+      expect(local['chapter_translations'], 570);
       expect(local['glossary_terms'], 16);
-      expect(local['passage_translations'], 1380);
+      expect(local['passage_translations'], 1560);
       expect(local['images'], 72);
-      expect(local['passage_images'], 129);
+      expect(local['passage_images'], 131);
 
       final meta = await db.readSyncMeta();
       expect(meta.lastContentVersion, report.remoteVersion);
+
+      expect(report.counts['content_deletions'] ?? 0, greaterThan(0));
+
+      // Stale local rows for already-deleted figure links must be dropped.
+      const deletedFigureId = '00819a3b-34bc-54f7-a907-41640a3b7bcc';
+      final anyImage = (await db.select(db.images).get()).first;
+      final anyPassage = (await db.select(db.textPassages).get()).first;
+      await db.into(db.passageImages).insert(
+        PassageImagesCompanion.insert(
+          id: deletedFigureId,
+          passageId: anyPassage.id,
+          imageId: anyImage.id,
+          contentVersion: 0,
+        ),
+      );
+      expect(
+        (await (db.select(db.passageImages)
+              ..where((t) => t.id.equals(deletedFigureId)))
+            .get()),
+        isNotEmpty,
+      );
+      final afterDelete = await service.sync(force: true);
+      expect(afterDelete.error, isNull, reason: afterDelete.error);
+      expect(
+        (await (db.select(db.passageImages)
+              ..where((t) => t.id.equals(deletedFigureId)))
+            .get()),
+        isEmpty,
+      );
+      expect((await db.select(db.passageImages).get()).length, 131);
 
       // Delta no-op: a second pass must not re-fetch when versions match.
       final second = await service.sync();
