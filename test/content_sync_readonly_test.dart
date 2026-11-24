@@ -101,17 +101,17 @@ void main() {
       );
       expect(talhoffer.birth, contains('1433'));
       expect(local['manuscripts'], 2);
-      expect(local['text_passages'], 602);
+      expect(local['text_passages'], 690);
       expect(local['techniques'], 179);
       expect(local['technique_translations'], 358);
       expect(local['technique_sources'], 519);
       expect(local['digital_exemplars'], 3);
-      expect(local['chapters'], 59);
-      expect(local['chapter_translations'], 118);
+      expect(local['chapters'], 172);
+      expect(local['chapter_translations'], 344);
       expect(local['glossary_terms'], 16);
-      expect(local['passage_translations'], 1204);
+      expect(local['passage_translations'], 1380);
       expect(local['images'], 72);
-      expect(local['passage_images'], 92);
+      expect(local['passage_images'], 129);
 
       final meta = await db.readSyncMeta();
       expect(meta.lastContentVersion, report.remoteVersion);

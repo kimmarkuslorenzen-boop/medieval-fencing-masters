@@ -23,6 +23,18 @@ OPENING_ID = "86e68f38-f843-5a92-aeb6-9c7c5e817af8"
 MEYER_ID = "5574c7f2-6646-5ae8-9ec3-b74fd3cefaf9"
 MEYER_WORK_ID = "27f48f2f-1082-5f8a-b261-53d91cce8990"
 OCHS_CHAPTER_ID = "de7c8057-b9bc-518d-a822-fef418ca5c49"
+PFLUG_CHAPTER_ID = "25403126-b760-5b80-afb1-685c30732482"
+TAG_CHAPTER_ID = "9664bf52-7770-5cdc-a55c-e1afc2619d0a"
+LANGORT_CHAPTER_ID = "5f5fd86f-a59a-5667-8a0e-7fb6c288173c"
+EINHORN_CHAPTER_ID = "fc741a8c-28b5-59c7-9414-8cbd916ff09f"
+KRUMPHAU_CHAPTER_ID = "24deb669-9325-5aa1-bc20-c0e70638ad30"
+ZWERCHHAU_CHAPTER_ID = "166559a7-bcdc-5aca-8efe-e932a194c71b"
+KRONHAU_CHAPTER_ID = "88c31042-79d8-5903-8028-1d2d58013f50"
+WECHSEL_CHAPTER_ID = "dd75496c-50bc-54a2-8256-4b1dfbeefd33"
+NEBENHUT_CHAPTER_ID = "9bfe50f5-c8cd-52a2-adae-99252db0ebcb"
+EISENPORT_CHAPTER_ID = "821e6919-24d5-5bb8-bd82-7bf0f69083da"
+HUTEN_CHAPTER_ID = "d69e88a5-0be9-5253-93af-de357394c7ff"
+LONGSWORD_CHAPTER_ID = "fa46b54e-6178-5e17-b0b5-5ae86f182bfb"
 
 results: dict = {"base": BASE, "steps": [], "screenshots": [], "page_errors": []}
 
@@ -95,6 +107,47 @@ def goto_hash(page: Page, path: str) -> None:
     url = BASE.rstrip("/") + "/#" + path
     page.goto(url, wait_until="domcontentloaded", timeout=60000)
     page.wait_for_timeout(1500)
+
+
+
+def visit_meyer_chapter(
+    page: Page,
+    slug: str,
+    chapter_id: str,
+    title_pats: list[str],
+    figure_pats: list[str] | None = None,
+) -> str:
+    page.set_viewport_size({"width": 1280, "height": 2800})
+    goto_hash(page, f"/sources/works/{MEYER_WORK_ID}/chapters/{chapter_id}")
+    hit = wait_for_any(page, title_pats + [r"Originaltext", r"Transkription", r"Original text"], 30000)
+    page.wait_for_timeout(2500)
+    # Capture the top of the chapter first so plates above the fold are not scrolled away.
+    path = shot(page, f"chapter_{slug}")
+    text = combined_text(page, path)
+    if figure_pats and not any(re.search(pat, text, re.I) for pat in figure_pats):
+        scroll_down(page, ticks=4, delta=900)
+        page.wait_for_timeout(1200)
+        path = shot(page, f"chapter_{slug}")
+        text = combined_text(page, path)
+    log_step(f"chapter_{slug}", hit is not None, hit or f"{slug} chapter not loaded")
+    if figure_pats:
+        has_fig = any(re.search(pat, text, re.I) for pat in figure_pats)
+        has_attr = bool(re.search(
+            r"gemeinfrei|public domain|Bayerische Staatsbibliothek|digitale-sammlungen|Scan der|Scan from",
+            text, re.I,
+        ))
+        try:
+            img_count = page.evaluate("() => document.querySelectorAll('img').length")
+        except Exception:
+            img_count = 0
+        # Also accept in-text letter references when the caption OCR misses "Figur X".
+        has_text_ref = bool(re.search(r"(Figur|Figure|Buchstaben)[^\n]{0,40}\b[A-H]\b", text, re.I))
+        log_step(
+            f"chapter_{slug}_figure",
+            has_fig,
+            f"figure={has_fig} attr={has_attr} imgs={img_count} text_ref={has_text_ref}",
+        )
+    return text
 
 
 def clear_storage(page: Page) -> None:
@@ -338,6 +391,48 @@ def main() -> int:
         text = combined_text(page, ochs_en_shot)
         has_ochs_en = bool(re.search(r"upper part of the man is assigned to the Ox|Ox guard|letter B|AI-generated|Modern translation", text, re.I))
         log_step("chapter_ochs_en", has_ochs_en, "Ochs EN translation present" if has_ochs_en else text[-800:])
+
+        # Back to German, then the finer chapter tree and newly linked figures.
+        switch_locale(page, "DE")
+        page.set_viewport_size({"width": 1280, "height": 1600})
+        goto_hash(page, f"/sources/works/{MEYER_WORK_ID}")
+        work_hit = wait_for_any(page, [r"Langschwert", r"Gründtliche Beschreibung", r"Erstes Buch", r"Vorrede", r"Kapitel"], 45000)
+        if work_hit is None:
+            scroll_down(page, ticks=6, delta=700)
+            work_hit = wait_for_any(page, [r"Langschwert", r"Erstes Buch", r"Vorrede"], 15000)
+        log_step("meyer_work", work_hit is not None, work_hit or "Meyer work page not loaded")
+        shot(page, "meyer_work")
+        clicked_ls = click_text(page, [r"Langschwert", r"Erstes Buch", r"Longsword"], timeout=5000)
+        page.wait_for_timeout(1000)
+        if not click_text(page, [r"Von den Legern oder Huten", r"Von den Huten", r"\bHuten\b", r"On the postures"], timeout=4000):
+            goto_hash(page, f"/sources/works/{MEYER_WORK_ID}/chapters/{HUTEN_CHAPTER_ID}")
+        huten_tree = wait_for_any(page, [r"\bPflug\b", r"\bOchs\b", r"Langort", r"Nebenhut", r"Eisenport", r"Unterkapitel", r"Subchapters"], 20000)
+        if huten_tree is None:
+            goto_hash(page, f"/sources/works/{MEYER_WORK_ID}/chapters/{HUTEN_CHAPTER_ID}")
+            huten_tree = wait_for_any(page, [r"\bPflug\b", r"\bOchs\b", r"Langort", r"Nebenhut", r"Eisenport"], 20000)
+        tree_shot = shot(page, "huten_tree")
+        tree_text = combined_text(page, tree_shot)
+        tree_ok = bool(re.search(r"Pflug", tree_text, re.I)) and bool(
+            re.search(r"Tag|Olber|Langort|Wechsel|Nebenhut|Eisenport|Ochs", tree_text, re.I)
+        )
+        log_step(
+            "huten_tree",
+            tree_ok or huten_tree is not None,
+            f"clicked_ls={clicked_ls} hit={huten_tree}",
+        )
+
+        visit_meyer_chapter(page, "pflug", PFLUG_CHAPTER_ID, [r"\bPflug\b", r"\bPlow\b"], [r"Figur B", r"Figure B"])
+        visit_meyer_chapter(page, "tag", TAG_CHAPTER_ID, [r"Vom Tag", r"\bTag\b", r"From the Roof"], [r"Figur C", r"Figure C"])
+        visit_meyer_chapter(page, "langort", LANGORT_CHAPTER_ID, [r"Langort", r"Longpoint"], [r"Figur A", r"Figure A"])
+        visit_meyer_chapter(page, "einhorn", EINHORN_CHAPTER_ID, [r"Einhorn", r"Unicorn"], [r"Figur E", r"Figure E"])
+        visit_meyer_chapter(page, "krumphau", KRUMPHAU_CHAPTER_ID, [r"Krumphau", r"Crooked cut"])
+        # Figur H sits on the Zwerchhau/Windhau plate (p102), now its own chapter after the split.
+        visit_meyer_chapter(page, "zwerchhau", ZWERCHHAU_CHAPTER_ID, [r"Zwerchhau", r"Überzwerch", r"Thwart"], [r"Figur H", r"Figure H"])
+        visit_meyer_chapter(page, "kronhau", KRONHAU_CHAPTER_ID, [r"Kronhau", r"Crown cut"])
+        visit_meyer_chapter(page, "wechsel", WECHSEL_CHAPTER_ID, [r"Wechsel", r"Changer"], [r"Figur F", r"Figure F"])
+        visit_meyer_chapter(page, "nebenhut", NEBENHUT_CHAPTER_ID, [r"Nebenhut", r"Side Guard", r"Side guard"])
+        visit_meyer_chapter(page, "eisenport", EISENPORT_CHAPTER_ID, [r"Eisenport", r"Iron Gate"], [r"Figur F", r"Figure F"])
+
         page.set_viewport_size({"width": 1280, "height": 900})
 
         # Search on the Masters tab

@@ -102,9 +102,104 @@
       "detail": "Ochs EN translation present"
     },
     {
+      "name": "meyer_work",
+      "ok": true,
+      "detail": "Langschwert"
+    },
+    {
+      "name": "huten_tree",
+      "ok": true,
+      "detail": "clicked_ls=Langschwert hit=\\bPflug\\b"
+    },
+    {
+      "name": "chapter_pflug",
+      "ok": true,
+      "detail": "\\bPflug\\b"
+    },
+    {
+      "name": "chapter_pflug_figure",
+      "ok": true,
+      "detail": "figure=True attr=True imgs=0 text_ref=True"
+    },
+    {
+      "name": "chapter_tag",
+      "ok": true,
+      "detail": "\\bTag\\b"
+    },
+    {
+      "name": "chapter_tag_figure",
+      "ok": false,
+      "detail": "figure=False attr=True imgs=0 text_ref=True"
+    },
+    {
+      "name": "chapter_langort",
+      "ok": true,
+      "detail": "Langort"
+    },
+    {
+      "name": "chapter_langort_figure",
+      "ok": true,
+      "detail": "figure=True attr=True imgs=0 text_ref=True"
+    },
+    {
+      "name": "chapter_einhorn",
+      "ok": true,
+      "detail": "Einhorn"
+    },
+    {
+      "name": "chapter_einhorn_figure",
+      "ok": true,
+      "detail": "figure=True attr=True imgs=0 text_ref=True"
+    },
+    {
+      "name": "chapter_krumphau",
+      "ok": true,
+      "detail": "Krumphau"
+    },
+    {
+      "name": "chapter_zwerchhau",
+      "ok": true,
+      "detail": "Zwerchhau"
+    },
+    {
+      "name": "chapter_zwerchhau_figure",
+      "ok": false,
+      "detail": "figure=False attr=True imgs=0 text_ref=True"
+    },
+    {
+      "name": "chapter_kronhau",
+      "ok": true,
+      "detail": "Kronhau"
+    },
+    {
+      "name": "chapter_wechsel",
+      "ok": true,
+      "detail": "Wechsel"
+    },
+    {
+      "name": "chapter_wechsel_figure",
+      "ok": true,
+      "detail": "figure=True attr=True imgs=0 text_ref=True"
+    },
+    {
+      "name": "chapter_nebenhut",
+      "ok": true,
+      "detail": "Nebenhut"
+    },
+    {
+      "name": "chapter_eisenport",
+      "ok": true,
+      "detail": "Eisenport"
+    },
+    {
+      "name": "chapter_eisenport_figure",
+      "ok": true,
+      "detail": "figure=True attr=True imgs=0 text_ref=True"
+    },
+    {
       "name": "masters_search_field",
       "ok": true,
-      "detail": "used global /search fallback"
+      "detail": "typed Talhoffer in masters search"
     },
     {
       "name": "masters_search_hits",
@@ -126,10 +221,24 @@
     "/workspace/hema-app/docs/screenshots/web_meyer_detail.png",
     "/workspace/hema-app/docs/screenshots/web_chapter_ochs_de.png",
     "/workspace/hema-app/docs/screenshots/web_chapter_ochs_en.png",
+    "/workspace/hema-app/docs/screenshots/web_meyer_work.png",
+    "/workspace/hema-app/docs/screenshots/web_huten_tree.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_pflug.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_tag.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_tag.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_langort.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_einhorn.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_krumphau.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_zwerchhau.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_zwerchhau.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_kronhau.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_wechsel.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_nebenhut.png",
+    "/workspace/hema-app/docs/screenshots/web_chapter_eisenport.png",
     "/workspace/hema-app/docs/screenshots/web_masters_search.png",
     "/workspace/hema-app/docs/screenshots/web_training.png"
   ],
   "page_errors": [],
-  "last_visible_text": "Back\nChapter\nEN | DE\nHEMA\nBack\nChapter\nEN | DE\nMasters\nSources / Techniques\nTraining\nflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable=\"true\"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;}",
-  "ok": true
+  "last_visible_text": "llen Hauen und Stücken kommst du immer aus einem Lager ins ander. Für das dritte sollst du deines Gegenparts Fechten, und was er wohl für Stück auf dich treiben werde, aus seinen Lagern lernen erkennen, demnach leichtlich abzunehmen, wann er sein Wehr oben oder unten in ein Lager gebracht hat, was er ohngefähr für Stücke auf dich fechten werde. Weiter, dieweil man gewöhnlich an Lagern, wie oben gelehrt, des Gegenmanns Fechten spüren oder merken kann, so sollst du für das viert wissen, dass du in keinem Lager stillzuliegen verharren, sondern immerdar von einem Lager ins ander abwechseln, und solches nicht allein darum, dass du ihn verführst, sondern vielmehr ihn damit irre zu machen, auf dass er nicht wissen möge, was für Stück auf ihn gefochten, oder er auf dich fechten solle. Davon besieh im Rappier vom Gebrauch der Huten. Nun will ich folgends zu den Hauen, welches das recht Hauptstück im Fechten ist, fortschreiten. Von den vier Hauen, mit vier guten Regeln, wie man die recht führen und lernen solle, samt etlichen angehängten Exempeln. Übersetzung: modern formuliert, KI-generiert und ungeprüft; keine historische Quelle.\nVon den Lägern oder Huten (Cap. 2)\nGründtliche Beschreibung der freyen Ritterlichen und Adelichen Kunst des Fechtens\nZweites Buch: Dussack\nFolio 2.2r–2.2v\nLizenztext öffnen\nQuelle öffnen\nWas bedeutet das?\nLizenztext öffnen\nQuelle öffnen\nWas bedeutet das?\nLizenztext öffnen\nQuelle öffnen\nWas bedeutet das?\nQuelle öffnen\nWas bedeutet das?\nKI-generiert / ungeprüft\n2.2v Originaltext (Transkription) du auß demselbigen orth unnd Leger für stuck am füglichesten gegen ihm Fechten sollest, auff das du mit lang bedencken, nicht gesaumpt werdest, Dann in allen Häwen und stucken komestu immer auß einem Läger ins ander. Für das dritte solstu deines gegenparts Fechten, unnd was er wol für stück auff dich treiben werde, auß seinen Lägern lernen erkennen, demnach leichtlich abzunemen, wann er sein wehr, oben oder unden in ein Läger gebracht hat, was er ungefehrlich für stucke auff dich Fechten werde. &emsp; Weitter dieweil man gewonlich an Legeren, wie oben gelert, des gegenmans Fechten spüren oder mercken kan, So solstu für das vierdt wissen, das du in keinem Leger stillzuligen verharren, sondern immerdar von einem Leger ins ander abwechßlen, und solches nicht allein darumb, das du ihn verführest, sonder vil mehr ihn damit irr zumachen, auff das er nicht wissen möge, was für stück auff in gefochten, oder er auff dich, Fechten solle. &emsp; Daruon besihe im Rapier vom gebrauch der Hütten. Nun will ich volgends zu den Häwen, welches das recht Haubtstuck im Fechten ist, fortschreiten. Text: Transkription von Michael Chidester (Wiktenauer / HEMA Bookshelf), frei nutzbar mit Namensnennung (CC BY 4.0) Moderne Übersetzung du aus demselbigen Ort und Lager für Stücke am füglichsten gegen ihm fechten sollest, auf dass du mit langem Bedenken nicht gesäumt werdest. Denn in allen Hauen und Stücken kommst du immer aus einem Lager ins ander. Für das dritte sollst du deines Gegenparts Fechten, und was er wohl für Stück auf dich treiben werde, aus seinen Lagern lernen erkennen, demnach leichtlich abzunehmen, wann er sein Wehr oben oder unten in ein Lager gebracht hat, was er ohngefähr für Stücke auf dich fechten werde. Weiter, dieweil man gewöhnlich an Lagern, wie oben gelehrt, des Gegenmanns Fechten spüren oder merken kann, so sollst du für das viert wissen, dass du in keinem Lager stillzuliegen verharren, sondern immerdar von einem Lager ins ander abwechseln, und solches nicht allein darum, dass du ihn verführst, sondern vielmehr ihn damit irre zu machen, auf dass er nicht wissen möge, was für Stück auf ihn gefochten, oder er auf dich fechten solle. Davon besieh im Rappier vom Gebrauch der Huten. Nun will ich folgends zu den Hauen, welches das recht Hauptstück im Fechten ist, fortschreiten. Von den vier Hauen, mit vier guten Regeln, wie man die recht führen und lernen solle, samt etlichen angehängten Exempeln. Übersetzung: modern formuliert, KI-generiert und ungeprüft; keine historische Quelle.\nMeister\nQuellen / Techniken\nTraining\nflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable=\"true\"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;}",
+  "ok": false
 }
