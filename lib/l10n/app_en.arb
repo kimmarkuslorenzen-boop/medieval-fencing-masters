@@ -89,6 +89,8 @@
   "worksSection": "Works",
   "techniquesSection": "Techniques",
   "seeAll": "See all",
+  "seeAllTechniques": "See all techniques",
+  "@seeAllTechniques": { "description": "Prominent button under the techniques preview on the Sources hub" },
   "categoryHau": "Cut (Hau)",
   "categoryStueck": "Piece (Stück)",
   "categoryLeger": "Guard (Leger)",

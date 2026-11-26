@@ -209,6 +209,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAll => 'See all';
 
   @override
+  String get seeAllTechniques => 'See all techniques';
+
+  @override
   String get categoryHau => 'Cut (Hau)';
 
   @override

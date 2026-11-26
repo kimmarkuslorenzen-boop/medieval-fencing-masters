@@ -101,17 +101,17 @@ void main() {
       );
       expect(talhoffer.birth, contains('1433'));
       expect(local['manuscripts'], 2);
-      expect(local['text_passages'], 780);
+      expect(local['text_passages'], 859);
       expect(local['techniques'], 179);
       expect(local['technique_translations'], 358);
       expect(local['technique_sources'], 519);
       expect(local['digital_exemplars'], 3);
-      expect(local['chapters'], 285);
-      expect(local['chapter_translations'], 570);
+      expect(local['chapters'], 579);
+      expect(local['chapter_translations'], 1158);
       expect(local['glossary_terms'], 16);
       expect(local['passage_translations'], 1560);
-      expect(local['images'], 72);
-      expect(local['passage_images'], 131);
+      expect(local['images'], 372);
+      expect(local['passage_images'], 431);
 
       final meta = await db.readSyncMeta();
       expect(meta.lastContentVersion, report.remoteVersion);
@@ -144,7 +144,7 @@ void main() {
             .get()),
         isEmpty,
       );
-      expect((await db.select(db.passageImages).get()).length, 131);
+      expect((await db.select(db.passageImages).get()).length, 431);
 
       // Delta no-op: a second pass must not re-fetch when versions match.
       final second = await service.sync();

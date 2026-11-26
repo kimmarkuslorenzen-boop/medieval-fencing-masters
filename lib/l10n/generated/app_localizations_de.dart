@@ -210,6 +210,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get seeAll => 'Alle anzeigen';
 
   @override
+  String get seeAllTechniques => 'Alle Techniken anzeigen';
+
+  @override
   String get categoryHau => 'Hau';
 
   @override

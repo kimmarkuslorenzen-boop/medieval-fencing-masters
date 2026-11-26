@@ -72,19 +72,9 @@ class SourcesHubScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.techniquesSection,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              TextButton(
-                onPressed: () => context.push('/sources/techniques'),
-                child: Text(l10n.seeAll),
-              ),
-            ],
+          Text(
+            l10n.techniquesSection,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           techniques.when(
             loading: () => const LinearProgressIndicator(),
@@ -95,6 +85,7 @@ class SourcesHubScreen extends ConsumerWidget {
               }
               final preview = items.take(8).toList();
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final t in preview)
                     ListTile(
@@ -110,6 +101,16 @@ class SourcesHubScreen extends ConsumerWidget {
                       onTap: () =>
                           context.push('/sources/techniques/${t.id}'),
                     ),
+                  if (items.length > preview.length) ...[
+                    const SizedBox(height: 8),
+                    FilledButton.tonal(
+                      onPressed: () => context.push('/sources/techniques'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      child: Text(l10n.seeAllTechniques),
+                    ),
+                  ],
                 ],
               );
             },

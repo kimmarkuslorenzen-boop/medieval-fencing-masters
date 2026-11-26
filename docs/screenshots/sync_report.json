@@ -1,6 +1,6 @@
 {
-  "remote_version": 8376,
-  "local_version": 8376,
+  "remote_version": 10588,
+  "local_version": 10588,
   "pulled": {
     "content_deletions": 17,
     "attributions": 9,
@@ -13,9 +13,9 @@
     "master_translations": 6,
     "manuscripts": 2,
     "manuscript_translations": 4,
-    "chapters": 285,
-    "chapter_translations": 570,
-    "text_passages": 780,
+    "chapters": 579,
+    "chapter_translations": 1158,
+    "text_passages": 859,
     "passage_translations": 1560,
     "digital_exemplars": 3,
     "techniques": 179,
@@ -23,8 +23,8 @@
     "technique_sources": 519,
     "glossary_terms": 16,
     "glossary_translations": 32,
-    "images": 72,
-    "passage_images": 131
+    "images": 372,
+    "passage_images": 431
   },
   "local_counts": {
     "attributions": 9,
@@ -37,9 +37,9 @@
     "master_translations": 6,
     "manuscripts": 2,
     "manuscript_translations": 4,
-    "chapters": 285,
-    "chapter_translations": 570,
-    "text_passages": 780,
+    "chapters": 579,
+    "chapter_translations": 1158,
+    "text_passages": 859,
     "passage_translations": 1560,
     "digital_exemplars": 3,
     "techniques": 179,
@@ -47,8 +47,8 @@
     "technique_sources": 519,
     "glossary_terms": 16,
     "glossary_translations": 32,
-    "images": 72,
-    "passage_images": 131
+    "images": 372,
+    "passage_images": 431
   },
   "second_pass_skipped": true
 }

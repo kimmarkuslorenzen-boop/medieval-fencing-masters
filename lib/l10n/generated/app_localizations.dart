@@ -470,6 +470,12 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get seeAll;
 
+  /// Prominent button under the techniques preview on the Sources hub
+  ///
+  /// In en, this message translates to:
+  /// **'See all techniques'**
+  String get seeAllTechniques;
+
   /// No description provided for @categoryHau.
   ///
   /// In en, this message translates to:

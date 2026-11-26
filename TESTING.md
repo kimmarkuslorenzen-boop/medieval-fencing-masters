@@ -6,11 +6,11 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://spotted-pilot-0krzm.ship.place/**
+**https://chisel-crop-lhrk3.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Dienstag, 1. Dezember 2026, 20:31 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Donnerstag, 3. Dezember 2026, 18:09 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
 
 Bitte prüfe mindestens:
 
@@ -22,6 +22,8 @@ Bitte prüfe mindestens:
 6. Oben rechts **DE | EN** umschalten; die Übersetzung folgt der App-Sprache (wo noch keine Übersetzung vorliegt, steht „Übersetzung folgt“ / „Translation forthcoming“).
 7. Die Suche unter **Meister** (Suchfeld) liefert Treffer, z. B. nach „Talhoffer“.
 8. Eine Technik öffnen; der Lizenzhinweis sowie ggf. **KI-generiert / ungeprüft** müssen sichtbar sein.
+9. Unter **Quellen / Techniken** die Vorschau bis **Anbinden** scrollen: darunter steht der auffällige Button **Alle Techniken anzeigen** / **See all techniques** (kein kleiner "See all"-Textbutton mehr oben rechts).
+10. Talhoffer öffnen: hierarchischer Kapitelbaum (Waffe/Disziplin mit Unterkapiteln, Kennzeichnung **Vorgeschlagen** wo der Titel nicht aus der Quelle stammt). Ein bebildertes Kapitel wie **zulouffens ringen** (fol. 49r) zeigt Transkription, moderne Übersetzung mit KI-Hinweis und die Originaltafel der Königlichen Bibliothek Kopenhagen (Public Domain) mit Quellenangabe.
 5. Suche (Lupen-Icon) nach `zornhau` – Treffer mit Snippet und Hervorhebung.
 6. Im Tab Training eine Einheit anlegen. Ohne Login bleibt sie nur lokal auf diesem Gerät/Browser.
 7. Konto-Icon: Registrierung/Login testen (siehe Abschnitt „Testkonto“).
@@ -46,9 +48,34 @@ python3 tool/serve_web.py --bind 127.0.0.1 --port 4173
 
 Das fertige `build/web` liegt zusätzlich als Archiv unter `/workspace/hema-app-web.tar.gz`.
 
-## 3. Android-Emulator
+## 3. Android-APK (direkt installierbar)
 
-Nur auf deinem Rechner, nicht in dieser Entwicklungsumgebung (kein vollständig eingerichtetes Android-SDK).
+Eine signierte Release-APK liegt unter **`/workspace/hema-app-android.apk`** (ca. 62 MB, APK Signature Scheme v2, Test-Keystore). Sie ist nicht für den Play Store bestimmt, lässt sich aber unmittelbar auf einem Android-Gerät installieren.
+
+Installation auf dem Telefon:
+
+1. Die Datei `hema-app-android.apk` auf das Gerät kopieren (USB, Drive, E-Mail an sich selbst o. Ä.).
+2. In den Android-Einstellungen die Installation aus unbekannten Quellen für die verwendete App (Dateien, Chrome, Drive ...) zulassen, falls das System danach fragt.
+3. Die APK oeffnen und installieren. Beim ersten Start synchronisiert die App den Katalog (Meyer und Talhoffer) aus Supabase.
+
+Die App ist mit einem lokalen Test-Keystore signiert (`android/app/hema-release.keystore`, Passwort in `android/key.properties`). Beides ist gitignored und nicht fuer eine Store-Veroeffentlichung gedacht. Ein Update aus einer anders signierten APK (z. B. Debug) setzt in der Regel eine Neuinstallation voraus.
+
+Lokal selbst bauen (JDK 17 oder neuer, Android SDK mit Platform 36 / Build-Tools, Flutter stable):
+
+```bash
+cd hema-app
+# env.json mit den Supabase-Werten anlegen, falls noch nicht vorhanden
+# Optional eigenes Release-Signing: Keystore erzeugen und android/key.properties
+#   anlegen (siehe android/.gitignore; Dateien nicht committen). Ohne key.properties
+#   faellt der Release-Build auf das Debug-Signing zurück.
+flutter pub get
+flutter build apk --release --dart-define-from-file=env.json
+# Ausgabe: build/app/outputs/flutter-apk/app-release.apk
+```
+
+## 4. Android-Emulator
+
+Auf deinem Rechner mit Android Studio bzw. dem Android SDK.
 
 1. [Android Studio](https://developer.android.com/studio) installieren.
 2. Über **Device Manager** ein AVD anlegen, z. B. Pixel 6 mit aktuellem System-Image (API 34 oder neuer) inkl. Play Store, falls angeboten.
@@ -63,7 +90,7 @@ flutter run --dart-define-from-file=env.json
 
 `flutter devices` muss das Emulator-Gerät zeigen. Beim ersten Start installiert Flutter die App; der Katalog kommt per Sync ins lokale SQLite.
 
-## 4. iOS-Simulator
+## 5. iOS-Simulator
 
 Nur auf einem **Mac mit Xcode**.
 
@@ -105,7 +132,7 @@ Die Auth-Einstellungen im gehosteten Dashboard kann dieses Setup nicht auslesen 
   - Wenn **an** und **kein SMTP** konfiguriert ist: Die Registrierung legt oft einen User an, die Bestätigungsmail kommt aber nicht an. Ein Login ist dann erst möglich, nachdem du den User im Dashboard manuell bestätigt oder „Confirm email“ für den internen Test ausgeschaltet hast.
   - Wenn **aus**: Registrierung mit E-Mail und Passwort sollte sofort funktionieren, auch ohne SMTP.
 - **SMTP** (Project Settings → Authentication): nötig für Bestätigungsmails, **Passwort vergessen** und **Magic Link**. Ohne SMTP kommen diese Mails nicht an.
-- **Authentication → URL Configuration**: Für den Web-Test muss die Preview-URL in **Redirect URLs** stehen, z. B. `https://spotted-pilot-0krzm.ship.place/` (und ggf. `http://localhost:4173/` bzw. `http://localhost:*/` für lokale Läufe). Der App-Deep-Link `de.hema.app://login-callback` gilt für Android/iOS, nicht für den Browser.
+- **Authentication → URL Configuration**: Für den Web-Test muss die Preview-URL in **Redirect URLs** stehen, z. B. `https://chisel-crop-lhrk3.ship.place/` (und ggf. `http://localhost:4173/` bzw. `http://localhost:*/` für lokale Läufe). Der App-Deep-Link `de.hema.app://login-callback` gilt für Android/iOS, nicht für den Browser.
 
 Ohne Konto bleibt die App nutzbar; Trainingseinheiten liegen dann nur lokal im jeweiligen Browser bzw. auf dem Gerät.
 
