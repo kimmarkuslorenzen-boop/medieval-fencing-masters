@@ -222,6 +222,14 @@
   "imageAssignmentUncertain": "Assignment uncertain",
   "imageLoadError": "The image could not be loaded.",
   "imageOpenFullscreen": "View larger image",
-  "closeAction": "Close"
-
+  "closeAction": "Close",
+  "tabTechnics": "Technics",
+  "personalNotes": "Personal notes",
+  "notesHint": "Write your own notes for this chapter. They stay on this device and are never overwritten by catalog sync.",
+  "addNoteImage": "Add image",
+  "noteImageFromGallery": "Choose from gallery",
+  "noteImageFromCamera": "Take photo",
+  "noteImagesWebHint": "On the web you can write and save text notes. Adding photos works in the Android app.",
+  "deleteNoteImage": "Remove image",
+  "notesSavedLocally": "Saved on this device"
 }

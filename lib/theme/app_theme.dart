@@ -7,6 +7,13 @@ abstract final class AppTheme {
   static const Color parchment = Color(0xFFF6F0E4);
   static const Color rust = Color(0xFF8A3B2A);
 
+  /// Ink color that stays readable on a filled panel in both themes.
+  /// Light fills such as parchment always get dark ink, even in dark mode.
+  static Color contrastingInk(Color fill, {Color behind = parchment}) {
+    final bg = Color.alphaBlend(fill, behind);
+    return bg.computeLuminance() > 0.45 ? ink : parchment;
+  }
+
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
       seedColor: forest,

@@ -467,4 +467,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get closeAction => 'Schließen';
+
+  @override
+  String get tabTechnics => 'Techniken';
+
+  @override
+  String get personalNotes => 'Eigene Notizen';
+
+  @override
+  String get notesHint =>
+      'Schreibe eigene Notizen zu diesem Kapitel. Sie bleiben auf diesem Gerät und werden beim Katalog-Sync nicht überschrieben.';
+
+  @override
+  String get addNoteImage => 'Bild hinzufügen';
+
+  @override
+  String get noteImageFromGallery => 'Aus der Galerie wählen';
+
+  @override
+  String get noteImageFromCamera => 'Foto aufnehmen';
+
+  @override
+  String get noteImagesWebHint =>
+      'Im Browser kannst du Textnotizen schreiben und speichern. Bilder hinzufügen geht in der Android-App.';
+
+  @override
+  String get deleteNoteImage => 'Bild entfernen';
+
+  @override
+  String get notesSavedLocally => 'Auf diesem Gerät gespeichert';
 }

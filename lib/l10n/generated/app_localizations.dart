@@ -908,6 +908,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get closeAction;
+
+  /// No description provided for @tabTechnics.
+  ///
+  /// In en, this message translates to:
+  /// **'Technics'**
+  String get tabTechnics;
+
+  /// No description provided for @personalNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal notes'**
+  String get personalNotes;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your own notes for this chapter. They stay on this device and are never overwritten by catalog sync.'**
+  String get notesHint;
+
+  /// No description provided for @addNoteImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get addNoteImage;
+
+  /// No description provided for @noteImageFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get noteImageFromGallery;
+
+  /// No description provided for @noteImageFromCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get noteImageFromCamera;
+
+  /// No description provided for @noteImagesWebHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the web you can write and save text notes. Adding photos works in the Android app.'**
+  String get noteImagesWebHint;
+
+  /// No description provided for @deleteNoteImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove image'**
+  String get deleteNoteImage;
+
+  /// No description provided for @notesSavedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device'**
+  String get notesSavedLocally;
 }
 
 class _AppLocalizationsDelegate

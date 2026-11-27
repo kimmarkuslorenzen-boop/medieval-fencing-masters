@@ -100,18 +100,22 @@ void main() {
         (m) => m.name.contains('Talhoffer'),
       );
       expect(talhoffer.birth, contains('1433'));
-      expect(local['manuscripts'], 2);
-      expect(local['text_passages'], 859);
+      final liechtenauer = (await db.select(db.masters).get()).firstWhere(
+        (m) => m.name.contains('Liechtenauer'),
+      );
+      expect(liechtenauer.birth, contains('14'));
+      expect(local['manuscripts'], 3);
+      expect(local['text_passages'], 926);
       expect(local['techniques'], 179);
       expect(local['technique_translations'], 358);
       expect(local['technique_sources'], 519);
       expect(local['digital_exemplars'], 3);
-      expect(local['chapters'], 579);
-      expect(local['chapter_translations'], 1158);
+      expect(local['chapters'], 650);
+      expect(local['chapter_translations'], 1300);
       expect(local['glossary_terms'], 16);
-      expect(local['passage_translations'], 1560);
+      expect(local['passage_translations'], 1694);
       expect(local['images'], 372);
-      expect(local['passage_images'], 431);
+      expect(local['passage_images'], 498);
 
       final meta = await db.readSyncMeta();
       expect(meta.lastContentVersion, report.remoteVersion);
@@ -144,7 +148,7 @@ void main() {
             .get()),
         isEmpty,
       );
-      expect((await db.select(db.passageImages).get()).length, 431);
+      expect((await db.select(db.passageImages).get()).length, 498);
 
       // Delta no-op: a second pass must not re-fetch when versions match.
       final second = await service.sync();

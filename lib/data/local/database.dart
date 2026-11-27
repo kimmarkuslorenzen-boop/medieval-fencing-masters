@@ -32,6 +32,8 @@ part 'database.g.dart';
     LocalSyncMeta,
     LocalTrainingSessions,
     LocalSessionEntries,
+    ChapterNotes,
+    ChapterNoteImages,
   ],
 )
 class HemaDatabase extends _$HemaDatabase {
@@ -42,7 +44,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,6 +87,10 @@ class HemaDatabase extends _$HemaDatabase {
           if (from < 4) {
             await m.createTable(images);
             await m.createTable(passageImages);
+          }
+          if (from < 5) {
+            await m.createTable(chapterNotes);
+            await m.createTable(chapterNoteImages);
           }
         },
       );

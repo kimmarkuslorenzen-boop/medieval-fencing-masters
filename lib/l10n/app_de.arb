@@ -221,6 +221,14 @@
   "imageAssignmentUncertain": "Zuordnung unsicher",
   "imageLoadError": "Bild konnte nicht geladen werden.",
   "imageOpenFullscreen": "Bild vergrößern",
-  "closeAction": "Schließen"
-
+  "closeAction": "Schließen",
+  "tabTechnics": "Techniken",
+  "personalNotes": "Eigene Notizen",
+  "notesHint": "Schreibe eigene Notizen zu diesem Kapitel. Sie bleiben auf diesem Gerät und werden beim Katalog-Sync nicht überschrieben.",
+  "addNoteImage": "Bild hinzufügen",
+  "noteImageFromGallery": "Aus der Galerie wählen",
+  "noteImageFromCamera": "Foto aufnehmen",
+  "noteImagesWebHint": "Im Browser kannst du Textnotizen schreiben und speichern. Bilder hinzufügen geht in der Android-App.",
+  "deleteNoteImage": "Bild entfernen",
+  "notesSavedLocally": "Auf diesem Gerät gespeichert"
 }

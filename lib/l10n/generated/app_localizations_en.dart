@@ -465,4 +465,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeAction => 'Close';
+
+  @override
+  String get tabTechnics => 'Technics';
+
+  @override
+  String get personalNotes => 'Personal notes';
+
+  @override
+  String get notesHint =>
+      'Write your own notes for this chapter. They stay on this device and are never overwritten by catalog sync.';
+
+  @override
+  String get addNoteImage => 'Add image';
+
+  @override
+  String get noteImageFromGallery => 'Choose from gallery';
+
+  @override
+  String get noteImageFromCamera => 'Take photo';
+
+  @override
+  String get noteImagesWebHint =>
+      'On the web you can write and save text notes. Adding photos works in the Android app.';
+
+  @override
+  String get deleteNoteImage => 'Remove image';
+
+  @override
+  String get notesSavedLocally => 'Saved on this device';
 }

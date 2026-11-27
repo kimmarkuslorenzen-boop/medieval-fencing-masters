@@ -422,3 +422,30 @@ class PassageImages extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+
+/// Local-only personal notes for a catalog chapter. Never synced to Supabase.
+class ChapterNotes extends Table {
+  TextColumn get chapterId => text()();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chapterId};
+}
+
+/// Local-only images attached to a chapter note. Bytes live in SQLite so
+/// they survive on every platform; a documents-folder copy is optional on
+/// native builds.
+class ChapterNoteImages extends Table {
+  TextColumn get id => text()();
+  TextColumn get chapterId => text()();
+  TextColumn get localPath => text().nullable()();
+  BlobColumn get bytes => blob()();
+  TextColumn get mimeType => text().withDefault(const Constant('image/jpeg'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

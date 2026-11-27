@@ -3,11 +3,17 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
+import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/sources/chapter_detail_screen.dart';
 
-Widget wrap(Widget child, {Locale locale = const Locale('de')}) {
+Widget wrap(
+  Widget child, {
+  Locale locale = const Locale('de'),
+  ThemeData? theme,
+}) {
   return MaterialApp(
     locale: locale,
+    theme: theme ?? AppTheme.light(),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
       AppLocalizations.delegate,
@@ -71,5 +77,41 @@ void main() {
     expect(find.byKey(const Key('translation-pending')), findsOneWidget);
     expect(find.text('Translation forthcoming'), findsOneWidget);
     expect(find.byKey(const Key('ai-generated-label')), findsNothing);
+  });
+
+  testWidgets('transcription stays dark on parchment in dark and light mode',
+      (tester) async {
+    Future<void> expectDarkInkOnParchment() async {
+      final body = tester.widget<SizedBox>(
+        find.byKey(const Key('passage-transcription-body')),
+      );
+      final decorated = tester.widget<DecoratedBox>(
+        find
+            .ancestor(
+              of: find.byKey(const Key('passage-transcription-body')),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final fill = (decorated.decoration as BoxDecoration).color!;
+      expect(fill.computeLuminance(), greaterThan(0.7),
+          reason: 'transcription panel must stay on a light parchment fill');
+
+      final element = tester.element(find.text('Item merck den Zornhauw.'));
+      final color = DefaultTextStyle.of(element).style.color!;
+      expect(color.computeLuminance(), lessThan(0.4),
+          reason: 'transcription ink must stay dark on parchment');
+      expect(body, isNotNull);
+    }
+
+    await tester.pumpWidget(wrap(const PassageCard(passage: _passage)));
+    await tester.pumpAndSettle();
+    await expectDarkInkOnParchment();
+
+    await tester.pumpWidget(
+      wrap(const PassageCard(passage: _passage), theme: AppTheme.dark()),
+    );
+    await tester.pumpAndSettle();
+    await expectDarkInkOnParchment();
   });
 }

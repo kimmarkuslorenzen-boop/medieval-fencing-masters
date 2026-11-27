@@ -1,6 +1,6 @@
 {
-  "remote_version": 10588,
-  "local_version": 10588,
+  "remote_version": 11653,
+  "local_version": 11653,
   "pulled": {
     "content_deletions": 17,
     "attributions": 9,
@@ -11,12 +11,12 @@
     "weapon_translations": 12,
     "masters": 3,
     "master_translations": 6,
-    "manuscripts": 2,
-    "manuscript_translations": 4,
-    "chapters": 579,
-    "chapter_translations": 1158,
-    "text_passages": 859,
-    "passage_translations": 1560,
+    "manuscripts": 3,
+    "manuscript_translations": 6,
+    "chapters": 650,
+    "chapter_translations": 1300,
+    "text_passages": 926,
+    "passage_translations": 1694,
     "digital_exemplars": 3,
     "techniques": 179,
     "technique_translations": 358,
@@ -24,7 +24,7 @@
     "glossary_terms": 16,
     "glossary_translations": 32,
     "images": 372,
-    "passage_images": 431
+    "passage_images": 498
   },
   "local_counts": {
     "attributions": 9,
@@ -35,12 +35,12 @@
     "weapon_translations": 12,
     "masters": 3,
     "master_translations": 6,
-    "manuscripts": 2,
-    "manuscript_translations": 4,
-    "chapters": 579,
-    "chapter_translations": 1158,
-    "text_passages": 859,
-    "passage_translations": 1560,
+    "manuscripts": 3,
+    "manuscript_translations": 6,
+    "chapters": 650,
+    "chapter_translations": 1300,
+    "text_passages": 926,
+    "passage_translations": 1694,
     "digital_exemplars": 3,
     "techniques": 179,
     "technique_translations": 358,
@@ -48,7 +48,7 @@
     "glossary_terms": 16,
     "glossary_translations": 32,
     "images": 372,
-    "passage_images": 431
+    "passage_images": 498
   },
   "second_pass_skipped": true
 }

@@ -9,7 +9,10 @@ import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
 class TechniquesListScreen extends ConsumerWidget {
-  const TechniquesListScreen({super.key});
+  const TechniquesListScreen({super.key, this.isRootTab = false});
+
+  /// When opened as the Sources tab, show the sync action and the Technics title.
+  final bool isRootTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,7 +21,14 @@ class TechniquesListScreen extends ConsumerWidget {
     final weapons = ref.watch(weaponsProvider);
     final techniques = ref.watch(techniquesProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.techniquesTitle), actions: const [LocaleToggleButton(), SearchButton()]),
+      appBar: AppBar(
+        title: Text(l10n.tabTechnics),
+        actions: [
+          const LocaleToggleButton(),
+          const SearchButton(),
+          if (isRootTab) const SyncActionButton(),
+        ],
+      ),
       body: Column(
         children: [
           Padding(

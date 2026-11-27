@@ -11,6 +11,7 @@ import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:hema_app/ui/widgets/passage_image_widget.dart';
+import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
 
 class ChapterDetailScreen extends ConsumerWidget {
   const ChapterDetailScreen({
@@ -92,6 +93,8 @@ class ChapterDetailScreen extends ConsumerWidget {
                   PassageCard(passage: p),
                   for (final img in p.images) PassageImageCard(image: img),
                 ],
+              const SizedBox(height: 24),
+              ChapterNotesPanel(chapterId: chapterId),
             ],
           );
         },
@@ -131,6 +134,7 @@ class PassageCard extends StatelessWidget {
             PassageTextBlock(
               heading: l10n.transcriptionTitle,
               headingKey: const Key('passage-transcription-heading'),
+              bodyKey: const Key('passage-transcription-body'),
               accent: AppTheme.forest,
               fill: AppTheme.parchment.withValues(alpha: 0.85),
               child: (passage.transcription != null &&
@@ -150,6 +154,7 @@ class PassageCard extends StatelessWidget {
             PassageTextBlock(
               heading: l10n.translationTitle,
               headingKey: const Key('passage-translation-heading'),
+              bodyKey: const Key('passage-translation-body'),
               accent: AppTheme.rust,
               fill: theme.colorScheme.surfaceContainerHighest.withValues(
                 alpha: 0.55,
@@ -192,11 +197,13 @@ class PassageTextBlock extends StatelessWidget {
     required this.accent,
     this.fill,
     this.headingKey,
+    this.bodyKey,
     this.badge,
   });
 
   final String heading;
   final Key? headingKey;
+  final Key? bodyKey;
   final Color accent;
   final Color? fill;
   final Widget? badge;
@@ -230,7 +237,22 @@ class PassageTextBlock extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-            child: SizedBox(width: double.infinity, child: child),
+            child: SizedBox(
+              key: bodyKey,
+              width: double.infinity,
+              child: DefaultTextStyle(
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  color: fill == null
+                      ? theme.colorScheme.onSurface
+                      : AppTheme.contrastingInk(
+                          fill!,
+                          behind: theme.scaffoldBackgroundColor,
+                        ),
+                  height: 1.45,
+                ),
+                child: child,
+              ),
+            ),
           ),
         ),
       ],
