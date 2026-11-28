@@ -496,4 +496,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notesSavedLocally => 'Auf diesem Gerät gespeichert';
+
+  @override
+  String get openChapter => 'Kapitel öffnen';
+
+  @override
+  String get bookLocation => 'Buchstelle';
 }

@@ -494,4 +494,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notesSavedLocally => 'Saved on this device';
+
+  @override
+  String get openChapter => 'Open chapter';
+
+  @override
+  String get bookLocation => 'Book passage';
 }

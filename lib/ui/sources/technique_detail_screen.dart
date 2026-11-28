@@ -1,6 +1,7 @@
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/sources/category_labels.dart';
@@ -8,6 +9,7 @@ import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
+import 'package:hema_app/ui/widgets/passage_image_widget.dart';
 
 class TechniqueDetailScreen extends ConsumerWidget {
   const TechniqueDetailScreen({super.key, required this.techniqueId});
@@ -40,6 +42,8 @@ class TechniqueDetailScreen extends ConsumerWidget {
               Text('${l10n.modernName}: ${t.modernName}'),
               if (t.weaponName != null) Text('${l10n.filterWeapon}: ${t.weaponName}'),
               Text('${l10n.filterCategory}: ${categoryLabel(l10n, t.category)}'),
+              if (t.masterName != null) Text(t.masterName!),
+              if (t.workTitle != null) Text(t.workTitle!),
               const SizedBox(height: 8),
               AiGeneratedLabel(
                 isAiGenerated: t.isAiGenerated,
@@ -63,7 +67,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
               ],
               const SizedBox(height: 16),
               Text(
-                l10n.citationsTitle,
+                l10n.bookLocation,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -79,16 +83,51 @@ class TechniqueDetailScreen extends ConsumerWidget {
                           roleLabel(l10n, s.role),
                           style: Theme.of(context).textTheme.labelLarge,
                         ),
+                        if (s.workTitle != null || s.chapterTitle != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.bookLocation,
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                          if (s.workTitle != null) Text(s.workTitle!),
+                          if (s.chapterTitle != null) Text(s.chapterTitle!),
+                        ],
                         if (s.passage != null) ...[
                           if (s.passage!.folioLabel.isNotEmpty)
                             Text('${l10n.folioLabel} ${s.passage!.folioLabel}'),
                           if (s.passage!.text != null) Text(s.passage!.text!),
+                          if (s.passage!.translation != null &&
+                              s.passage!.translation!.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.translationTitle,
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                            Text(s.passage!.translation!),
+                            AiGeneratedLabel(
+                              isAiGenerated: s.passage!.isAiGenerated,
+                              reviewStatus: s.passage!.reviewStatus,
+                            ),
+                          ],
+                          if (s.passage!.images.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            for (final image in s.passage!.images)
+                              PassageImageCard(image: image),
+                          ],
                           if (s.passage!.attribution != null)
                             AttributionWidget(
                               attribution: s.passage!.attribution!,
                               compact: true,
                             ),
                         ],
+                        if (s.workId != null && s.chapterId != null)
+                          TextButton.icon(
+                            onPressed: () => context.push(
+                              '/sources/works/${s.workId}/chapters/${s.chapterId}',
+                            ),
+                            icon: const Icon(Icons.menu_book_outlined, size: 18),
+                            label: Text(l10n.openChapter),
+                          ),
                         if (s.note != null && s.note!.isNotEmpty) Text(s.note!),
                       ],
                     ),

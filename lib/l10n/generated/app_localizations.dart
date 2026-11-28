@@ -962,6 +962,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved on this device'**
   String get notesSavedLocally;
+
+  /// No description provided for @openChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chapter'**
+  String get openChapter;
+
+  /// No description provided for @bookLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Book passage'**
+  String get bookLocation;
 }
 
 class _AppLocalizationsDelegate

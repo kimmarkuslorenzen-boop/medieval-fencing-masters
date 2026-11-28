@@ -430,6 +430,39 @@ class ContentRepository {
         lang: lang,
       )?.name;
     }
+    String? workTitle;
+    String? masterName;
+    final firstSource = await (_db.select(_db.techniqueSources)
+          ..where((s) => s.techniqueId.equals(t.id))
+          ..limit(1))
+        .get();
+    if (firstSource.isNotEmpty && firstSource.first.passageId != null) {
+      final passage = await (_db.select(_db.textPassages)
+            ..where((p) => p.id.equals(firstSource.first.passageId!)))
+          .getSingleOrNull();
+      if (passage != null) {
+        final work = await (_db.select(_db.manuscripts)
+              ..where((m) => m.id.equals(passage!.manuscriptId)))
+            .getSingleOrNull();
+        if (work != null) {
+          final wtr = await (_db.select(_db.manuscriptTranslations)
+                ..where((x) => x.manuscriptId.equals(work.id)))
+              .get();
+          workTitle = _pickLang(
+                rows: wtr,
+                langOf: (r) => r.lang,
+                lang: lang,
+              )?.title ??
+              work.title;
+          if (work.masterId != null) {
+            final master = await (_db.select(_db.masters)
+                  ..where((m) => m.id.equals(work.masterId!)))
+                .getSingleOrNull();
+            masterName = master?.name;
+          }
+        }
+      }
+    }
     return TechniqueListItem(
       id: t.id,
       originalName: t.originalName ?? t.slug,
@@ -437,6 +470,8 @@ class ContentRepository {
       category: t.category,
       weaponName: weaponName,
       weaponId: t.weaponId,
+      workTitle: workTitle,
+      masterName: masterName,
       isAiGenerated: tr?.isAiGenerated ?? false,
       reviewStatus: tr?.reviewStatus ?? t.reviewStatus,
       aiLabel: tr?.label,
@@ -473,12 +508,55 @@ class ContentRepository {
             .getSingleOrNull();
         if (p != null) passage = await _passageView(p, lang);
       }
+      String? chapterId;
+      String? workId;
+      String? chapterTitle;
+      String? workTitle;
+      if (passage != null) {
+        workId = passage.manuscriptId;
+        chapterId = passage.chapterId;
+        if (chapterId != null) {
+          final ch = await (_db.select(_db.chapters)
+                ..where((c) => c.id.equals(chapterId!)))
+              .getSingleOrNull();
+          if (ch != null) {
+            final ctr = await (_db.select(_db.chapterTranslations)
+                  ..where((x) => x.chapterId.equals(ch.id)))
+                .get();
+            chapterTitle = _pickLang(
+                  rows: ctr,
+                  langOf: (r) => r.lang,
+                  lang: lang,
+                )?.title ??
+                ch.titleSource ??
+                ch.slug;
+          }
+        }
+        final work = await (_db.select(_db.manuscripts)
+              ..where((m) => m.id.equals(passage!.manuscriptId)))
+            .getSingleOrNull();
+        if (work != null) {
+          final wtr = await (_db.select(_db.manuscriptTranslations)
+                ..where((x) => x.manuscriptId.equals(work.id)))
+              .get();
+          workTitle = _pickLang(
+                rows: wtr,
+                langOf: (r) => r.lang,
+                lang: lang,
+              )?.title ??
+              work.title;
+        }
+      }
       sourceViews.add(
         TechniqueSourceView(
           id: s.id,
           role: s.role,
           note: s.note,
           passage: passage,
+          chapterId: chapterId,
+          workId: workId,
+          chapterTitle: chapterTitle,
+          workTitle: workTitle,
         ),
       );
     }

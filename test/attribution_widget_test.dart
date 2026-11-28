@@ -45,6 +45,8 @@ void main() {
     expect(find.byKey(const Key('attribution-info')), findsOneWidget);
     expect(find.byTooltip('Was bedeutet das?'), findsOneWidget);
     expect(find.byKey(const Key('attribution-link')), findsOneWidget);
+    expect(find.byKey(const Key('attribution-license-link')), findsNothing);
+    expect(find.text('Lizenztext öffnen'), findsNothing);
   });
 
   testWidgets('compact mode hides the title card chrome but keeps licence', (
@@ -56,5 +58,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Quelle und Lizenz'), findsNothing);
     expect(find.textContaining('CC BY 4.0'), findsWidgets);
+    expect(find.text('Lizenztext öffnen'), findsNothing);
   });
 }

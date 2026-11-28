@@ -231,5 +231,7 @@
   "noteImageFromCamera": "Take photo",
   "noteImagesWebHint": "On the web you can write and save text notes. Adding photos works in the Android app.",
   "deleteNoteImage": "Remove image",
-  "notesSavedLocally": "Saved on this device"
+  "notesSavedLocally": "Saved on this device",
+  "openChapter": "Open chapter",
+  "bookLocation": "Book passage"
 }

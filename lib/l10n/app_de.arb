@@ -230,5 +230,7 @@
   "noteImageFromCamera": "Foto aufnehmen",
   "noteImagesWebHint": "Im Browser kannst du Textnotizen schreiben und speichern. Bilder hinzufügen geht in der Android-App.",
   "deleteNoteImage": "Bild entfernen",
-  "notesSavedLocally": "Auf diesem Gerät gespeichert"
+  "notesSavedLocally": "Auf diesem Gerät gespeichert",
+  "openChapter": "Kapitel öffnen",
+  "bookLocation": "Buchstelle"
 }

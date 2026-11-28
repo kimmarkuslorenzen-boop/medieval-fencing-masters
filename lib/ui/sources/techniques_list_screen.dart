@@ -111,38 +111,59 @@ class TechniquesListScreen extends ConsumerWidget {
                 if (items.isEmpty) {
                   return EmptyState(message: l10n.emptyTechniques);
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final t = items[index];
-                    return Card(
-                      child: ListTile(
-                        title: Text(t.originalName),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              [
-                                t.modernName,
-                                if (t.weaponName != null) t.weaponName!,
-                                categoryLabel(l10n, t.category),
-                              ].join(' · '),
-                            ),
-                            AiGeneratedLabel(
-                              isAiGenerated: t.isAiGenerated,
-                              reviewStatus: t.reviewStatus,
-                              customLabel: t.aiLabel,
-                            ),
-                          ],
+                final children = <Widget>[];
+                for (final category in kTechniqueCategories) {
+                  final bucket = items
+                      .where((t) => t.category == category)
+                      .toList();
+                  if (bucket.isEmpty) continue;
+                  children.add(
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+                      child: Text(
+                        categoryLabel(l10n, category),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
                         ),
-                        isThreeLine: true,
-                        onTap: () =>
-                            context.push('/sources/techniques/${t.id}'),
+                      ),
+                    ),
+                  );
+                  for (final t in bucket) {
+                    children.add(
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Card(
+                          child: ListTile(
+                            title: Text(t.originalName),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  [
+                                    t.modernName,
+                                    if (t.weaponName != null) t.weaponName!,
+                                    if (t.masterName != null) t.masterName!,
+                                  ].join(' · '),
+                                ),
+                                AiGeneratedLabel(
+                                  isAiGenerated: t.isAiGenerated,
+                                  reviewStatus: t.reviewStatus,
+                                  customLabel: t.aiLabel,
+                                ),
+                              ],
+                            ),
+                            isThreeLine: true,
+                            onTap: () =>
+                                context.push('/sources/techniques/${t.id}'),
+                          ),
+                        ),
                       ),
                     );
-                  },
+                  }
+                }
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                  children: children,
                 );
               },
             ),

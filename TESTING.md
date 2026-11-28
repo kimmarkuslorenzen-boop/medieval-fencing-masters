@@ -6,11 +6,11 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://great-wren-fstsx.ship.place/**
+**https://grove-roast-krz4j.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Samstag, 5. Dezember 2026, 12:01 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Samstag, 5. Dezember 2026, 13:49 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
 
 Bitte prüfe mindestens:
 
@@ -18,10 +18,10 @@ Bitte prüfe mindestens:
 2. Alle drei Tabs: **Bücher**, **Techniken**, **Training** (Training zeigt „kommt bald“; der Login ist aus der Hauptnavigation ausgeblendet).
 3. Einen Meister öffnen (Talhoffer oder Meyer): Biografie und darunter direkt die **Kapitel** (bei mehreren Werken mit Werktitel als Abschnittskopf; keine eigene Works-Ebene mehr). Ein Kapitel öffnen, z. B. Meyer **Langschwert / Huten / Ochs**, **Pflug**, **Tag**, **Langort** oder **Kronhau**: pro Passage die Folio-Angabe als Kopf sowie getrennte Blöcke **Originaltext (Transkription)** und **Moderne Übersetzung**. Bei vorhandener Übersetzung steht das Label **(KI-generiert)** / **(AI generated)** direkt unter der Überschrift; fehlt sie, steht **Übersetzung folgt**. Die frühere Box „Historische Quellen“ (Archivnamen oben) ist entfernt; Autor/Quelle **Wiktenauer** bleibt im Lizenzhinweis.
 4. Bei Meyer-Ochs erscheinen nach der Passage die Holzschnitt-Tafeln (Figur B) mit sichtbarer, verlinkter Quelle und Lizenz ("Bild: Scan der ..., gemeinfrei"). Antippen öffnet die Vollbild-/Zoom-Ansicht. Weitere Tafeln: Langort Figur A, Einhorn Figur E, Zwerchhau/Windhau Figur H, Tag Figur C.
-5. Der Lizenzhinweis ist als Klartext formuliert (z. B. „Text: Transkription von …, frei nutzbar mit Namensnennung (CC BY 4.0)“) und hat ein Info-Icon **Was bedeutet das?**.
+5. Der Lizenzhinweis ist als Klartext formuliert (z. B. „Text: Transkription von …, frei nutzbar mit Namensnennung (CC BY 4.0)“) und hat ein Info-Icon **Was bedeutet das?**. Ein Extra-Button „Lizenztext öffnen“ erscheint nicht mehr; Quelle und Lizenz bleiben im Satz und über **Quelle öffnen** erreichbar.
 6. Oben rechts **DE | EN** umschalten; die Übersetzung folgt der App-Sprache (wo noch keine Übersetzung vorliegt, steht „Übersetzung folgt“ / „Translation forthcoming“).
 7. Die Suche unter **Bücher** (Suchfeld) liefert Treffer, z. B. nach „Talhoffer“.
-8. Eine Technik öffnen (z. B. **Abschneiden**); der Lizenzhinweis sowie ggf. **(KI-generiert)** / **(AI generated)** müssen sichtbar sein. Ganz unten steht dasselbe Feld **Eigene Notizen** / **Personal notes** wie in den Kapiteln (Text bleibt lokal pro Technik-ID; Bilder in der Android-App).
+8. Unter **Techniken** erscheinen die Punkte aus den importierten Büchern (Meyer, Talhoffer, Liechtenauer), gruppiert nach Kategorien wie Häue/Leger, filterbar nach Waffe. Eine Technik öffnen (z. B. **Abschneiden** oder ein Liechtenauer-Punkt): Buchstelle (Kapitel/Folio), Transkription, Übersetzung, ggf. Originalscan, Quelle/Lizenz und **Kapitel öffnen**. Ganz unten steht das Feld **Eigene Notizen** / **Personal notes** (lokal pro Technik-ID).
 9. Unter **Techniken** / **Technics** (unten und oben gleichlautend) erscheint die durchsuchbare Technikenliste (ohne Works-Liste). Der Tab **Bücher** / **Books** öffnet weiterhin die Meisterliste.
 10. Ein Kapitel öffnen (Meyer, Talhoffer oder Liechtenauer): Originaltext muss auf dem Pergament-Hintergrund in Hell- und Dunkelmodus dunkel und gut lesbar sein. Ganz unten, nach Text, Übersetzungen und ggf. Bild, steht das Feld **Eigene Notizen** / **Personal notes** (Text bleibt lokal auf dem Gerät; Bilder in der Android-App).
 11. Talhoffer, **Zettel vom langen Schwert**: eigene Kapitel an den roten Rubriken, darunter **Daz ist von dem schaittler Die ussrichtung**, **von den vier leger** und **von den vir versetzen**.

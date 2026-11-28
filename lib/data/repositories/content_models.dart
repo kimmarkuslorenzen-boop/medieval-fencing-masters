@@ -215,6 +215,8 @@ class TechniqueListItem {
     required this.category,
     this.weaponName,
     this.weaponId,
+    this.workTitle,
+    this.masterName,
     this.isAiGenerated = false,
     this.reviewStatus,
     this.aiLabel,
@@ -227,6 +229,8 @@ class TechniqueListItem {
   final String category;
   final String? weaponName;
   final String? weaponId;
+  final String? workTitle;
+  final String? masterName;
   final bool isAiGenerated;
   final String? reviewStatus;
   final String? aiLabel;
@@ -239,12 +243,20 @@ class TechniqueSourceView {
     required this.role,
     this.note,
     this.passage,
+    this.chapterId,
+    this.workId,
+    this.chapterTitle,
+    this.workTitle,
   });
 
   final String id;
   final String? role;
   final String? note;
   final PassageView? passage;
+  final String? chapterId;
+  final String? workId;
+  final String? chapterTitle;
+  final String? workTitle;
 }
 
 class TechniqueDetail {

@@ -106,9 +106,9 @@ void main() {
       expect(liechtenauer.birth, contains('14'));
       expect(local['manuscripts'], 3);
       expect(local['text_passages'], 926);
-      expect(local['techniques'], 179);
-      expect(local['technique_translations'], 358);
-      expect(local['technique_sources'], 519);
+      expect(local['techniques'], 442);
+      expect(local['technique_translations'], 884);
+      expect(local['technique_sources'], 676);
       expect(local['digital_exemplars'], 3);
       expect(local['chapters'], 650);
       expect(local['chapter_translations'], 1300);

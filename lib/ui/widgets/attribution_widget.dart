@@ -32,7 +32,6 @@ class AttributionWidget extends StatelessWidget {
       archiveName: archiveName,
     );
     final sourceUrl = attribution.sourceUrl;
-    final licenseUrl = attribution.licenseUrl;
 
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,12 +49,6 @@ class AttributionWidget extends StatelessWidget {
           runSpacing: 0,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (licenseUrl != null && licenseUrl.isNotEmpty)
-              TextButton(
-                key: const Key('attribution-license-link'),
-                onPressed: () => _open(licenseUrl),
-                child: Text(l10n.attrOpenLicense),
-              ),
             if (sourceUrl != null && sourceUrl.isNotEmpty)
               TextButton.icon(
                 key: const Key('attribution-link'),
