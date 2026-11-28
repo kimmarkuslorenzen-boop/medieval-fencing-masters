@@ -58,14 +58,14 @@ class AppScaffold extends ConsumerWidget {
             ),
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book),
                 label: l10n.tabMasters,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.menu_book_outlined),
-                selectedIcon: const Icon(Icons.menu_book),
-                label: l10n.tabSources,
+                icon: const Icon(Icons.category_outlined),
+                selectedIcon: const Icon(Icons.category),
+                label: l10n.tabTechnics,
               ),
               NavigationDestination(
                 icon: const Icon(Icons.sports_martial_arts_outlined),

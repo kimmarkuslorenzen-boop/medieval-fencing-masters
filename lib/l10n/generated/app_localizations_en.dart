@@ -13,16 +13,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'HEMA';
 
   @override
-  String get tabMasters => 'Masters';
+  String get tabMasters => 'Books';
 
   @override
-  String get tabSources => 'Sources / Techniques';
+  String get tabSources => 'Technics';
 
   @override
   String get tabTraining => 'Training';
 
   @override
-  String get mastersTitle => 'Masters';
+  String get mastersTitle => 'Books';
 
   @override
   String get masterDetailTitle => 'Master';
@@ -474,7 +474,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notesHint =>
-      'Write your own notes for this chapter. They stay on this device and are never overwritten by catalog sync.';
+      'Write your own notes. They stay on this device and are never overwritten by catalog sync.';
 
   @override
   String get addNoteImage => 'Add image';

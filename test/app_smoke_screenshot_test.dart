@@ -110,11 +110,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Meister'), findsWidgets);
+    expect(find.text('Bücher'), findsWidgets);
     expect(find.text('Joachim Meyer'), findsOneWidget);
     expect(find.text('Hans Talhoffer'), findsOneWidget);
     expect(find.textContaining('CC BY 4.0'), findsWidgets);
-    expect(find.text('Quellen / Techniken'), findsOneWidget);
+    expect(find.text('Techniken'), findsWidgets);
     expect(find.text('Training'), findsOneWidget);
 
     await _writePng(tester, 'docs/screenshots/masters_tab.png');

@@ -13,16 +13,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appTitle => 'HEMA';
 
   @override
-  String get tabMasters => 'Meister';
+  String get tabMasters => 'Bücher';
 
   @override
-  String get tabSources => 'Quellen / Techniken';
+  String get tabSources => 'Techniken';
 
   @override
   String get tabTraining => 'Training';
 
   @override
-  String get mastersTitle => 'Meister';
+  String get mastersTitle => 'Bücher';
 
   @override
   String get masterDetailTitle => 'Meister';
@@ -476,7 +476,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notesHint =>
-      'Schreibe eigene Notizen zu diesem Kapitel. Sie bleiben auf diesem Gerät und werden beim Katalog-Sync nicht überschrieben.';
+      'Schreibe eigene Notizen. Sie bleiben auf diesem Gerät und werden beim Katalog-Sync nicht überschrieben.';
 
   @override
   String get addNoteImage => 'Bild hinzufügen';

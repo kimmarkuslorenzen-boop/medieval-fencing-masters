@@ -107,13 +107,13 @@ abstract class AppLocalizations {
   /// No description provided for @tabMasters.
   ///
   /// In en, this message translates to:
-  /// **'Masters'**
+  /// **'Books'**
   String get tabMasters;
 
   /// No description provided for @tabSources.
   ///
   /// In en, this message translates to:
-  /// **'Sources / Techniques'**
+  /// **'Technics'**
   String get tabSources;
 
   /// No description provided for @tabTraining.
@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @mastersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Masters'**
+  /// **'Books'**
   String get mastersTitle;
 
   /// No description provided for @masterDetailTitle.
@@ -924,7 +924,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesHint.
   ///
   /// In en, this message translates to:
-  /// **'Write your own notes for this chapter. They stay on this device and are never overwritten by catalog sync.'**
+  /// **'Write your own notes. They stay on this device and are never overwritten by catalog sync.'**
   String get notesHint;
 
   /// No description provided for @addNoteImage.

@@ -16042,18 +16042,29 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
   }
 }
 
-class $ChapterNotesTable extends ChapterNotes
-    with TableInfo<$ChapterNotesTable, ChapterNote> {
+class $LocalNotesTable extends LocalNotes
+    with TableInfo<$LocalNotesTable, LocalNote> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $ChapterNotesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _chapterIdMeta = const VerificationMeta(
-    'chapterId',
+  $LocalNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _targetTypeMeta = const VerificationMeta(
+    'targetType',
   );
   @override
-  late final GeneratedColumn<String> chapterId = GeneratedColumn<String>(
-    'chapter_id',
+  late final GeneratedColumn<String> targetType = GeneratedColumn<String>(
+    'target_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -16081,26 +16092,34 @@ class $ChapterNotesTable extends ChapterNotes
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [chapterId, body, updatedAt];
+  List<GeneratedColumn> get $columns => [targetType, targetId, body, updatedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'chapter_notes';
+  static const String $name = 'local_notes';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ChapterNote> instance, {
+    Insertable<LocalNote> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('chapter_id')) {
+    if (data.containsKey('target_type')) {
       context.handle(
-        _chapterIdMeta,
-        chapterId.isAcceptableOrUnknown(data['chapter_id']!, _chapterIdMeta),
+        _targetTypeMeta,
+        targetType.isAcceptableOrUnknown(data['target_type']!, _targetTypeMeta),
       );
     } else if (isInserting) {
-      context.missing(_chapterIdMeta);
+      context.missing(_targetTypeMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
     }
     if (data.containsKey('body')) {
       context.handle(
@@ -16120,14 +16139,18 @@ class $ChapterNotesTable extends ChapterNotes
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {chapterId};
+  Set<GeneratedColumn> get $primaryKey => {targetType, targetId};
   @override
-  ChapterNote map(Map<String, dynamic> data, {String? tablePrefix}) {
+  LocalNote map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ChapterNote(
-      chapterId: attachedDatabase.typeMapping.read(
+    return LocalNote(
+      targetType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}chapter_id'],
+        data['${effectivePrefix}target_type'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
       )!,
       body: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -16141,44 +16164,49 @@ class $ChapterNotesTable extends ChapterNotes
   }
 
   @override
-  $ChapterNotesTable createAlias(String alias) {
-    return $ChapterNotesTable(attachedDatabase, alias);
+  $LocalNotesTable createAlias(String alias) {
+    return $LocalNotesTable(attachedDatabase, alias);
   }
 }
 
-class ChapterNote extends DataClass implements Insertable<ChapterNote> {
-  final String chapterId;
+class LocalNote extends DataClass implements Insertable<LocalNote> {
+  final String targetType;
+  final String targetId;
   final String body;
   final DateTime updatedAt;
-  const ChapterNote({
-    required this.chapterId,
+  const LocalNote({
+    required this.targetType,
+    required this.targetId,
     required this.body,
     required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['chapter_id'] = Variable<String>(chapterId);
+    map['target_type'] = Variable<String>(targetType);
+    map['target_id'] = Variable<String>(targetId);
     map['body'] = Variable<String>(body);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
 
-  ChapterNotesCompanion toCompanion(bool nullToAbsent) {
-    return ChapterNotesCompanion(
-      chapterId: Value(chapterId),
+  LocalNotesCompanion toCompanion(bool nullToAbsent) {
+    return LocalNotesCompanion(
+      targetType: Value(targetType),
+      targetId: Value(targetId),
       body: Value(body),
       updatedAt: Value(updatedAt),
     );
   }
 
-  factory ChapterNote.fromJson(
+  factory LocalNote.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ChapterNote(
-      chapterId: serializer.fromJson<String>(json['chapterId']),
+    return LocalNote(
+      targetType: serializer.fromJson<String>(json['targetType']),
+      targetId: serializer.fromJson<String>(json['targetId']),
       body: serializer.fromJson<String>(json['body']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -16187,24 +16215,30 @@ class ChapterNote extends DataClass implements Insertable<ChapterNote> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'chapterId': serializer.toJson<String>(chapterId),
+      'targetType': serializer.toJson<String>(targetType),
+      'targetId': serializer.toJson<String>(targetId),
       'body': serializer.toJson<String>(body),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
 
-  ChapterNote copyWith({
-    String? chapterId,
+  LocalNote copyWith({
+    String? targetType,
+    String? targetId,
     String? body,
     DateTime? updatedAt,
-  }) => ChapterNote(
-    chapterId: chapterId ?? this.chapterId,
+  }) => LocalNote(
+    targetType: targetType ?? this.targetType,
+    targetId: targetId ?? this.targetId,
     body: body ?? this.body,
     updatedAt: updatedAt ?? this.updatedAt,
   );
-  ChapterNote copyWithCompanion(ChapterNotesCompanion data) {
-    return ChapterNote(
-      chapterId: data.chapterId.present ? data.chapterId.value : this.chapterId,
+  LocalNote copyWithCompanion(LocalNotesCompanion data) {
+    return LocalNote(
+      targetType: data.targetType.present
+          ? data.targetType.value
+          : this.targetType,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
       body: data.body.present ? data.body.value : this.body,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -16212,8 +16246,9 @@ class ChapterNote extends DataClass implements Insertable<ChapterNote> {
 
   @override
   String toString() {
-    return (StringBuffer('ChapterNote(')
-          ..write('chapterId: $chapterId, ')
+    return (StringBuffer('LocalNote(')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
           ..write('body: $body, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -16221,56 +16256,65 @@ class ChapterNote extends DataClass implements Insertable<ChapterNote> {
   }
 
   @override
-  int get hashCode => Object.hash(chapterId, body, updatedAt);
+  int get hashCode => Object.hash(targetType, targetId, body, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ChapterNote &&
-          other.chapterId == this.chapterId &&
+      (other is LocalNote &&
+          other.targetType == this.targetType &&
+          other.targetId == this.targetId &&
           other.body == this.body &&
           other.updatedAt == this.updatedAt);
 }
 
-class ChapterNotesCompanion extends UpdateCompanion<ChapterNote> {
-  final Value<String> chapterId;
+class LocalNotesCompanion extends UpdateCompanion<LocalNote> {
+  final Value<String> targetType;
+  final Value<String> targetId;
   final Value<String> body;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
-  const ChapterNotesCompanion({
-    this.chapterId = const Value.absent(),
+  const LocalNotesCompanion({
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
     this.body = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  ChapterNotesCompanion.insert({
-    required String chapterId,
+  LocalNotesCompanion.insert({
+    required String targetType,
+    required String targetId,
     this.body = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
-  }) : chapterId = Value(chapterId),
+  }) : targetType = Value(targetType),
+       targetId = Value(targetId),
        updatedAt = Value(updatedAt);
-  static Insertable<ChapterNote> custom({
-    Expression<String>? chapterId,
+  static Insertable<LocalNote> custom({
+    Expression<String>? targetType,
+    Expression<String>? targetId,
     Expression<String>? body,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (chapterId != null) 'chapter_id': chapterId,
+      if (targetType != null) 'target_type': targetType,
+      if (targetId != null) 'target_id': targetId,
       if (body != null) 'body': body,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  ChapterNotesCompanion copyWith({
-    Value<String>? chapterId,
+  LocalNotesCompanion copyWith({
+    Value<String>? targetType,
+    Value<String>? targetId,
     Value<String>? body,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
-    return ChapterNotesCompanion(
-      chapterId: chapterId ?? this.chapterId,
+    return LocalNotesCompanion(
+      targetType: targetType ?? this.targetType,
+      targetId: targetId ?? this.targetId,
       body: body ?? this.body,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -16280,8 +16324,11 @@ class ChapterNotesCompanion extends UpdateCompanion<ChapterNote> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (chapterId.present) {
-      map['chapter_id'] = Variable<String>(chapterId.value);
+    if (targetType.present) {
+      map['target_type'] = Variable<String>(targetType.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
     }
     if (body.present) {
       map['body'] = Variable<String>(body.value);
@@ -16297,8 +16344,9 @@ class ChapterNotesCompanion extends UpdateCompanion<ChapterNote> {
 
   @override
   String toString() {
-    return (StringBuffer('ChapterNotesCompanion(')
-          ..write('chapterId: $chapterId, ')
+    return (StringBuffer('LocalNotesCompanion(')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
           ..write('body: $body, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -16307,12 +16355,12 @@ class ChapterNotesCompanion extends UpdateCompanion<ChapterNote> {
   }
 }
 
-class $ChapterNoteImagesTable extends ChapterNoteImages
-    with TableInfo<$ChapterNoteImagesTable, ChapterNoteImage> {
+class $LocalNoteImagesTable extends LocalNoteImages
+    with TableInfo<$LocalNoteImagesTable, LocalNoteImage> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $ChapterNoteImagesTable(this.attachedDatabase, [this._alias]);
+  $LocalNoteImagesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -16322,12 +16370,23 @@ class $ChapterNoteImagesTable extends ChapterNoteImages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _chapterIdMeta = const VerificationMeta(
-    'chapterId',
+  static const VerificationMeta _targetTypeMeta = const VerificationMeta(
+    'targetType',
   );
   @override
-  late final GeneratedColumn<String> chapterId = GeneratedColumn<String>(
-    'chapter_id',
+  late final GeneratedColumn<String> targetType = GeneratedColumn<String>(
+    'target_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -16391,7 +16450,8 @@ class $ChapterNoteImagesTable extends ChapterNoteImages
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    chapterId,
+    targetType,
+    targetId,
     localPath,
     bytes,
     mimeType,
@@ -16402,10 +16462,10 @@ class $ChapterNoteImagesTable extends ChapterNoteImages
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'chapter_note_images';
+  static const String $name = 'local_note_images';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ChapterNoteImage> instance, {
+    Insertable<LocalNoteImage> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -16415,13 +16475,21 @@ class $ChapterNoteImagesTable extends ChapterNoteImages
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('chapter_id')) {
+    if (data.containsKey('target_type')) {
       context.handle(
-        _chapterIdMeta,
-        chapterId.isAcceptableOrUnknown(data['chapter_id']!, _chapterIdMeta),
+        _targetTypeMeta,
+        targetType.isAcceptableOrUnknown(data['target_type']!, _targetTypeMeta),
       );
     } else if (isInserting) {
-      context.missing(_chapterIdMeta);
+      context.missing(_targetTypeMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
     }
     if (data.containsKey('local_path')) {
       context.handle(
@@ -16463,16 +16531,20 @@ class $ChapterNoteImagesTable extends ChapterNoteImages
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  ChapterNoteImage map(Map<String, dynamic> data, {String? tablePrefix}) {
+  LocalNoteImage map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ChapterNoteImage(
+    return LocalNoteImage(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      chapterId: attachedDatabase.typeMapping.read(
+      targetType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}chapter_id'],
+        data['${effectivePrefix}target_type'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
       )!,
       localPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -16498,23 +16570,24 @@ class $ChapterNoteImagesTable extends ChapterNoteImages
   }
 
   @override
-  $ChapterNoteImagesTable createAlias(String alias) {
-    return $ChapterNoteImagesTable(attachedDatabase, alias);
+  $LocalNoteImagesTable createAlias(String alias) {
+    return $LocalNoteImagesTable(attachedDatabase, alias);
   }
 }
 
-class ChapterNoteImage extends DataClass
-    implements Insertable<ChapterNoteImage> {
+class LocalNoteImage extends DataClass implements Insertable<LocalNoteImage> {
   final String id;
-  final String chapterId;
+  final String targetType;
+  final String targetId;
   final String? localPath;
   final Uint8List bytes;
   final String mimeType;
   final int sortOrder;
   final DateTime createdAt;
-  const ChapterNoteImage({
+  const LocalNoteImage({
     required this.id,
-    required this.chapterId,
+    required this.targetType,
+    required this.targetId,
     this.localPath,
     required this.bytes,
     required this.mimeType,
@@ -16525,7 +16598,8 @@ class ChapterNoteImage extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['chapter_id'] = Variable<String>(chapterId);
+    map['target_type'] = Variable<String>(targetType);
+    map['target_id'] = Variable<String>(targetId);
     if (!nullToAbsent || localPath != null) {
       map['local_path'] = Variable<String>(localPath);
     }
@@ -16536,10 +16610,11 @@ class ChapterNoteImage extends DataClass
     return map;
   }
 
-  ChapterNoteImagesCompanion toCompanion(bool nullToAbsent) {
-    return ChapterNoteImagesCompanion(
+  LocalNoteImagesCompanion toCompanion(bool nullToAbsent) {
+    return LocalNoteImagesCompanion(
       id: Value(id),
-      chapterId: Value(chapterId),
+      targetType: Value(targetType),
+      targetId: Value(targetId),
       localPath: localPath == null && nullToAbsent
           ? const Value.absent()
           : Value(localPath),
@@ -16550,14 +16625,15 @@ class ChapterNoteImage extends DataClass
     );
   }
 
-  factory ChapterNoteImage.fromJson(
+  factory LocalNoteImage.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ChapterNoteImage(
+    return LocalNoteImage(
       id: serializer.fromJson<String>(json['id']),
-      chapterId: serializer.fromJson<String>(json['chapterId']),
+      targetType: serializer.fromJson<String>(json['targetType']),
+      targetId: serializer.fromJson<String>(json['targetId']),
       localPath: serializer.fromJson<String?>(json['localPath']),
       bytes: serializer.fromJson<Uint8List>(json['bytes']),
       mimeType: serializer.fromJson<String>(json['mimeType']),
@@ -16570,7 +16646,8 @@ class ChapterNoteImage extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'chapterId': serializer.toJson<String>(chapterId),
+      'targetType': serializer.toJson<String>(targetType),
+      'targetId': serializer.toJson<String>(targetId),
       'localPath': serializer.toJson<String?>(localPath),
       'bytes': serializer.toJson<Uint8List>(bytes),
       'mimeType': serializer.toJson<String>(mimeType),
@@ -16579,27 +16656,32 @@ class ChapterNoteImage extends DataClass
     };
   }
 
-  ChapterNoteImage copyWith({
+  LocalNoteImage copyWith({
     String? id,
-    String? chapterId,
+    String? targetType,
+    String? targetId,
     Value<String?> localPath = const Value.absent(),
     Uint8List? bytes,
     String? mimeType,
     int? sortOrder,
     DateTime? createdAt,
-  }) => ChapterNoteImage(
+  }) => LocalNoteImage(
     id: id ?? this.id,
-    chapterId: chapterId ?? this.chapterId,
+    targetType: targetType ?? this.targetType,
+    targetId: targetId ?? this.targetId,
     localPath: localPath.present ? localPath.value : this.localPath,
     bytes: bytes ?? this.bytes,
     mimeType: mimeType ?? this.mimeType,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
   );
-  ChapterNoteImage copyWithCompanion(ChapterNoteImagesCompanion data) {
-    return ChapterNoteImage(
+  LocalNoteImage copyWithCompanion(LocalNoteImagesCompanion data) {
+    return LocalNoteImage(
       id: data.id.present ? data.id.value : this.id,
-      chapterId: data.chapterId.present ? data.chapterId.value : this.chapterId,
+      targetType: data.targetType.present
+          ? data.targetType.value
+          : this.targetType,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
       localPath: data.localPath.present ? data.localPath.value : this.localPath,
       bytes: data.bytes.present ? data.bytes.value : this.bytes,
       mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
@@ -16610,9 +16692,10 @@ class ChapterNoteImage extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('ChapterNoteImage(')
+    return (StringBuffer('LocalNoteImage(')
           ..write('id: $id, ')
-          ..write('chapterId: $chapterId, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
           ..write('localPath: $localPath, ')
           ..write('bytes: $bytes, ')
           ..write('mimeType: $mimeType, ')
@@ -16625,7 +16708,8 @@ class ChapterNoteImage extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
-    chapterId,
+    targetType,
+    targetId,
     localPath,
     $driftBlobEquality.hash(bytes),
     mimeType,
@@ -16635,9 +16719,10 @@ class ChapterNoteImage extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ChapterNoteImage &&
+      (other is LocalNoteImage &&
           other.id == this.id &&
-          other.chapterId == this.chapterId &&
+          other.targetType == this.targetType &&
+          other.targetId == this.targetId &&
           other.localPath == this.localPath &&
           $driftBlobEquality.equals(other.bytes, this.bytes) &&
           other.mimeType == this.mimeType &&
@@ -16645,18 +16730,20 @@ class ChapterNoteImage extends DataClass
           other.createdAt == this.createdAt);
 }
 
-class ChapterNoteImagesCompanion extends UpdateCompanion<ChapterNoteImage> {
+class LocalNoteImagesCompanion extends UpdateCompanion<LocalNoteImage> {
   final Value<String> id;
-  final Value<String> chapterId;
+  final Value<String> targetType;
+  final Value<String> targetId;
   final Value<String?> localPath;
   final Value<Uint8List> bytes;
   final Value<String> mimeType;
   final Value<int> sortOrder;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
-  const ChapterNoteImagesCompanion({
+  const LocalNoteImagesCompanion({
     this.id = const Value.absent(),
-    this.chapterId = const Value.absent(),
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
     this.localPath = const Value.absent(),
     this.bytes = const Value.absent(),
     this.mimeType = const Value.absent(),
@@ -16664,9 +16751,10 @@ class ChapterNoteImagesCompanion extends UpdateCompanion<ChapterNoteImage> {
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  ChapterNoteImagesCompanion.insert({
+  LocalNoteImagesCompanion.insert({
     required String id,
-    required String chapterId,
+    required String targetType,
+    required String targetId,
     this.localPath = const Value.absent(),
     required Uint8List bytes,
     this.mimeType = const Value.absent(),
@@ -16674,12 +16762,14 @@ class ChapterNoteImagesCompanion extends UpdateCompanion<ChapterNoteImage> {
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       chapterId = Value(chapterId),
+       targetType = Value(targetType),
+       targetId = Value(targetId),
        bytes = Value(bytes),
        createdAt = Value(createdAt);
-  static Insertable<ChapterNoteImage> custom({
+  static Insertable<LocalNoteImage> custom({
     Expression<String>? id,
-    Expression<String>? chapterId,
+    Expression<String>? targetType,
+    Expression<String>? targetId,
     Expression<String>? localPath,
     Expression<Uint8List>? bytes,
     Expression<String>? mimeType,
@@ -16689,7 +16779,8 @@ class ChapterNoteImagesCompanion extends UpdateCompanion<ChapterNoteImage> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (chapterId != null) 'chapter_id': chapterId,
+      if (targetType != null) 'target_type': targetType,
+      if (targetId != null) 'target_id': targetId,
       if (localPath != null) 'local_path': localPath,
       if (bytes != null) 'bytes': bytes,
       if (mimeType != null) 'mime_type': mimeType,
@@ -16699,9 +16790,10 @@ class ChapterNoteImagesCompanion extends UpdateCompanion<ChapterNoteImage> {
     });
   }
 
-  ChapterNoteImagesCompanion copyWith({
+  LocalNoteImagesCompanion copyWith({
     Value<String>? id,
-    Value<String>? chapterId,
+    Value<String>? targetType,
+    Value<String>? targetId,
     Value<String?>? localPath,
     Value<Uint8List>? bytes,
     Value<String>? mimeType,
@@ -16709,9 +16801,10 @@ class ChapterNoteImagesCompanion extends UpdateCompanion<ChapterNoteImage> {
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
-    return ChapterNoteImagesCompanion(
+    return LocalNoteImagesCompanion(
       id: id ?? this.id,
-      chapterId: chapterId ?? this.chapterId,
+      targetType: targetType ?? this.targetType,
+      targetId: targetId ?? this.targetId,
       localPath: localPath ?? this.localPath,
       bytes: bytes ?? this.bytes,
       mimeType: mimeType ?? this.mimeType,
@@ -16727,8 +16820,11 @@ class ChapterNoteImagesCompanion extends UpdateCompanion<ChapterNoteImage> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (chapterId.present) {
-      map['chapter_id'] = Variable<String>(chapterId.value);
+    if (targetType.present) {
+      map['target_type'] = Variable<String>(targetType.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
     }
     if (localPath.present) {
       map['local_path'] = Variable<String>(localPath.value);
@@ -16753,9 +16849,10 @@ class ChapterNoteImagesCompanion extends UpdateCompanion<ChapterNoteImage> {
 
   @override
   String toString() {
-    return (StringBuffer('ChapterNoteImagesCompanion(')
+    return (StringBuffer('LocalNoteImagesCompanion(')
           ..write('id: $id, ')
-          ..write('chapterId: $chapterId, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
           ..write('localPath: $localPath, ')
           ..write('bytes: $bytes, ')
           ..write('mimeType: $mimeType, ')
@@ -16809,9 +16906,10 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
       $LocalTrainingSessionsTable(this);
   late final $LocalSessionEntriesTable localSessionEntries =
       $LocalSessionEntriesTable(this);
-  late final $ChapterNotesTable chapterNotes = $ChapterNotesTable(this);
-  late final $ChapterNoteImagesTable chapterNoteImages =
-      $ChapterNoteImagesTable(this);
+  late final $LocalNotesTable localNotes = $LocalNotesTable(this);
+  late final $LocalNoteImagesTable localNoteImages = $LocalNoteImagesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -16842,8 +16940,8 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
     localSyncMeta,
     localTrainingSessions,
     localSessionEntries,
-    chapterNotes,
-    chapterNoteImages,
+    localNotes,
+    localNoteImages,
   ];
 }
 
@@ -24907,32 +25005,37 @@ typedef $$LocalSessionEntriesTableProcessedTableManager =
       LocalSessionEntry,
       PrefetchHooks Function()
     >;
-typedef $$ChapterNotesTableCreateCompanionBuilder =
-    ChapterNotesCompanion Function({
-      required String chapterId,
-      Value<String> body,
-      required DateTime updatedAt,
-      Value<int> rowid,
-    });
-typedef $$ChapterNotesTableUpdateCompanionBuilder =
-    ChapterNotesCompanion Function({
-      Value<String> chapterId,
-      Value<String> body,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
+typedef $$LocalNotesTableCreateCompanionBuilder = LocalNotesCompanion Function({
+  required String targetType,
+  required String targetId,
+  Value<String> body,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$LocalNotesTableUpdateCompanionBuilder = LocalNotesCompanion Function({
+  Value<String> targetType,
+  Value<String> targetId,
+  Value<String> body,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
 
-class $$ChapterNotesTableFilterComposer
-    extends Composer<_$HemaDatabase, $ChapterNotesTable> {
-  $$ChapterNotesTableFilterComposer({
+class $$LocalNotesTableFilterComposer
+    extends Composer<_$HemaDatabase, $LocalNotesTable> {
+  $$LocalNotesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get chapterId => $composableBuilder(
-    column: $table.chapterId,
+  ColumnFilters<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24947,17 +25050,22 @@ class $$ChapterNotesTableFilterComposer
   );
 }
 
-class $$ChapterNotesTableOrderingComposer
-    extends Composer<_$HemaDatabase, $ChapterNotesTable> {
-  $$ChapterNotesTableOrderingComposer({
+class $$LocalNotesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $LocalNotesTable> {
+  $$LocalNotesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get chapterId => $composableBuilder(
-    column: $table.chapterId,
+  ColumnOrderings<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -24972,17 +25080,22 @@ class $$ChapterNotesTableOrderingComposer
   );
 }
 
-class $$ChapterNotesTableAnnotationComposer
-    extends Composer<_$HemaDatabase, $ChapterNotesTable> {
-  $$ChapterNotesTableAnnotationComposer({
+class $$LocalNotesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $LocalNotesTable> {
+  $$LocalNotesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get chapterId =>
-      $composableBuilder(column: $table.chapterId, builder: (column) => column);
+  GeneratedColumn<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
@@ -24991,55 +25104,59 @@ class $$ChapterNotesTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$ChapterNotesTableTableManager
+class $$LocalNotesTableTableManager
     extends
         RootTableManager<
           _$HemaDatabase,
-          $ChapterNotesTable,
-          ChapterNote,
-          $$ChapterNotesTableFilterComposer,
-          $$ChapterNotesTableOrderingComposer,
-          $$ChapterNotesTableAnnotationComposer,
-          $$ChapterNotesTableCreateCompanionBuilder,
-          $$ChapterNotesTableUpdateCompanionBuilder,
+          $LocalNotesTable,
+          LocalNote,
+          $$LocalNotesTableFilterComposer,
+          $$LocalNotesTableOrderingComposer,
+          $$LocalNotesTableAnnotationComposer,
+          $$LocalNotesTableCreateCompanionBuilder,
+          $$LocalNotesTableUpdateCompanionBuilder,
           (
-            ChapterNote,
-            BaseReferences<_$HemaDatabase, $ChapterNotesTable, ChapterNote>,
+            LocalNote,
+            BaseReferences<_$HemaDatabase, $LocalNotesTable, LocalNote>,
           ),
-          ChapterNote,
+          LocalNote,
           PrefetchHooks Function()
         > {
-  $$ChapterNotesTableTableManager(_$HemaDatabase db, $ChapterNotesTable table)
+  $$LocalNotesTableTableManager(_$HemaDatabase db, $LocalNotesTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$ChapterNotesTableFilterComposer($db: db, $table: table),
+              $$LocalNotesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$ChapterNotesTableOrderingComposer($db: db, $table: table),
+              $$LocalNotesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$ChapterNotesTableAnnotationComposer($db: db, $table: table),
+              $$LocalNotesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> chapterId = const Value.absent(),
+                Value<String> targetType = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
                 Value<String> body = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => ChapterNotesCompanion(
-                chapterId: chapterId,
+              }) => LocalNotesCompanion(
+                targetType: targetType,
+                targetId: targetId,
                 body: body,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required String chapterId,
+                required String targetType,
+                required String targetId,
                 Value<String> body = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
-              }) => ChapterNotesCompanion.insert(
-                chapterId: chapterId,
+              }) => LocalNotesCompanion.insert(
+                targetType: targetType,
+                targetId: targetId,
                 body: body,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -25047,12 +25164,12 @@ class $$ChapterNotesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$ChapterNotesTable, ChapterNote>(table),
-                  BaseReferences<
-                    _$HemaDatabase,
-                    $ChapterNotesTable,
-                    ChapterNote
-                  >(db, table, e),
+                  e.readTable<$LocalNotesTable, LocalNote>(table),
+                  BaseReferences<_$HemaDatabase, $LocalNotesTable, LocalNote>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -25061,27 +25178,25 @@ class $$ChapterNotesTableTableManager
       );
 }
 
-typedef $$ChapterNotesTableProcessedTableManager =
+typedef $$LocalNotesTableProcessedTableManager =
     ProcessedTableManager<
       _$HemaDatabase,
-      $ChapterNotesTable,
-      ChapterNote,
-      $$ChapterNotesTableFilterComposer,
-      $$ChapterNotesTableOrderingComposer,
-      $$ChapterNotesTableAnnotationComposer,
-      $$ChapterNotesTableCreateCompanionBuilder,
-      $$ChapterNotesTableUpdateCompanionBuilder,
-      (
-        ChapterNote,
-        BaseReferences<_$HemaDatabase, $ChapterNotesTable, ChapterNote>,
-      ),
-      ChapterNote,
+      $LocalNotesTable,
+      LocalNote,
+      $$LocalNotesTableFilterComposer,
+      $$LocalNotesTableOrderingComposer,
+      $$LocalNotesTableAnnotationComposer,
+      $$LocalNotesTableCreateCompanionBuilder,
+      $$LocalNotesTableUpdateCompanionBuilder,
+      (LocalNote, BaseReferences<_$HemaDatabase, $LocalNotesTable, LocalNote>),
+      LocalNote,
       PrefetchHooks Function()
     >;
-typedef $$ChapterNoteImagesTableCreateCompanionBuilder =
-    ChapterNoteImagesCompanion Function({
+typedef $$LocalNoteImagesTableCreateCompanionBuilder =
+    LocalNoteImagesCompanion Function({
       required String id,
-      required String chapterId,
+      required String targetType,
+      required String targetId,
       Value<String?> localPath,
       required Uint8List bytes,
       Value<String> mimeType,
@@ -25089,10 +25204,11 @@ typedef $$ChapterNoteImagesTableCreateCompanionBuilder =
       required DateTime createdAt,
       Value<int> rowid,
     });
-typedef $$ChapterNoteImagesTableUpdateCompanionBuilder =
-    ChapterNoteImagesCompanion Function({
+typedef $$LocalNoteImagesTableUpdateCompanionBuilder =
+    LocalNoteImagesCompanion Function({
       Value<String> id,
-      Value<String> chapterId,
+      Value<String> targetType,
+      Value<String> targetId,
       Value<String?> localPath,
       Value<Uint8List> bytes,
       Value<String> mimeType,
@@ -25101,9 +25217,9 @@ typedef $$ChapterNoteImagesTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-class $$ChapterNoteImagesTableFilterComposer
-    extends Composer<_$HemaDatabase, $ChapterNoteImagesTable> {
-  $$ChapterNoteImagesTableFilterComposer({
+class $$LocalNoteImagesTableFilterComposer
+    extends Composer<_$HemaDatabase, $LocalNoteImagesTable> {
+  $$LocalNoteImagesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -25115,8 +25231,13 @@ class $$ChapterNoteImagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get chapterId => $composableBuilder(
-    column: $table.chapterId,
+  ColumnFilters<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25146,9 +25267,9 @@ class $$ChapterNoteImagesTableFilterComposer
   );
 }
 
-class $$ChapterNoteImagesTableOrderingComposer
-    extends Composer<_$HemaDatabase, $ChapterNoteImagesTable> {
-  $$ChapterNoteImagesTableOrderingComposer({
+class $$LocalNoteImagesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $LocalNoteImagesTable> {
+  $$LocalNoteImagesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -25160,8 +25281,13 @@ class $$ChapterNoteImagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get chapterId => $composableBuilder(
-    column: $table.chapterId,
+  ColumnOrderings<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -25191,9 +25317,9 @@ class $$ChapterNoteImagesTableOrderingComposer
   );
 }
 
-class $$ChapterNoteImagesTableAnnotationComposer
-    extends Composer<_$HemaDatabase, $ChapterNoteImagesTable> {
-  $$ChapterNoteImagesTableAnnotationComposer({
+class $$LocalNoteImagesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $LocalNoteImagesTable> {
+  $$LocalNoteImagesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -25203,8 +25329,13 @@ class $$ChapterNoteImagesTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get chapterId =>
-      $composableBuilder(column: $table.chapterId, builder: (column) => column);
+  GeneratedColumn<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
 
   GeneratedColumn<String> get localPath =>
       $composableBuilder(column: $table.localPath, builder: (column) => column);
@@ -25222,57 +25353,56 @@ class $$ChapterNoteImagesTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$ChapterNoteImagesTableTableManager
+class $$LocalNoteImagesTableTableManager
     extends
         RootTableManager<
           _$HemaDatabase,
-          $ChapterNoteImagesTable,
-          ChapterNoteImage,
-          $$ChapterNoteImagesTableFilterComposer,
-          $$ChapterNoteImagesTableOrderingComposer,
-          $$ChapterNoteImagesTableAnnotationComposer,
-          $$ChapterNoteImagesTableCreateCompanionBuilder,
-          $$ChapterNoteImagesTableUpdateCompanionBuilder,
+          $LocalNoteImagesTable,
+          LocalNoteImage,
+          $$LocalNoteImagesTableFilterComposer,
+          $$LocalNoteImagesTableOrderingComposer,
+          $$LocalNoteImagesTableAnnotationComposer,
+          $$LocalNoteImagesTableCreateCompanionBuilder,
+          $$LocalNoteImagesTableUpdateCompanionBuilder,
           (
-            ChapterNoteImage,
+            LocalNoteImage,
             BaseReferences<
               _$HemaDatabase,
-              $ChapterNoteImagesTable,
-              ChapterNoteImage
+              $LocalNoteImagesTable,
+              LocalNoteImage
             >,
           ),
-          ChapterNoteImage,
+          LocalNoteImage,
           PrefetchHooks Function()
         > {
-  $$ChapterNoteImagesTableTableManager(
+  $$LocalNoteImagesTableTableManager(
     _$HemaDatabase db,
-    $ChapterNoteImagesTable table,
+    $LocalNoteImagesTable table,
   ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$ChapterNoteImagesTableFilterComposer($db: db, $table: table),
+              $$LocalNoteImagesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$ChapterNoteImagesTableOrderingComposer($db: db, $table: table),
+              $$LocalNoteImagesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$ChapterNoteImagesTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$LocalNoteImagesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> chapterId = const Value.absent(),
+                Value<String> targetType = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
                 Value<String?> localPath = const Value.absent(),
                 Value<Uint8List> bytes = const Value.absent(),
                 Value<String> mimeType = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => ChapterNoteImagesCompanion(
+              }) => LocalNoteImagesCompanion(
                 id: id,
-                chapterId: chapterId,
+                targetType: targetType,
+                targetId: targetId,
                 localPath: localPath,
                 bytes: bytes,
                 mimeType: mimeType,
@@ -25283,16 +25413,18 @@ class $$ChapterNoteImagesTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String chapterId,
+                required String targetType,
+                required String targetId,
                 Value<String?> localPath = const Value.absent(),
                 required Uint8List bytes,
                 Value<String> mimeType = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
-              }) => ChapterNoteImagesCompanion.insert(
+              }) => LocalNoteImagesCompanion.insert(
                 id: id,
-                chapterId: chapterId,
+                targetType: targetType,
+                targetId: targetId,
                 localPath: localPath,
                 bytes: bytes,
                 mimeType: mimeType,
@@ -25303,11 +25435,11 @@ class $$ChapterNoteImagesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$ChapterNoteImagesTable, ChapterNoteImage>(table),
+                  e.readTable<$LocalNoteImagesTable, LocalNoteImage>(table),
                   BaseReferences<
                     _$HemaDatabase,
-                    $ChapterNoteImagesTable,
-                    ChapterNoteImage
+                    $LocalNoteImagesTable,
+                    LocalNoteImage
                   >(db, table, e),
                 ),
               )
@@ -25317,25 +25449,21 @@ class $$ChapterNoteImagesTableTableManager
       );
 }
 
-typedef $$ChapterNoteImagesTableProcessedTableManager =
+typedef $$LocalNoteImagesTableProcessedTableManager =
     ProcessedTableManager<
       _$HemaDatabase,
-      $ChapterNoteImagesTable,
-      ChapterNoteImage,
-      $$ChapterNoteImagesTableFilterComposer,
-      $$ChapterNoteImagesTableOrderingComposer,
-      $$ChapterNoteImagesTableAnnotationComposer,
-      $$ChapterNoteImagesTableCreateCompanionBuilder,
-      $$ChapterNoteImagesTableUpdateCompanionBuilder,
+      $LocalNoteImagesTable,
+      LocalNoteImage,
+      $$LocalNoteImagesTableFilterComposer,
+      $$LocalNoteImagesTableOrderingComposer,
+      $$LocalNoteImagesTableAnnotationComposer,
+      $$LocalNoteImagesTableCreateCompanionBuilder,
+      $$LocalNoteImagesTableUpdateCompanionBuilder,
       (
-        ChapterNoteImage,
-        BaseReferences<
-          _$HemaDatabase,
-          $ChapterNoteImagesTable,
-          ChapterNoteImage
-        >,
+        LocalNoteImage,
+        BaseReferences<_$HemaDatabase, $LocalNoteImagesTable, LocalNoteImage>,
       ),
-      ChapterNoteImage,
+      LocalNoteImage,
       PrefetchHooks Function()
     >;
 
@@ -25395,8 +25523,8 @@ class $HemaDatabaseManager {
       $$LocalTrainingSessionsTableTableManager(_db, _db.localTrainingSessions);
   $$LocalSessionEntriesTableTableManager get localSessionEntries =>
       $$LocalSessionEntriesTableTableManager(_db, _db.localSessionEntries);
-  $$ChapterNotesTableTableManager get chapterNotes =>
-      $$ChapterNotesTableTableManager(_db, _db.chapterNotes);
-  $$ChapterNoteImagesTableTableManager get chapterNoteImages =>
-      $$ChapterNoteImagesTableTableManager(_db, _db.chapterNoteImages);
+  $$LocalNotesTableTableManager get localNotes =>
+      $$LocalNotesTableTableManager(_db, _db.localNotes);
+  $$LocalNoteImagesTableTableManager get localNoteImages =>
+      $$LocalNoteImagesTableTableManager(_db, _db.localNoteImages);
 }

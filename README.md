@@ -169,7 +169,7 @@ Unter **Authentication → Providers → Email**:
 
 ## Suche
 
-Das Suchicon in der AppBar (Meister, Quellen, Techniken, Training) öffnet
+Das Suchicon in der AppBar (Bücher, Techniken, Training) öffnet
 `/search`. Die Suche läuft **offline** gegen die lokale FTS5-Datenbank
 (Debounce 300 ms). Varianten wie Hau/Hauw, u/v, ä/ae, Kreutz/Kreuz werden
 beim Indexieren und in der Anfrage ergänzt. Treffer sind nach Techniken

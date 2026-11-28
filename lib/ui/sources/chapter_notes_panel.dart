@@ -5,30 +5,54 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hema_app/data/local/chapter_notes_repository.dart';
+import 'package:hema_app/data/local/local_notes_repository.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/theme/app_theme.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// Editable personal notes that sit under a chapter's texts and images.
+/// Editable personal notes that sit under a chapter or technique.
 /// Storage is local-only (Drift) and is never touched by catalog sync.
-class ChapterNotesPanel extends ConsumerStatefulWidget {
-  const ChapterNotesPanel({super.key, required this.chapterId});
+class LocalNotesPanel extends ConsumerStatefulWidget {
+  const LocalNotesPanel({
+    super.key,
+    required this.targetType,
+    required this.targetId,
+  });
 
-  final String chapterId;
+  const LocalNotesPanel.chapter({super.key, required String chapterId})
+      : targetType = NoteTargets.chapter,
+        targetId = chapterId;
+
+  const LocalNotesPanel.technique({super.key, required String techniqueId})
+      : targetType = NoteTargets.technique,
+        targetId = techniqueId;
+
+  final String targetType;
+  final String targetId;
 
   @override
-  ConsumerState<ChapterNotesPanel> createState() => _ChapterNotesPanelState();
+  ConsumerState<LocalNotesPanel> createState() => _LocalNotesPanelState();
 }
 
-class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
+/// Back-compat constructor used by chapter detail and existing tests.
+class ChapterNotesPanel extends LocalNotesPanel {
+  const ChapterNotesPanel({super.key, required String chapterId})
+      : super(targetType: NoteTargets.chapter, targetId: chapterId);
+}
+
+class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
   final _controller = TextEditingController();
   final _picker = ImagePicker();
   Timer? _debounce;
-  String? _boundChapterId;
+  String? _boundKey;
   bool _dirty = false;
   bool _savingImage = false;
+
+  String get _bindKey => '${widget.targetType}:${widget.targetId}';
+
+  String get _keyPrefix =>
+      widget.targetType == NoteTargets.technique ? 'technique-notes' : 'chapter-notes';
 
   @override
   void dispose() {
@@ -37,13 +61,12 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
     super.dispose();
   }
 
-  void _bindIfNeeded(ChapterNoteBundle bundle) {
-    if (_boundChapterId == widget.chapterId && _dirty) return;
-    if (_boundChapterId == widget.chapterId &&
-        _controller.text == bundle.body) {
+  void _bindIfNeeded(LocalNoteBundle bundle) {
+    if (_boundKey == _bindKey && _dirty) return;
+    if (_boundKey == _bindKey && _controller.text == bundle.body) {
       return;
     }
-    _boundChapterId = widget.chapterId;
+    _boundKey = _bindKey;
     _controller.text = bundle.body;
     _dirty = false;
   }
@@ -53,8 +76,8 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () async {
       await ref
-          .read(chapterNotesRepositoryProvider)
-          .saveBody(widget.chapterId, value);
+          .read(localNotesRepositoryProvider)
+          .saveBody(widget.targetType, widget.targetId, value);
       if (mounted) setState(() => _dirty = false);
     });
   }
@@ -67,8 +90,9 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
       setState(() => _savingImage = true);
       final raw = await file.readAsBytes();
       final prepared = await _prepareImage(raw);
-      await ref.read(chapterNotesRepositoryProvider).addImage(
-            chapterId: widget.chapterId,
+      await ref.read(localNotesRepositoryProvider).addImage(
+            targetType: widget.targetType,
+            targetId: widget.targetId,
             bytes: prepared.bytes,
             mimeType: prepared.mimeType,
           );
@@ -115,7 +139,9 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final asyncNote = ref.watch(chapterNoteProvider(widget.chapterId));
+    final asyncNote = ref.watch(
+      localNoteProvider(NoteTarget(widget.targetType, widget.targetId)),
+    );
     final bundle = asyncNote.asData?.value;
     if (bundle != null) {
       _bindIfNeeded(bundle);
@@ -128,7 +154,7 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
     );
 
     return KeyedSubtree(
-      key: const Key('chapter-notes-panel'),
+      key: Key('$_keyPrefix-panel'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -136,7 +162,7 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
           const SizedBox(height: 16),
           Text(
             l10n.personalNotes,
-            key: const Key('chapter-notes-heading'),
+            key: Key('$_keyPrefix-heading'),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
             ),
@@ -148,7 +174,7 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
           ),
           const SizedBox(height: 10),
           TextField(
-            key: const Key('chapter-notes-field'),
+            key: Key('$_keyPrefix-field'),
             controller: _controller,
             minLines: 4,
             maxLines: 12,
@@ -171,7 +197,7 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
                   _NoteImageThumb(
                     bytes: Uint8List.fromList(img.bytes),
                     onDelete: () => ref
-                        .read(chapterNotesRepositoryProvider)
+                        .read(localNotesRepositoryProvider)
                         .deleteImage(img.id),
                     deleteLabel: l10n.deleteNoteImage,
                   ),
@@ -184,7 +210,7 @@ class _ChapterNotesPanelState extends ConsumerState<ChapterNotesPanel> {
               child: LinearProgressIndicator(),
             ),
           OutlinedButton.icon(
-            key: const Key('chapter-notes-add-image'),
+            key: Key('$_keyPrefix-add-image'),
             onPressed: _savingImage ? null : _confirmAddImage,
             icon: const Icon(Icons.add_photo_alternate_outlined),
             label: Text(l10n.addNoteImage),

@@ -6,6 +6,7 @@ import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/sources/category_labels.dart';
 import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
 class TechniqueDetailScreen extends ConsumerWidget {
@@ -93,6 +94,8 @@ class TechniqueDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              const SizedBox(height: 24),
+              LocalNotesPanel.technique(techniqueId: t.id),
             ],
           );
         },

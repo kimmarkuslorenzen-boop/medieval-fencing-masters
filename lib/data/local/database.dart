@@ -32,8 +32,8 @@ part 'database.g.dart';
     LocalSyncMeta,
     LocalTrainingSessions,
     LocalSessionEntries,
-    ChapterNotes,
-    ChapterNoteImages,
+    LocalNotes,
+    LocalNoteImages,
   ],
 )
 class HemaDatabase extends _$HemaDatabase {
@@ -44,7 +44,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -88,9 +88,55 @@ class HemaDatabase extends _$HemaDatabase {
             await m.createTable(images);
             await m.createTable(passageImages);
           }
-          if (from < 5) {
-            await m.createTable(chapterNotes);
-            await m.createTable(chapterNoteImages);
+          if (from < 5 && to < 6) {
+            // Only relevant if an intermediate schema-5 binary ever opened
+            // the database; current builds go straight to 6.
+            await customStatement(
+              "CREATE TABLE IF NOT EXISTS chapter_notes ("
+              "chapter_id TEXT NOT NULL PRIMARY KEY, "
+              "body TEXT NOT NULL DEFAULT '', "
+              "updated_at INTEGER NOT NULL);",
+            );
+            await customStatement(
+              "CREATE TABLE IF NOT EXISTS chapter_note_images ("
+              "id TEXT NOT NULL PRIMARY KEY, "
+              "chapter_id TEXT NOT NULL, "
+              "local_path TEXT NULL, "
+              "bytes BLOB NOT NULL, "
+              "mime_type TEXT NOT NULL DEFAULT 'image/jpeg', "
+              "sort_order INTEGER NOT NULL DEFAULT 0, "
+              "created_at INTEGER NOT NULL);",
+            );
+          }
+          if (from < 6) {
+            await m.createTable(localNotes);
+            await m.createTable(localNoteImages);
+            final existing = await customSelect(
+              "SELECT name FROM sqlite_master "
+              "WHERE type = 'table' AND name IN "
+              "('chapter_notes', 'chapter_note_images')",
+            ).get();
+            final names = {for (final row in existing) row.read<String>('name')};
+            if (names.contains('chapter_notes')) {
+              await customStatement(
+                "INSERT OR IGNORE INTO local_notes "
+                "(target_type, target_id, body, updated_at) "
+                "SELECT 'chapter', chapter_id, body, updated_at "
+                "FROM chapter_notes",
+              );
+            }
+            if (names.contains('chapter_note_images')) {
+              await customStatement(
+                "INSERT OR IGNORE INTO local_note_images "
+                "(id, target_type, target_id, local_path, bytes, mime_type, "
+                "sort_order, created_at) "
+                "SELECT id, 'chapter', chapter_id, local_path, bytes, "
+                "mime_type, sort_order, created_at "
+                "FROM chapter_note_images",
+              );
+            }
+            await customStatement('DROP TABLE IF EXISTS chapter_note_images');
+            await customStatement('DROP TABLE IF EXISTS chapter_notes');
           }
         },
       );

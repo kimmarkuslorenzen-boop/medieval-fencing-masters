@@ -9,7 +9,7 @@ import 'package:hema_app/data/sync/content_sync_service.dart';
 import 'package:hema_app/data/sync/training_merge.dart';
 import 'package:hema_app/data/sync/training_sync_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:hema_app/data/local/chapter_notes_repository.dart';
+import 'package:hema_app/data/local/local_notes_repository.dart';
 
 final appConfigProvider = Provider<AppConfig>((ref) {
   return AppConfig.fromEnvironment();
@@ -248,11 +248,11 @@ final searchResultsProvider = FutureProvider.family<SearchResults, String>((ref,
   return ref.watch(contentRepositoryProvider).search(query, lang: lang);
 });
 
-final chapterNotesRepositoryProvider = Provider<ChapterNotesRepository>((ref) {
-  return ChapterNotesRepository(ref.watch(hemaDatabaseProvider));
+final localNotesRepositoryProvider = Provider<LocalNotesRepository>((ref) {
+  return LocalNotesRepository(ref.watch(hemaDatabaseProvider));
 });
 
-final chapterNoteProvider =
-    StreamProvider.family<ChapterNoteBundle, String>((ref, chapterId) {
-  return ref.watch(chapterNotesRepositoryProvider).watch(chapterId);
+final localNoteProvider =
+    StreamProvider.family<LocalNoteBundle, NoteTarget>((ref, target) {
+  return ref.watch(localNotesRepositoryProvider).watch(target.type, target.id);
 });

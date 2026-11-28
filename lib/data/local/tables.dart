@@ -424,22 +424,25 @@ class PassageImages extends Table {
 }
 
 
-/// Local-only personal notes for a catalog chapter. Never synced to Supabase.
-class ChapterNotes extends Table {
-  TextColumn get chapterId => text()();
+/// Local-only personal notes for a catalog item (chapter or technique).
+/// Never synced to Supabase. Identified by [targetType] + [targetId].
+class LocalNotes extends Table {
+  TextColumn get targetType => text()();
+  TextColumn get targetId => text()();
   TextColumn get body => text().withDefault(const Constant(''))();
   DateTimeColumn get updatedAt => dateTime()();
 
   @override
-  Set<Column<Object>> get primaryKey => {chapterId};
+  Set<Column<Object>> get primaryKey => {targetType, targetId};
 }
 
-/// Local-only images attached to a chapter note. Bytes live in SQLite so
+/// Local-only images attached to a personal note. Bytes live in SQLite so
 /// they survive on every platform; a documents-folder copy is optional on
 /// native builds.
-class ChapterNoteImages extends Table {
+class LocalNoteImages extends Table {
   TextColumn get id => text()();
-  TextColumn get chapterId => text()();
+  TextColumn get targetType => text()();
+  TextColumn get targetId => text()();
   TextColumn get localPath => text().nullable()();
   BlobColumn get bytes => blob()();
   TextColumn get mimeType => text().withDefault(const Constant('image/jpeg'))();
