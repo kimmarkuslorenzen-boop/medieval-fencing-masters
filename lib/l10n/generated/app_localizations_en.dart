@@ -113,10 +113,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanLinksTitle => 'Digitized copies';
 
   @override
-  String get aiGenerated => 'AI-generated';
+  String get aiGenerated => '(AI generated)';
 
   @override
-  String get aiUnreviewed => 'AI-generated / unreviewed';
+  String get aiUnreviewed => '(AI generated)';
 
   @override
   String get originalName => 'Historical name';

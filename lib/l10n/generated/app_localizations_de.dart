@@ -114,10 +114,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scanLinksTitle => 'Digitalisate';
 
   @override
-  String get aiGenerated => 'KI-generiert';
+  String get aiGenerated => '(KI-generiert)';
 
   @override
-  String get aiUnreviewed => 'KI-generiert / ungeprüft';
+  String get aiUnreviewed => '(KI-generiert)';
 
   @override
   String get originalName => 'Historischer Name';

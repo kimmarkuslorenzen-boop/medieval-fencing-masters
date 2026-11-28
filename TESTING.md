@@ -6,22 +6,22 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://serene-robin-hkk8n.ship.place/**
+**https://defiant-stick-9czdn.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Freitag, 4. Dezember 2026, 20:44 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Samstag, 5. Dezember 2026, 11:38 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
 
 Bitte prüfe mindestens:
 
 1. App startet, nach dem Sync erscheinen die **Meister**. Bei Hans Talhoffer steht das Datum **fl. 1433–1467**.
 2. Alle drei Tabs: **Meister**, **Quellen / Techniken**, **Training** (Training zeigt „kommt bald“; der Login ist aus der Hauptnavigation ausgeblendet).
-3. Einen Meister öffnen (Talhoffer oder Meyer): Biografie und darunter direkt die **Kapitel** (bei mehreren Werken mit Werktitel als Abschnittskopf; keine eigene Works-Ebene mehr). Ein Kapitel öffnen, z. B. Meyer **Langschwert / Huten / Ochs**, **Pflug**, **Tag**, **Langort** oder **Kronhau**: pro Passage die Folio-Angabe als Kopf sowie getrennte Blöcke **Originaltext (Transkription)** und **Moderne Übersetzung**. Bei vorhandener Übersetzung steht das Label **KI-generiert / ungeprüft** direkt unter der Überschrift; fehlt sie, steht **Übersetzung folgt**. Die frühere Box „Historische Quellen“ (Archivnamen oben) ist entfernt; Autor/Quelle **Wiktenauer** bleibt im Lizenzhinweis.
+3. Einen Meister öffnen (Talhoffer oder Meyer): Biografie und darunter direkt die **Kapitel** (bei mehreren Werken mit Werktitel als Abschnittskopf; keine eigene Works-Ebene mehr). Ein Kapitel öffnen, z. B. Meyer **Langschwert / Huten / Ochs**, **Pflug**, **Tag**, **Langort** oder **Kronhau**: pro Passage die Folio-Angabe als Kopf sowie getrennte Blöcke **Originaltext (Transkription)** und **Moderne Übersetzung**. Bei vorhandener Übersetzung steht das Label **(KI-generiert)** / **(AI generated)** direkt unter der Überschrift; fehlt sie, steht **Übersetzung folgt**. Die frühere Box „Historische Quellen“ (Archivnamen oben) ist entfernt; Autor/Quelle **Wiktenauer** bleibt im Lizenzhinweis.
 4. Bei Meyer-Ochs erscheinen nach der Passage die Holzschnitt-Tafeln (Figur B) mit sichtbarer, verlinkter Quelle und Lizenz ("Bild: Scan der ..., gemeinfrei"). Antippen öffnet die Vollbild-/Zoom-Ansicht. Weitere Tafeln: Langort Figur A, Einhorn Figur E, Zwerchhau/Windhau Figur H, Tag Figur C.
 5. Der Lizenzhinweis ist als Klartext formuliert (z. B. „Text: Transkription von …, frei nutzbar mit Namensnennung (CC BY 4.0)“) und hat ein Info-Icon **Was bedeutet das?**.
 6. Oben rechts **DE | EN** umschalten; die Übersetzung folgt der App-Sprache (wo noch keine Übersetzung vorliegt, steht „Übersetzung folgt“ / „Translation forthcoming“).
 7. Die Suche unter **Meister** (Suchfeld) liefert Treffer, z. B. nach „Talhoffer“.
-8. Eine Technik öffnen; der Lizenzhinweis sowie ggf. **KI-generiert / ungeprüft** müssen sichtbar sein.
+8. Eine Technik öffnen; der Lizenzhinweis sowie ggf. **(KI-generiert)** / **(AI generated)** müssen sichtbar sein.
 9. Unter **Quellen / Techniken** heißt der obere Bereich **Techniken** / **Technics**. Es erscheint die durchsuchbare Technikenliste (ohne Works-Liste). Der untere Tab bleibt **Quellen / Techniken** / **Sources / Techniques**.
 10. Ein Kapitel öffnen (Meyer, Talhoffer oder Liechtenauer): Originaltext muss auf dem Pergament-Hintergrund in Hell- und Dunkelmodus dunkel und gut lesbar sein. Ganz unten, nach Text, Übersetzungen und ggf. Bild, steht das Feld **Eigene Notizen** / **Personal notes** (Text bleibt lokal auf dem Gerät; Bilder in der Android-App).
 11. Talhoffer, **Zettel vom langen Schwert**: eigene Kapitel an den roten Rubriken, darunter **Daz ist von dem schaittler Die ussrichtung**, **von den vier leger** und **von den vir versetzen**.

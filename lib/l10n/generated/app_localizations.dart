@@ -299,13 +299,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiGenerated.
   ///
   /// In en, this message translates to:
-  /// **'AI-generated'**
+  /// **'(AI generated)'**
   String get aiGenerated;
 
   /// No description provided for @aiUnreviewed.
   ///
   /// In en, this message translates to:
-  /// **'AI-generated / unreviewed'**
+  /// **'(AI generated)'**
   String get aiUnreviewed;
 
   /// No description provided for @originalName.

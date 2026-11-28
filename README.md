@@ -123,7 +123,7 @@ und nutzereigene Tabellen.
 **Pflichtregeln in der UI.** Jeder Datensatz zeigt Quelle und Lizenz
 (`AttributionWidget`: Urheber, Lizenz, Link). KI-/redaktionelle Texte
 mit `is_ai_generated` oder `review_status = unreviewed` tragen den
-sichtbaren Hinweis „KI-generiert / ungeprüft“.
+sichtbaren Hinweis „(KI-generiert)“.
 
 **Training.** Einheiten entstehen lokal in Drift und funktionieren
 offline. Eine Synchronisation nach `training_sessions` ist vorbereitet

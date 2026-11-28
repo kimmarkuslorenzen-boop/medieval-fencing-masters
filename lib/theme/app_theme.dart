@@ -6,6 +6,8 @@ abstract final class AppTheme {
   static const Color forest = Color(0xFF2C4A3E);
   static const Color parchment = Color(0xFFF6F0E4);
   static const Color rust = Color(0xFF8A3B2A);
+  /// Discreet yellow fill for the AI-generated label in both themes.
+  static const Color aiLabelFill = Color(0xFFFFF6D5);
 
   /// Ink color that stays readable on a filled panel in both themes.
   /// Light fills such as parchment always get dark ink, even in dark mode.

@@ -49,7 +49,7 @@ void main() {
     expect(find.text('Item merck den Zornhauw.'), findsOneWidget);
     expect(find.text('Merke den Zornhau.'), findsOneWidget);
     expect(find.byKey(const Key('ai-generated-label')), findsOneWidget);
-    expect(find.text('KI-generiert / ungeprüft'), findsOneWidget);
+    expect(find.text('(KI-generiert)'), findsOneWidget);
 
     final heading = tester.widget<Text>(
       find.byKey(const Key('passage-transcription-heading')),

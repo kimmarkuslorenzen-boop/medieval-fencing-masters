@@ -3,6 +3,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/theme/app_theme.dart';
 
 /// Visible marker for editorial/AI wording that has not been reviewed.
+/// Display-only: review_status in the database is left unchanged.
 class AiGeneratedLabel extends StatelessWidget {
   const AiGeneratedLabel({
     super.key,
@@ -21,28 +22,30 @@ class AiGeneratedLabel extends StatelessWidget {
     return status == 'unreviewed';
   }
 
-  String text(AppLocalizations l10n) {
-    final status = reviewStatus?.toLowerCase();
-    if (isAiGenerated && status == 'unreviewed') return l10n.aiUnreviewed;
-    if (customLabel != null && customLabel!.isNotEmpty) return customLabel!;
-    if (isAiGenerated) return l10n.aiGenerated;
-    if (status == 'unreviewed') return l10n.aiUnreviewed;
-    return l10n.aiGenerated;
-  }
+  /// Always the short parenthesized label. Catalog custom labels and the
+  /// unreviewed status stay in the data model but are not shown in the chip.
+  String text(AppLocalizations l10n) => l10n.aiGenerated;
 
   @override
   Widget build(BuildContext context) {
     if (!visible) return const SizedBox.shrink(key: Key('ai-label-hidden'));
     final l10n = AppLocalizations.of(context);
-    return Chip(
+    return DecoratedBox(
       key: const Key('ai-generated-label'),
-      visualDensity: VisualDensity.compact,
-      backgroundColor: AppTheme.rust.withValues(alpha: 0.15),
-      side: const BorderSide(color: AppTheme.rust),
-      avatar: const Icon(Icons.warning_amber_rounded, size: 16, color: AppTheme.rust),
-      label: Text(
-        text(l10n),
-        style: const TextStyle(color: AppTheme.rust, fontWeight: FontWeight.w600),
+      decoration: BoxDecoration(
+        color: AppTheme.aiLabelFill,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Text(
+          text(l10n),
+          style: const TextStyle(
+            color: AppTheme.ink,
+            fontWeight: FontWeight.w600,
+            height: 1.2,
+          ),
+        ),
       ),
     );
   }
