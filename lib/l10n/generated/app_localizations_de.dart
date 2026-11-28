@@ -502,4 +502,116 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bookLocation => 'Buchstelle';
+
+  @override
+  String get ownSourceBadge => 'Eigene Quelle';
+
+  @override
+  String get ownSourceAttribution =>
+      'Quelle: Eigene Quelle (Nutzer) – von dir erfasst, nur lokal auf diesem Gerät gespeichert.';
+
+  @override
+  String get ownSourcesSection => 'Eigene Kapitel';
+
+  @override
+  String get addOwnChapter => 'Eigenes Kapitel anlegen';
+
+  @override
+  String get newOwnChapterTitle => 'Neues eigenes Kapitel';
+
+  @override
+  String get editOwnChapterTitle => 'Eigenes Kapitel bearbeiten';
+
+  @override
+  String get editAction => 'Bearbeiten';
+
+  @override
+  String get deleteAction => 'Löschen';
+
+  @override
+  String get renameAction => 'Umbenennen';
+
+  @override
+  String get ownMasterField => 'Meister';
+
+  @override
+  String get newMasterOption => 'Neuer Meister …';
+
+  @override
+  String get newMasterNameField => 'Name des neuen Meisters';
+
+  @override
+  String get parentChapterField => 'Elternkapitel (optional)';
+
+  @override
+  String get noParentOption => 'Keins (oberste Ebene)';
+
+  @override
+  String get chapterTitleField => 'Kapiteltitel';
+
+  @override
+  String get originalTextField => 'Originaltext';
+
+  @override
+  String get transcriptionField => 'Transkription';
+
+  @override
+  String get translationField => 'Moderne Übersetzung / Interpretation';
+
+  @override
+  String get imagesField => 'Bilder';
+
+  @override
+  String get requiredField => 'Pflichtfeld';
+
+  @override
+  String get originalTextTitle => 'Originaltext';
+
+  @override
+  String get deleteOwnChapterConfirm =>
+      'Dieses eigene Kapitel samt Bildern und Notizen löschen? Unterkapitel rücken eine Ebene nach oben.';
+
+  @override
+  String get deleteOwnMasterConfirm =>
+      'Diesen eigenen Meister und alle seine eigenen Kapitel löschen?';
+
+  @override
+  String get ownChapterSaved => 'Eigenes Kapitel gespeichert';
+
+  @override
+  String get ownChapterDeleted => 'Eigenes Kapitel gelöscht';
+
+  @override
+  String get exportOwnSources => 'Eigene Kapitel exportieren (JSON)';
+
+  @override
+  String get shareOwnSources => 'Eigene Kapitel teilen (JSON)';
+
+  @override
+  String get importOwnSources => 'Eigene Kapitel importieren (JSON)';
+
+  @override
+  String get nothingToExport =>
+      'Noch keine eigenen Kapitel oder Meister vorhanden.';
+
+  @override
+  String exportDone(int masters, int chapters) {
+    return 'Export erstellt: $masters Meister, $chapters Kapitel';
+  }
+
+  @override
+  String importDone(int added, int updated, int skipped) {
+    return 'Import: $added neu, $updated aktualisiert, $skipped übersprungen';
+  }
+
+  @override
+  String importFailed(String error) {
+    return 'Import fehlgeschlagen: $error';
+  }
+
+  @override
+  String get moreActions => 'Weitere Aktionen';
+
+  @override
+  String get emptyOwnChapter => 'Noch kein Text erfasst.';
 }

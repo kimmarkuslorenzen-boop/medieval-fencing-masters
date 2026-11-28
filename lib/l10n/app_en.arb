@@ -90,7 +90,9 @@
   "techniquesSection": "Techniques",
   "seeAll": "See all",
   "seeAllTechniques": "See all techniques",
-  "@seeAllTechniques": { "description": "Prominent button under the techniques preview on the Sources hub" },
+  "@seeAllTechniques": {
+    "description": "Prominent button under the techniques preview on the Sources hub"
+  },
   "categoryHau": "Cut (Hau)",
   "categoryStueck": "Piece (Stück)",
   "categoryLeger": "Guard (Leger)",
@@ -161,7 +163,7 @@
   "subchaptersTitle": "Subchapters",
   "languageToggle": "Language",
   "mastersSection": "Masters",
-  "chaptersSection": "Chapters"  ,
+  "chaptersSection": "Chapters",
   "attrWhatDoesItMean": "What does this mean?",
   "attrInfoBody": "These notes say where a text or image comes from and what you may do with it.\n\nPublic domain means the work is no longer under copyright and may be used freely.\n\nAttribution (e.g. CC BY 4.0) means you may use the text but must credit the named person or source.\n\nShareAlike (CC BY-SA) additionally means that adaptations must be released under the same licence.\n\nA link leads to the licence and to the original source.",
   "attrOpenLicense": "Open licence text",
@@ -169,54 +171,88 @@
   "attrPlainTranscriptionBy": "Text: Transcription by {author} ({source}), free to use with attribution ({license})",
   "@attrPlainTranscriptionBy": {
     "placeholders": {
-      "author": {"type": "String"},
-      "source": {"type": "String"},
-      "license": {"type": "String"}
+      "author": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      }
     }
   },
   "attrPlainTranscriptionShareAlike": "Text: Information from {author} ({source}), free to use with attribution and sharing under the same terms ({license})",
   "@attrPlainTranscriptionShareAlike": {
     "placeholders": {
-      "author": {"type": "String"},
-      "source": {"type": "String"},
-      "license": {"type": "String"}
+      "author": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      }
     }
   },
   "attrPlainTranscriptionPublicDomain": "Text: Transcription by {author} ({source}), public domain ({license})",
   "@attrPlainTranscriptionPublicDomain": {
     "placeholders": {
-      "author": {"type": "String"},
-      "source": {"type": "String"},
-      "license": {"type": "String"}
+      "author": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      }
     }
   },
   "attrPlainImagePublicDomain": "Image: Scan from {archive}, public domain",
   "@attrPlainImagePublicDomain": {
     "placeholders": {
-      "archive": {"type": "String"}
+      "archive": {
+        "type": "String"
+      }
     }
   },
   "attrPlainImagePublicDomainLicense": "Image: Scan from {archive}, public domain ({license})",
   "@attrPlainImagePublicDomainLicense": {
     "placeholders": {
-      "archive": {"type": "String"},
-      "license": {"type": "String"}
+      "archive": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      }
     }
   },
   "attrPlainEditorialTranslation": "Translation: modern wording, AI-generated and unreviewed; not a historical source.",
   "attrPlainGeneric": "{kind}: {author} ({source}), licence {license}",
   "@attrPlainGeneric": {
     "placeholders": {
-      "kind": {"type": "String"},
-      "author": {"type": "String"},
-      "source": {"type": "String"},
-      "license": {"type": "String"}
+      "kind": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      }
     }
   },
   "figureLabel": "Figure {letter}",
   "@figureLabel": {
     "placeholders": {
-      "letter": {"type": "String"}
+      "letter": {
+        "type": "String"
+      }
     }
   },
   "imageAssignmentUncertain": "Assignment uncertain",
@@ -233,5 +269,69 @@
   "deleteNoteImage": "Remove image",
   "notesSavedLocally": "Saved on this device",
   "openChapter": "Open chapter",
-  "bookLocation": "Book passage"
+  "bookLocation": "Book passage",
+  "ownSourceBadge": "Own source",
+  "ownSourceAttribution": "Source: Own source (user) – entered by you, stored locally on this device only.",
+  "ownSourcesSection": "Own chapters",
+  "addOwnChapter": "Add own chapter",
+  "newOwnChapterTitle": "New own chapter",
+  "editOwnChapterTitle": "Edit own chapter",
+  "editAction": "Edit",
+  "deleteAction": "Delete",
+  "renameAction": "Rename",
+  "ownMasterField": "Master",
+  "newMasterOption": "New master …",
+  "newMasterNameField": "Name of the new master",
+  "parentChapterField": "Parent chapter (optional)",
+  "noParentOption": "None (top level)",
+  "chapterTitleField": "Chapter title",
+  "originalTextField": "Original text",
+  "transcriptionField": "Transcription",
+  "translationField": "Modern translation / interpretation",
+  "imagesField": "Images",
+  "requiredField": "Required",
+  "originalTextTitle": "Original text",
+  "deleteOwnChapterConfirm": "Delete this own chapter with its images and notes? Sub-chapters move up one level.",
+  "deleteOwnMasterConfirm": "Delete this own master and all of its own chapters?",
+  "ownChapterSaved": "Own chapter saved",
+  "ownChapterDeleted": "Own chapter deleted",
+  "exportOwnSources": "Export own chapters (JSON)",
+  "shareOwnSources": "Share own chapters (JSON)",
+  "importOwnSources": "Import own chapters (JSON)",
+  "nothingToExport": "No own chapters or masters yet.",
+  "exportDone": "Export created: {masters} masters, {chapters} chapters",
+  "@exportDone": {
+    "placeholders": {
+      "masters": {
+        "type": "int"
+      },
+      "chapters": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "Import: {added} new, {updated} updated, {skipped} skipped",
+  "@importDone": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "Import failed: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "emptyOwnChapter": "No text entered yet."
 }

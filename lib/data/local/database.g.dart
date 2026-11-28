@@ -16864,6 +16864,1393 @@ class LocalNoteImagesCompanion extends UpdateCompanion<LocalNoteImage> {
   }
 }
 
+class $UserMastersTable extends UserMasters
+    with TableInfo<$UserMastersTable, UserMaster> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserMastersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bioMeta = const VerificationMeta('bio');
+  @override
+  late final GeneratedColumn<String> bio = GeneratedColumn<String>(
+    'bio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, bio, createdAt, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_masters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserMaster> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('bio')) {
+      context.handle(
+        _bioMeta,
+        bio.isAcceptableOrUnknown(data['bio']!, _bioMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserMaster map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserMaster(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      bio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bio'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UserMastersTable createAlias(String alias) {
+    return $UserMastersTable(attachedDatabase, alias);
+  }
+}
+
+class UserMaster extends DataClass implements Insertable<UserMaster> {
+  final String id;
+  final String name;
+  final String? bio;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const UserMaster({
+    required this.id,
+    required this.name,
+    this.bio,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || bio != null) {
+      map['bio'] = Variable<String>(bio);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  UserMastersCompanion toCompanion(bool nullToAbsent) {
+    return UserMastersCompanion(
+      id: Value(id),
+      name: Value(name),
+      bio: bio == null && nullToAbsent ? const Value.absent() : Value(bio),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UserMaster.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserMaster(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      bio: serializer.fromJson<String?>(json['bio']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'bio': serializer.toJson<String?>(bio),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  UserMaster copyWith({
+    String? id,
+    String? name,
+    Value<String?> bio = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => UserMaster(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    bio: bio.present ? bio.value : this.bio,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  UserMaster copyWithCompanion(UserMastersCompanion data) {
+    return UserMaster(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      bio: data.bio.present ? data.bio.value : this.bio,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserMaster(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('bio: $bio, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, bio, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserMaster &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.bio == this.bio &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UserMastersCompanion extends UpdateCompanion<UserMaster> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> bio;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const UserMastersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.bio = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserMastersCompanion.insert({
+    required String id,
+    required String name,
+    this.bio = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<UserMaster> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? bio,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (bio != null) 'bio': bio,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserMastersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? bio,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return UserMastersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      bio: bio ?? this.bio,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (bio.present) {
+      map['bio'] = Variable<String>(bio.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserMastersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('bio: $bio, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserChaptersTable extends UserChapters
+    with TableInfo<$UserChaptersTable, UserChapter> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserChaptersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _masterIdMeta = const VerificationMeta(
+    'masterId',
+  );
+  @override
+  late final GeneratedColumn<String> masterId = GeneratedColumn<String>(
+    'master_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalTextMeta = const VerificationMeta(
+    'originalText',
+  );
+  @override
+  late final GeneratedColumn<String> originalText = GeneratedColumn<String>(
+    'original_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _transcriptionMeta = const VerificationMeta(
+    'transcription',
+  );
+  @override
+  late final GeneratedColumn<String> transcription = GeneratedColumn<String>(
+    'transcription',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _translationMeta = const VerificationMeta(
+    'translation',
+  );
+  @override
+  late final GeneratedColumn<String> translation = GeneratedColumn<String>(
+    'translation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    masterId,
+    parentId,
+    sortOrder,
+    title,
+    originalText,
+    transcription,
+    translation,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_chapters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserChapter> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('master_id')) {
+      context.handle(
+        _masterIdMeta,
+        masterId.isAcceptableOrUnknown(data['master_id']!, _masterIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_masterIdMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('original_text')) {
+      context.handle(
+        _originalTextMeta,
+        originalText.isAcceptableOrUnknown(
+          data['original_text']!,
+          _originalTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('transcription')) {
+      context.handle(
+        _transcriptionMeta,
+        transcription.isAcceptableOrUnknown(
+          data['transcription']!,
+          _transcriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('translation')) {
+      context.handle(
+        _translationMeta,
+        translation.isAcceptableOrUnknown(
+          data['translation']!,
+          _translationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserChapter map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserChapter(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      masterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}master_id'],
+      )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_id'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      originalText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}original_text'],
+      ),
+      transcription: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transcription'],
+      ),
+      translation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translation'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UserChaptersTable createAlias(String alias) {
+    return $UserChaptersTable(attachedDatabase, alias);
+  }
+}
+
+class UserChapter extends DataClass implements Insertable<UserChapter> {
+  final String id;
+  final String masterId;
+  final String? parentId;
+  final int sortOrder;
+  final String title;
+  final String? originalText;
+  final String? transcription;
+  final String? translation;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const UserChapter({
+    required this.id,
+    required this.masterId,
+    this.parentId,
+    required this.sortOrder,
+    required this.title,
+    this.originalText,
+    this.transcription,
+    this.translation,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['master_id'] = Variable<String>(masterId);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || originalText != null) {
+      map['original_text'] = Variable<String>(originalText);
+    }
+    if (!nullToAbsent || transcription != null) {
+      map['transcription'] = Variable<String>(transcription);
+    }
+    if (!nullToAbsent || translation != null) {
+      map['translation'] = Variable<String>(translation);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  UserChaptersCompanion toCompanion(bool nullToAbsent) {
+    return UserChaptersCompanion(
+      id: Value(id),
+      masterId: Value(masterId),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      sortOrder: Value(sortOrder),
+      title: Value(title),
+      originalText: originalText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originalText),
+      transcription: transcription == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transcription),
+      translation: translation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(translation),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UserChapter.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserChapter(
+      id: serializer.fromJson<String>(json['id']),
+      masterId: serializer.fromJson<String>(json['masterId']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      title: serializer.fromJson<String>(json['title']),
+      originalText: serializer.fromJson<String?>(json['originalText']),
+      transcription: serializer.fromJson<String?>(json['transcription']),
+      translation: serializer.fromJson<String?>(json['translation']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'masterId': serializer.toJson<String>(masterId),
+      'parentId': serializer.toJson<String?>(parentId),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'title': serializer.toJson<String>(title),
+      'originalText': serializer.toJson<String?>(originalText),
+      'transcription': serializer.toJson<String?>(transcription),
+      'translation': serializer.toJson<String?>(translation),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  UserChapter copyWith({
+    String? id,
+    String? masterId,
+    Value<String?> parentId = const Value.absent(),
+    int? sortOrder,
+    String? title,
+    Value<String?> originalText = const Value.absent(),
+    Value<String?> transcription = const Value.absent(),
+    Value<String?> translation = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => UserChapter(
+    id: id ?? this.id,
+    masterId: masterId ?? this.masterId,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    sortOrder: sortOrder ?? this.sortOrder,
+    title: title ?? this.title,
+    originalText: originalText.present ? originalText.value : this.originalText,
+    transcription: transcription.present
+        ? transcription.value
+        : this.transcription,
+    translation: translation.present ? translation.value : this.translation,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  UserChapter copyWithCompanion(UserChaptersCompanion data) {
+    return UserChapter(
+      id: data.id.present ? data.id.value : this.id,
+      masterId: data.masterId.present ? data.masterId.value : this.masterId,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      title: data.title.present ? data.title.value : this.title,
+      originalText: data.originalText.present
+          ? data.originalText.value
+          : this.originalText,
+      transcription: data.transcription.present
+          ? data.transcription.value
+          : this.transcription,
+      translation: data.translation.present
+          ? data.translation.value
+          : this.translation,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserChapter(')
+          ..write('id: $id, ')
+          ..write('masterId: $masterId, ')
+          ..write('parentId: $parentId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('title: $title, ')
+          ..write('originalText: $originalText, ')
+          ..write('transcription: $transcription, ')
+          ..write('translation: $translation, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    masterId,
+    parentId,
+    sortOrder,
+    title,
+    originalText,
+    transcription,
+    translation,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserChapter &&
+          other.id == this.id &&
+          other.masterId == this.masterId &&
+          other.parentId == this.parentId &&
+          other.sortOrder == this.sortOrder &&
+          other.title == this.title &&
+          other.originalText == this.originalText &&
+          other.transcription == this.transcription &&
+          other.translation == this.translation &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UserChaptersCompanion extends UpdateCompanion<UserChapter> {
+  final Value<String> id;
+  final Value<String> masterId;
+  final Value<String?> parentId;
+  final Value<int> sortOrder;
+  final Value<String> title;
+  final Value<String?> originalText;
+  final Value<String?> transcription;
+  final Value<String?> translation;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const UserChaptersCompanion({
+    this.id = const Value.absent(),
+    this.masterId = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.title = const Value.absent(),
+    this.originalText = const Value.absent(),
+    this.transcription = const Value.absent(),
+    this.translation = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserChaptersCompanion.insert({
+    required String id,
+    required String masterId,
+    this.parentId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required String title,
+    this.originalText = const Value.absent(),
+    this.transcription = const Value.absent(),
+    this.translation = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       masterId = Value(masterId),
+       title = Value(title),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<UserChapter> custom({
+    Expression<String>? id,
+    Expression<String>? masterId,
+    Expression<String>? parentId,
+    Expression<int>? sortOrder,
+    Expression<String>? title,
+    Expression<String>? originalText,
+    Expression<String>? transcription,
+    Expression<String>? translation,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (masterId != null) 'master_id': masterId,
+      if (parentId != null) 'parent_id': parentId,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (title != null) 'title': title,
+      if (originalText != null) 'original_text': originalText,
+      if (transcription != null) 'transcription': transcription,
+      if (translation != null) 'translation': translation,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserChaptersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? masterId,
+    Value<String?>? parentId,
+    Value<int>? sortOrder,
+    Value<String>? title,
+    Value<String?>? originalText,
+    Value<String?>? transcription,
+    Value<String?>? translation,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return UserChaptersCompanion(
+      id: id ?? this.id,
+      masterId: masterId ?? this.masterId,
+      parentId: parentId ?? this.parentId,
+      sortOrder: sortOrder ?? this.sortOrder,
+      title: title ?? this.title,
+      originalText: originalText ?? this.originalText,
+      transcription: transcription ?? this.transcription,
+      translation: translation ?? this.translation,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (masterId.present) {
+      map['master_id'] = Variable<String>(masterId.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (originalText.present) {
+      map['original_text'] = Variable<String>(originalText.value);
+    }
+    if (transcription.present) {
+      map['transcription'] = Variable<String>(transcription.value);
+    }
+    if (translation.present) {
+      map['translation'] = Variable<String>(translation.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserChaptersCompanion(')
+          ..write('id: $id, ')
+          ..write('masterId: $masterId, ')
+          ..write('parentId: $parentId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('title: $title, ')
+          ..write('originalText: $originalText, ')
+          ..write('transcription: $transcription, ')
+          ..write('translation: $translation, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserChapterImagesTable extends UserChapterImages
+    with TableInfo<$UserChapterImagesTable, UserChapterImage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserChapterImagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chapterIdMeta = const VerificationMeta(
+    'chapterId',
+  );
+  @override
+  late final GeneratedColumn<String> chapterId = GeneratedColumn<String>(
+    'chapter_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('image/jpeg'),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    chapterId,
+    bytes,
+    mimeType,
+    sortOrder,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_chapter_images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserChapterImage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('chapter_id')) {
+      context.handle(
+        _chapterIdMeta,
+        chapterId.isAcceptableOrUnknown(data['chapter_id']!, _chapterIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chapterIdMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserChapterImage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserChapterImage(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      chapterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UserChapterImagesTable createAlias(String alias) {
+    return $UserChapterImagesTable(attachedDatabase, alias);
+  }
+}
+
+class UserChapterImage extends DataClass
+    implements Insertable<UserChapterImage> {
+  final String id;
+  final String chapterId;
+  final Uint8List bytes;
+  final String mimeType;
+  final int sortOrder;
+  final DateTime createdAt;
+  const UserChapterImage({
+    required this.id,
+    required this.chapterId,
+    required this.bytes,
+    required this.mimeType,
+    required this.sortOrder,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['chapter_id'] = Variable<String>(chapterId);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    map['mime_type'] = Variable<String>(mimeType);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  UserChapterImagesCompanion toCompanion(bool nullToAbsent) {
+    return UserChapterImagesCompanion(
+      id: Value(id),
+      chapterId: Value(chapterId),
+      bytes: Value(bytes),
+      mimeType: Value(mimeType),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory UserChapterImage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserChapterImage(
+      id: serializer.fromJson<String>(json['id']),
+      chapterId: serializer.fromJson<String>(json['chapterId']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+      mimeType: serializer.fromJson<String>(json['mimeType']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'chapterId': serializer.toJson<String>(chapterId),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+      'mimeType': serializer.toJson<String>(mimeType),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  UserChapterImage copyWith({
+    String? id,
+    String? chapterId,
+    Uint8List? bytes,
+    String? mimeType,
+    int? sortOrder,
+    DateTime? createdAt,
+  }) => UserChapterImage(
+    id: id ?? this.id,
+    chapterId: chapterId ?? this.chapterId,
+    bytes: bytes ?? this.bytes,
+    mimeType: mimeType ?? this.mimeType,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  UserChapterImage copyWithCompanion(UserChapterImagesCompanion data) {
+    return UserChapterImage(
+      id: data.id.present ? data.id.value : this.id,
+      chapterId: data.chapterId.present ? data.chapterId.value : this.chapterId,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserChapterImage(')
+          ..write('id: $id, ')
+          ..write('chapterId: $chapterId, ')
+          ..write('bytes: $bytes, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    chapterId,
+    $driftBlobEquality.hash(bytes),
+    mimeType,
+    sortOrder,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserChapterImage &&
+          other.id == this.id &&
+          other.chapterId == this.chapterId &&
+          $driftBlobEquality.equals(other.bytes, this.bytes) &&
+          other.mimeType == this.mimeType &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt);
+}
+
+class UserChapterImagesCompanion extends UpdateCompanion<UserChapterImage> {
+  final Value<String> id;
+  final Value<String> chapterId;
+  final Value<Uint8List> bytes;
+  final Value<String> mimeType;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const UserChapterImagesCompanion({
+    this.id = const Value.absent(),
+    this.chapterId = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserChapterImagesCompanion.insert({
+    required String id,
+    required String chapterId,
+    required Uint8List bytes,
+    this.mimeType = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       chapterId = Value(chapterId),
+       bytes = Value(bytes),
+       createdAt = Value(createdAt);
+  static Insertable<UserChapterImage> custom({
+    Expression<String>? id,
+    Expression<String>? chapterId,
+    Expression<Uint8List>? bytes,
+    Expression<String>? mimeType,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (chapterId != null) 'chapter_id': chapterId,
+      if (bytes != null) 'bytes': bytes,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserChapterImagesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? chapterId,
+    Value<Uint8List>? bytes,
+    Value<String>? mimeType,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return UserChapterImagesCompanion(
+      id: id ?? this.id,
+      chapterId: chapterId ?? this.chapterId,
+      bytes: bytes ?? this.bytes,
+      mimeType: mimeType ?? this.mimeType,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (chapterId.present) {
+      map['chapter_id'] = Variable<String>(chapterId.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserChapterImagesCompanion(')
+          ..write('id: $id, ')
+          ..write('chapterId: $chapterId, ')
+          ..write('bytes: $bytes, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HemaDatabase extends GeneratedDatabase {
   _$HemaDatabase(QueryExecutor e) : super(e);
   $HemaDatabaseManager get managers => $HemaDatabaseManager(this);
@@ -16910,6 +18297,10 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
   late final $LocalNoteImagesTable localNoteImages = $LocalNoteImagesTable(
     this,
   );
+  late final $UserMastersTable userMasters = $UserMastersTable(this);
+  late final $UserChaptersTable userChapters = $UserChaptersTable(this);
+  late final $UserChapterImagesTable userChapterImages =
+      $UserChapterImagesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -16942,6 +18333,9 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
     localSessionEntries,
     localNotes,
     localNoteImages,
+    userMasters,
+    userChapters,
+    userChapterImages,
   ];
 }
 
@@ -25466,6 +26860,766 @@ typedef $$LocalNoteImagesTableProcessedTableManager =
       LocalNoteImage,
       PrefetchHooks Function()
     >;
+typedef $$UserMastersTableCreateCompanionBuilder =
+    UserMastersCompanion Function({
+      required String id,
+      required String name,
+      Value<String?> bio,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$UserMastersTableUpdateCompanionBuilder =
+    UserMastersCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String?> bio,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$UserMastersTableFilterComposer
+    extends Composer<_$HemaDatabase, $UserMastersTable> {
+  $$UserMastersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserMastersTableOrderingComposer
+    extends Composer<_$HemaDatabase, $UserMastersTable> {
+  $$UserMastersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserMastersTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $UserMastersTable> {
+  $$UserMastersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get bio =>
+      $composableBuilder(column: $table.bio, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$UserMastersTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $UserMastersTable,
+          UserMaster,
+          $$UserMastersTableFilterComposer,
+          $$UserMastersTableOrderingComposer,
+          $$UserMastersTableAnnotationComposer,
+          $$UserMastersTableCreateCompanionBuilder,
+          $$UserMastersTableUpdateCompanionBuilder,
+          (
+            UserMaster,
+            BaseReferences<_$HemaDatabase, $UserMastersTable, UserMaster>,
+          ),
+          UserMaster,
+          PrefetchHooks Function()
+        > {
+  $$UserMastersTableTableManager(_$HemaDatabase db, $UserMastersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserMastersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserMastersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserMastersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> bio = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserMastersCompanion(
+                id: id,
+                name: name,
+                bio: bio,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> bio = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => UserMastersCompanion.insert(
+                id: id,
+                name: name,
+                bio: bio,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserMastersTable, UserMaster>(table),
+                  BaseReferences<_$HemaDatabase, $UserMastersTable, UserMaster>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserMastersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $UserMastersTable,
+      UserMaster,
+      $$UserMastersTableFilterComposer,
+      $$UserMastersTableOrderingComposer,
+      $$UserMastersTableAnnotationComposer,
+      $$UserMastersTableCreateCompanionBuilder,
+      $$UserMastersTableUpdateCompanionBuilder,
+      (
+        UserMaster,
+        BaseReferences<_$HemaDatabase, $UserMastersTable, UserMaster>,
+      ),
+      UserMaster,
+      PrefetchHooks Function()
+    >;
+typedef $$UserChaptersTableCreateCompanionBuilder =
+    UserChaptersCompanion Function({
+      required String id,
+      required String masterId,
+      Value<String?> parentId,
+      Value<int> sortOrder,
+      required String title,
+      Value<String?> originalText,
+      Value<String?> transcription,
+      Value<String?> translation,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$UserChaptersTableUpdateCompanionBuilder =
+    UserChaptersCompanion Function({
+      Value<String> id,
+      Value<String> masterId,
+      Value<String?> parentId,
+      Value<int> sortOrder,
+      Value<String> title,
+      Value<String?> originalText,
+      Value<String?> transcription,
+      Value<String?> translation,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$UserChaptersTableFilterComposer
+    extends Composer<_$HemaDatabase, $UserChaptersTable> {
+  $$UserChaptersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get masterId => $composableBuilder(
+    column: $table.masterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originalText => $composableBuilder(
+    column: $table.originalText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get transcription => $composableBuilder(
+    column: $table.transcription,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserChaptersTableOrderingComposer
+    extends Composer<_$HemaDatabase, $UserChaptersTable> {
+  $$UserChaptersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get masterId => $composableBuilder(
+    column: $table.masterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originalText => $composableBuilder(
+    column: $table.originalText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get transcription => $composableBuilder(
+    column: $table.transcription,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserChaptersTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $UserChaptersTable> {
+  $$UserChaptersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get masterId =>
+      $composableBuilder(column: $table.masterId, builder: (column) => column);
+
+  GeneratedColumn<String> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get originalText => $composableBuilder(
+    column: $table.originalText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get transcription => $composableBuilder(
+    column: $table.transcription,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$UserChaptersTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $UserChaptersTable,
+          UserChapter,
+          $$UserChaptersTableFilterComposer,
+          $$UserChaptersTableOrderingComposer,
+          $$UserChaptersTableAnnotationComposer,
+          $$UserChaptersTableCreateCompanionBuilder,
+          $$UserChaptersTableUpdateCompanionBuilder,
+          (
+            UserChapter,
+            BaseReferences<_$HemaDatabase, $UserChaptersTable, UserChapter>,
+          ),
+          UserChapter,
+          PrefetchHooks Function()
+        > {
+  $$UserChaptersTableTableManager(_$HemaDatabase db, $UserChaptersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserChaptersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserChaptersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserChaptersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> masterId = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> originalText = const Value.absent(),
+                Value<String?> transcription = const Value.absent(),
+                Value<String?> translation = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserChaptersCompanion(
+                id: id,
+                masterId: masterId,
+                parentId: parentId,
+                sortOrder: sortOrder,
+                title: title,
+                originalText: originalText,
+                transcription: transcription,
+                translation: translation,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String masterId,
+                Value<String?> parentId = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                required String title,
+                Value<String?> originalText = const Value.absent(),
+                Value<String?> transcription = const Value.absent(),
+                Value<String?> translation = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => UserChaptersCompanion.insert(
+                id: id,
+                masterId: masterId,
+                parentId: parentId,
+                sortOrder: sortOrder,
+                title: title,
+                originalText: originalText,
+                transcription: transcription,
+                translation: translation,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserChaptersTable, UserChapter>(table),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $UserChaptersTable,
+                    UserChapter
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserChaptersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $UserChaptersTable,
+      UserChapter,
+      $$UserChaptersTableFilterComposer,
+      $$UserChaptersTableOrderingComposer,
+      $$UserChaptersTableAnnotationComposer,
+      $$UserChaptersTableCreateCompanionBuilder,
+      $$UserChaptersTableUpdateCompanionBuilder,
+      (
+        UserChapter,
+        BaseReferences<_$HemaDatabase, $UserChaptersTable, UserChapter>,
+      ),
+      UserChapter,
+      PrefetchHooks Function()
+    >;
+typedef $$UserChapterImagesTableCreateCompanionBuilder =
+    UserChapterImagesCompanion Function({
+      required String id,
+      required String chapterId,
+      required Uint8List bytes,
+      Value<String> mimeType,
+      Value<int> sortOrder,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$UserChapterImagesTableUpdateCompanionBuilder =
+    UserChapterImagesCompanion Function({
+      Value<String> id,
+      Value<String> chapterId,
+      Value<Uint8List> bytes,
+      Value<String> mimeType,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$UserChapterImagesTableFilterComposer
+    extends Composer<_$HemaDatabase, $UserChapterImagesTable> {
+  $$UserChapterImagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserChapterImagesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $UserChapterImagesTable> {
+  $$UserChapterImagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserChapterImagesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $UserChapterImagesTable> {
+  $$UserChapterImagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get chapterId =>
+      $composableBuilder(column: $table.chapterId, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$UserChapterImagesTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $UserChapterImagesTable,
+          UserChapterImage,
+          $$UserChapterImagesTableFilterComposer,
+          $$UserChapterImagesTableOrderingComposer,
+          $$UserChapterImagesTableAnnotationComposer,
+          $$UserChapterImagesTableCreateCompanionBuilder,
+          $$UserChapterImagesTableUpdateCompanionBuilder,
+          (
+            UserChapterImage,
+            BaseReferences<
+              _$HemaDatabase,
+              $UserChapterImagesTable,
+              UserChapterImage
+            >,
+          ),
+          UserChapterImage,
+          PrefetchHooks Function()
+        > {
+  $$UserChapterImagesTableTableManager(
+    _$HemaDatabase db,
+    $UserChapterImagesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserChapterImagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserChapterImagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserChapterImagesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> chapterId = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<String> mimeType = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserChapterImagesCompanion(
+                id: id,
+                chapterId: chapterId,
+                bytes: bytes,
+                mimeType: mimeType,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String chapterId,
+                required Uint8List bytes,
+                Value<String> mimeType = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => UserChapterImagesCompanion.insert(
+                id: id,
+                chapterId: chapterId,
+                bytes: bytes,
+                mimeType: mimeType,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserChapterImagesTable, UserChapterImage>(table),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $UserChapterImagesTable,
+                    UserChapterImage
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserChapterImagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $UserChapterImagesTable,
+      UserChapterImage,
+      $$UserChapterImagesTableFilterComposer,
+      $$UserChapterImagesTableOrderingComposer,
+      $$UserChapterImagesTableAnnotationComposer,
+      $$UserChapterImagesTableCreateCompanionBuilder,
+      $$UserChapterImagesTableUpdateCompanionBuilder,
+      (
+        UserChapterImage,
+        BaseReferences<
+          _$HemaDatabase,
+          $UserChapterImagesTable,
+          UserChapterImage
+        >,
+      ),
+      UserChapterImage,
+      PrefetchHooks Function()
+    >;
 
 class $HemaDatabaseManager {
   final _$HemaDatabase _db;
@@ -25527,4 +27681,10 @@ class $HemaDatabaseManager {
       $$LocalNotesTableTableManager(_db, _db.localNotes);
   $$LocalNoteImagesTableTableManager get localNoteImages =>
       $$LocalNoteImagesTableTableManager(_db, _db.localNoteImages);
+  $$UserMastersTableTableManager get userMasters =>
+      $$UserMastersTableTableManager(_db, _db.userMasters);
+  $$UserChaptersTableTableManager get userChapters =>
+      $$UserChaptersTableTableManager(_db, _db.userChapters);
+  $$UserChapterImagesTableTableManager get userChapterImages =>
+      $$UserChapterImagesTableTableManager(_db, _db.userChapterImages);
 }

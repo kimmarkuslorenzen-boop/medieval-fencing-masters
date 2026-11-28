@@ -34,6 +34,9 @@ part 'database.g.dart';
     LocalSessionEntries,
     LocalNotes,
     LocalNoteImages,
+    UserMasters,
+    UserChapters,
+    UserChapterImages,
   ],
 )
 class HemaDatabase extends _$HemaDatabase {
@@ -44,7 +47,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -137,6 +140,12 @@ class HemaDatabase extends _$HemaDatabase {
             }
             await customStatement('DROP TABLE IF EXISTS chapter_note_images');
             await customStatement('DROP TABLE IF EXISTS chapter_notes');
+          }
+          if (from < 7) {
+            // Own sources: additive only, notes and catalog stay untouched.
+            await m.createTable(userMasters);
+            await m.createTable(userChapters);
+            await m.createTable(userChapterImages);
           }
         },
       );

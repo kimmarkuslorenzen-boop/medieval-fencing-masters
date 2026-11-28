@@ -500,4 +500,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookLocation => 'Book passage';
+
+  @override
+  String get ownSourceBadge => 'Own source';
+
+  @override
+  String get ownSourceAttribution =>
+      'Source: Own source (user) – entered by you, stored locally on this device only.';
+
+  @override
+  String get ownSourcesSection => 'Own chapters';
+
+  @override
+  String get addOwnChapter => 'Add own chapter';
+
+  @override
+  String get newOwnChapterTitle => 'New own chapter';
+
+  @override
+  String get editOwnChapterTitle => 'Edit own chapter';
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get renameAction => 'Rename';
+
+  @override
+  String get ownMasterField => 'Master';
+
+  @override
+  String get newMasterOption => 'New master …';
+
+  @override
+  String get newMasterNameField => 'Name of the new master';
+
+  @override
+  String get parentChapterField => 'Parent chapter (optional)';
+
+  @override
+  String get noParentOption => 'None (top level)';
+
+  @override
+  String get chapterTitleField => 'Chapter title';
+
+  @override
+  String get originalTextField => 'Original text';
+
+  @override
+  String get transcriptionField => 'Transcription';
+
+  @override
+  String get translationField => 'Modern translation / interpretation';
+
+  @override
+  String get imagesField => 'Images';
+
+  @override
+  String get requiredField => 'Required';
+
+  @override
+  String get originalTextTitle => 'Original text';
+
+  @override
+  String get deleteOwnChapterConfirm =>
+      'Delete this own chapter with its images and notes? Sub-chapters move up one level.';
+
+  @override
+  String get deleteOwnMasterConfirm =>
+      'Delete this own master and all of its own chapters?';
+
+  @override
+  String get ownChapterSaved => 'Own chapter saved';
+
+  @override
+  String get ownChapterDeleted => 'Own chapter deleted';
+
+  @override
+  String get exportOwnSources => 'Export own chapters (JSON)';
+
+  @override
+  String get shareOwnSources => 'Share own chapters (JSON)';
+
+  @override
+  String get importOwnSources => 'Import own chapters (JSON)';
+
+  @override
+  String get nothingToExport => 'No own chapters or masters yet.';
+
+  @override
+  String exportDone(int masters, int chapters) {
+    return 'Export created: $masters masters, $chapters chapters';
+  }
+
+  @override
+  String importDone(int added, int updated, int skipped) {
+    return 'Import: $added new, $updated updated, $skipped skipped';
+  }
+
+  @override
+  String importFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get emptyOwnChapter => 'No text entered yet.';
 }

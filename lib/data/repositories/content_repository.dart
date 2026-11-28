@@ -442,7 +442,7 @@ class ContentRepository {
           .getSingleOrNull();
       if (passage != null) {
         final work = await (_db.select(_db.manuscripts)
-              ..where((m) => m.id.equals(passage!.manuscriptId)))
+              ..where((m) => m.id.equals(passage.manuscriptId)))
             .getSingleOrNull();
         if (work != null) {
           final wtr = await (_db.select(_db.manuscriptTranslations)

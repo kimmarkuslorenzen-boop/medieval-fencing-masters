@@ -117,6 +117,11 @@ void main() {
     expect(find.text('Techniken'), findsWidgets);
     expect(find.text('Training'), findsOneWidget);
 
+    expect(find.byKey(const Key('add-own-chapter')), findsOneWidget);
+
     await _writePng(tester, 'docs/screenshots/masters_tab.png');
+    // Dispose Drift stream queries (own sources) before the DB closes.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
   });
 }

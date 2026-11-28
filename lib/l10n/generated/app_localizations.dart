@@ -974,6 +974,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Book passage'**
   String get bookLocation;
+
+  /// No description provided for @ownSourceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Own source'**
+  String get ownSourceBadge;
+
+  /// No description provided for @ownSourceAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: Own source (user) – entered by you, stored locally on this device only.'**
+  String get ownSourceAttribution;
+
+  /// No description provided for @ownSourcesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Own chapters'**
+  String get ownSourcesSection;
+
+  /// No description provided for @addOwnChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add own chapter'**
+  String get addOwnChapter;
+
+  /// No description provided for @newOwnChapterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New own chapter'**
+  String get newOwnChapterTitle;
+
+  /// No description provided for @editOwnChapterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit own chapter'**
+  String get editOwnChapterTitle;
+
+  /// No description provided for @editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @renameAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameAction;
+
+  /// No description provided for @ownMasterField.
+  ///
+  /// In en, this message translates to:
+  /// **'Master'**
+  String get ownMasterField;
+
+  /// No description provided for @newMasterOption.
+  ///
+  /// In en, this message translates to:
+  /// **'New master …'**
+  String get newMasterOption;
+
+  /// No description provided for @newMasterNameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the new master'**
+  String get newMasterNameField;
+
+  /// No description provided for @parentChapterField.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent chapter (optional)'**
+  String get parentChapterField;
+
+  /// No description provided for @noParentOption.
+  ///
+  /// In en, this message translates to:
+  /// **'None (top level)'**
+  String get noParentOption;
+
+  /// No description provided for @chapterTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter title'**
+  String get chapterTitleField;
+
+  /// No description provided for @originalTextField.
+  ///
+  /// In en, this message translates to:
+  /// **'Original text'**
+  String get originalTextField;
+
+  /// No description provided for @transcriptionField.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription'**
+  String get transcriptionField;
+
+  /// No description provided for @translationField.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern translation / interpretation'**
+  String get translationField;
+
+  /// No description provided for @imagesField.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get imagesField;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get requiredField;
+
+  /// No description provided for @originalTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Original text'**
+  String get originalTextTitle;
+
+  /// No description provided for @deleteOwnChapterConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this own chapter with its images and notes? Sub-chapters move up one level.'**
+  String get deleteOwnChapterConfirm;
+
+  /// No description provided for @deleteOwnMasterConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this own master and all of its own chapters?'**
+  String get deleteOwnMasterConfirm;
+
+  /// No description provided for @ownChapterSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Own chapter saved'**
+  String get ownChapterSaved;
+
+  /// No description provided for @ownChapterDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Own chapter deleted'**
+  String get ownChapterDeleted;
+
+  /// No description provided for @exportOwnSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Export own chapters (JSON)'**
+  String get exportOwnSources;
+
+  /// No description provided for @shareOwnSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Share own chapters (JSON)'**
+  String get shareOwnSources;
+
+  /// No description provided for @importOwnSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Import own chapters (JSON)'**
+  String get importOwnSources;
+
+  /// No description provided for @nothingToExport.
+  ///
+  /// In en, this message translates to:
+  /// **'No own chapters or masters yet.'**
+  String get nothingToExport;
+
+  /// No description provided for @exportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Export created: {masters} masters, {chapters} chapters'**
+  String exportDone(int masters, int chapters);
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Import: {added} new, {updated} updated, {skipped} skipped'**
+  String importDone(int added, int updated, int skipped);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String importFailed(String error);
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @emptyOwnChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'No text entered yet.'**
+  String get emptyOwnChapter;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hema_app/data/local/own_sources_tree.dart';
+import 'package:hema_app/ui/widgets/own_source_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
@@ -145,6 +147,11 @@ class ChapterTreeTile extends StatelessWidget {
               visualDensity: VisualDensity.compact,
               label: Text(l10n.proposedChapterBadge),
             ),
+          ),
+        if (chapter.origin == kOwnOrigin)
+          const Padding(
+            padding: EdgeInsets.only(left: 8),
+            child: OwnSourceBadge(compact: true),
           ),
       ],
     );

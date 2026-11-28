@@ -89,7 +89,7 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
       if (file == null) return;
       setState(() => _savingImage = true);
       final raw = await file.readAsBytes();
-      final prepared = await _prepareImage(raw);
+      final prepared = await prepareLocalImage(raw);
       await ref.read(localNotesRepositoryProvider).addImage(
             targetType: widget.targetType,
             targetId: widget.targetId,
@@ -228,13 +228,13 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
   }
 }
 
-class _PreparedImage {
-  const _PreparedImage(this.bytes, this.mimeType);
+class PreparedImage {
+  const PreparedImage(this.bytes, this.mimeType);
   final Uint8List bytes;
   final String mimeType;
 }
 
-Future<_PreparedImage> _prepareImage(Uint8List raw, {int maxSide = 1280}) async {
+Future<PreparedImage> prepareLocalImage(Uint8List raw, {int maxSide = 1280}) async {
   try {
     final probe = await ui.instantiateImageCodec(raw);
     final frame = await probe.getNextFrame();
@@ -242,7 +242,7 @@ Future<_PreparedImage> _prepareImage(Uint8List raw, {int maxSide = 1280}) async 
     final longest = src.width > src.height ? src.width : src.height;
     if (longest <= maxSide) {
       src.dispose();
-      return _PreparedImage(raw, 'image/jpeg');
+      return PreparedImage(raw, 'image/jpeg');
     }
     final targetW = src.width >= src.height ? maxSide : null;
     final targetH = src.height > src.width ? maxSide : null;
@@ -255,10 +255,10 @@ Future<_PreparedImage> _prepareImage(Uint8List raw, {int maxSide = 1280}) async 
     final scaled = await codec.getNextFrame();
     final data = await scaled.image.toByteData(format: ui.ImageByteFormat.png);
     scaled.image.dispose();
-    if (data == null) return _PreparedImage(raw, 'image/jpeg');
-    return _PreparedImage(data.buffer.asUint8List(), 'image/png');
+    if (data == null) return PreparedImage(raw, 'image/jpeg');
+    return PreparedImage(data.buffer.asUint8List(), 'image/png');
   } catch (_) {
-    return _PreparedImage(raw, 'image/jpeg');
+    return PreparedImage(raw, 'image/jpeg');
   }
 }
 

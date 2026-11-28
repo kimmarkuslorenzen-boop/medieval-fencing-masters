@@ -6,11 +6,11 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://grove-roast-krz4j.ship.place/**
+**https://elite-faucet-2d2ll.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Samstag, 5. Dezember 2026, 13:49 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Samstag, 5. Dezember 2026, 16:39 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
 
 Bitte prüfe mindestens:
 
@@ -147,3 +147,11 @@ Ohne Konto bleibt die App nutzbar; Trainingseinheiten liegen dann nur lokal im j
 - Die App nutzt Hash-Routen (`/#/masters`, `/#/search?q=zornhau`, …).
 - Im Web kann die untere Navigation den letzten Listeninhalt leicht überdecken; der FAB „Neue Einheit“ wird kurz vom Snackbar verdeckt.
 - Private- oder Tracking-Schutz-Modi können persistente Speicherung einschränken.
+
+### Eigene Kapitel und Meister (Eigene Quelle)
+
+- In **Bücher** oben rechts das **+** antippen: Editor „Neues eigenes Kapitel“ mit Meister (offiziell, eigener oder „Neuer Meister …“), optionalem Elternkapitel, Kapiteltitel, Originaltext, Transkription, moderner Übersetzung/Interpretation und Bildern (lokal; Android: Galerie oder Kamera, Web: Dateiauswahl).
+- Nach dem Speichern öffnet sich das Kapitel im normalen Reader mit Badge **Eigene Quelle** und dem Hinweis „Quelle: Eigene Quelle (Nutzer)“; darunter funktionieren **Eigene Notizen** wie bei offiziellen Kapiteln. Oben: Bearbeiten (Stift) und Löschen (Papierkorb).
+- Unter dem jeweiligen Meister erscheint ein Abschnitt **Eigene Kapitel** mit derselben Baumdarstellung; eigene Meister stehen am Ende der Bücher-Liste mit Badge.
+- Menü ⋮ oben rechts: **Eigene Kapitel exportieren (JSON)**, auf Android zusätzlich **teilen**, und **importieren**. Erneuter Import derselben Datei meldet alles als übersprungen; neuere Änderungen (updated_at) ersetzen ältere.
+- Im Web liegen eigene Inhalte nur im Speicher dieses Browsers (Website-Daten löschen = weg); regelmäßig exportieren.

@@ -11,6 +11,7 @@ import 'package:hema_app/ui/sources/work_detail_screen.dart';
 import 'package:hema_app/ui/account/account_screen.dart';
 import 'package:hema_app/ui/search/search_screen.dart';
 import 'package:hema_app/ui/training/training_list_screen.dart';
+import 'package:hema_app/ui/own/own_chapter_editor_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -20,6 +21,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/account',
         name: 'account',
         builder: (context, state) => const AccountScreen(),
+      ),
+      GoRoute(
+        path: '/own/chapters/new',
+        name: 'own-chapter-new',
+        builder: (context, state) => OwnChapterEditorScreen(
+          initialMasterId: state.uri.queryParameters['masterId'],
+          initialParentId: state.uri.queryParameters['parentId'],
+        ),
+      ),
+      GoRoute(
+        path: '/own/chapters/:id/edit',
+        name: 'own-chapter-edit',
+        builder: (context, state) => OwnChapterEditorScreen(
+          chapterId: state.pathParameters['id'],
+        ),
       ),
       GoRoute(
         path: '/search',

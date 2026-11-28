@@ -12,6 +12,8 @@ import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:hema_app/ui/widgets/passage_image_widget.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
+import 'package:hema_app/data/local/own_sources_repository.dart';
+import 'package:hema_app/ui/own/own_chapter_detail_screen.dart';
 
 class ChapterDetailScreen extends ConsumerWidget {
   const ChapterDetailScreen({
@@ -25,6 +27,9 @@ class ChapterDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (workId == kOwnWorkId) {
+      return OwnChapterDetailScreen(chapterId: chapterId);
+    }
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(chapterDetailProvider(chapterId));
     return Scaffold(
@@ -104,9 +109,17 @@ class ChapterDetailScreen extends ConsumerWidget {
 }
 
 class PassageCard extends StatelessWidget {
-  const PassageCard({super.key, required this.passage});
+  const PassageCard({
+    super.key,
+    required this.passage,
+    this.showOriginalText = false,
+  });
 
   final PassageView passage;
+
+  /// Own chapters can carry a separate original text in addition to the
+  /// transcription; catalog passages keep the existing two-block layout.
+  final bool showOriginalText;
 
   @override
   Widget build(BuildContext context) {
@@ -131,8 +144,22 @@ class PassageCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
             ],
+            if (showOriginalText &&
+                (passage.originalText ?? '').trim().isNotEmpty) ...[
+              PassageTextBlock(
+                heading: l10n.originalTextTitle,
+                headingKey: const Key('passage-original-heading'),
+                bodyKey: const Key('passage-original-body'),
+                accent: AppTheme.ink,
+                fill: AppTheme.parchment.withValues(alpha: 0.85),
+                child: Text(passage.originalText!),
+              ),
+              const SizedBox(height: 16),
+            ],
             PassageTextBlock(
-              heading: l10n.transcriptionTitle,
+              heading: showOriginalText
+                  ? l10n.transcriptionField
+                  : l10n.transcriptionTitle,
               headingKey: const Key('passage-transcription-heading'),
               bodyKey: const Key('passage-transcription-body'),
               accent: AppTheme.forest,

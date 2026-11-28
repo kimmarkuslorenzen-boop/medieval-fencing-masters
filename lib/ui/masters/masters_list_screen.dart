@@ -1,6 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hema_app/data/local/database.dart' hide Image;
+import 'package:hema_app/ui/own/own_sources_io.dart';
+import 'package:hema_app/ui/widgets/own_source_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
@@ -47,7 +51,55 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.mastersTitle),
-        actions: const [LocaleToggleButton(), SearchButton(), SyncActionButton()],
+        actions: [
+          IconButton(
+            key: const Key('add-own-chapter'),
+            tooltip: l10n.addOwnChapter,
+            icon: const Icon(Icons.add),
+            onPressed: () => context.push('/own/chapters/new'),
+          ),
+          const LocaleToggleButton(),
+          const SearchButton(),
+          const SyncActionButton(),
+          PopupMenuButton<String>(
+            key: const Key('own-sources-menu'),
+            tooltip: l10n.moreActions,
+            onSelected: (value) {
+              switch (value) {
+                case 'export':
+                  exportOwnSources(context, ref);
+                case 'share':
+                  exportOwnSources(context, ref, mode: OwnExportMode.share);
+                case 'import':
+                  importOwnSources(context, ref);
+              }
+            },
+            itemBuilder: (ctx) => [
+              PopupMenuItem(
+                value: 'export',
+                child: ListTile(
+                  leading: const Icon(Icons.download_outlined),
+                  title: Text(l10n.exportOwnSources),
+                ),
+              ),
+              if (!kIsWeb)
+                PopupMenuItem(
+                  value: 'share',
+                  child: ListTile(
+                    leading: const Icon(Icons.share_outlined),
+                    title: Text(l10n.shareOwnSources),
+                  ),
+                ),
+              PopupMenuItem(
+                value: 'import',
+                child: ListTile(
+                  leading: const Icon(Icons.upload_file_outlined),
+                  title: Text(l10n.importOwnSources),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -82,7 +134,11 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
           ),
           Expanded(
             child: _query.isEmpty
-                ? _MastersList(masters: masters)
+                ? _MastersList(
+                    masters: masters,
+                    ownMasters:
+                        ref.watch(ownMastersProvider).asData?.value ?? const [],
+                  )
                 : results.when(
                     loading: () =>
                         const Center(child: CircularProgressIndicator()),
@@ -158,9 +214,10 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
 }
 
 class _MastersList extends StatelessWidget {
-  const _MastersList({required this.masters});
+  const _MastersList({required this.masters, this.ownMasters = const []});
 
   final AsyncValue<List<MasterListItem>> masters;
+  final List<UserMaster> ownMasters;
 
   @override
   Widget build(BuildContext context) {
@@ -169,14 +226,31 @@ class _MastersList extends StatelessWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => EmptyState(message: e.toString()),
       data: (items) {
-        if (items.isEmpty) {
+        if (items.isEmpty && ownMasters.isEmpty) {
           return EmptyState(message: l10n.emptyMasters);
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-          itemCount: items.length,
+          itemCount: items.length + ownMasters.length,
           separatorBuilder: (_, _) => const SizedBox(height: 8),
           itemBuilder: (context, index) {
+            if (index >= items.length) {
+              final own = ownMasters[index - items.length];
+              return Card(
+                key: ValueKey('own-master-${own.id}'),
+                child: ListTile(
+                  title: Row(
+                    children: [
+                      Flexible(child: Text(own.name)),
+                      const SizedBox(width: 8),
+                      const OwnSourceBadge(compact: true),
+                    ],
+                  ),
+                  subtitle: const OwnSourceAttribution(),
+                  onTap: () => context.push('/masters/${own.id}'),
+                ),
+              );
+            }
             final m = items[index];
             return Card(
               child: ListTile(
@@ -225,11 +299,7 @@ class _SearchHitTile extends StatelessWidget {
             if (hit.subtitle != null && hit.subtitle!.isNotEmpty)
               Text(hit.subtitle!),
             if (hit.snippet.isNotEmpty)
-              Text(
-                hit.snippet,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+              Text(hit.snippet, maxLines: 3, overflow: TextOverflow.ellipsis),
           ],
         ),
         isThreeLine: hit.snippet.isNotEmpty,

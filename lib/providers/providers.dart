@@ -10,6 +10,7 @@ import 'package:hema_app/data/sync/training_merge.dart';
 import 'package:hema_app/data/sync/training_sync_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hema_app/data/local/local_notes_repository.dart';
+import 'package:hema_app/data/local/own_sources_repository.dart';
 
 final appConfigProvider = Provider<AppConfig>((ref) {
   return AppConfig.fromEnvironment();
@@ -255,4 +256,31 @@ final localNotesRepositoryProvider = Provider<LocalNotesRepository>((ref) {
 final localNoteProvider =
     StreamProvider.family<LocalNoteBundle, NoteTarget>((ref, target) {
   return ref.watch(localNotesRepositoryProvider).watch(target.type, target.id);
+});
+
+final ownSourcesRepositoryProvider = Provider<OwnSourcesRepository>((ref) {
+  return OwnSourcesRepository(ref.watch(hemaDatabaseProvider));
+});
+
+final ownMastersProvider = StreamProvider<List<UserMaster>>((ref) {
+  return ref.watch(ownSourcesRepositoryProvider).watchMasters();
+});
+
+final ownMasterProvider =
+    StreamProvider.family<UserMaster?, String>((ref, id) {
+  return ref.watch(ownSourcesRepositoryProvider).watchMaster(id);
+});
+
+final ownChaptersForMasterProvider =
+    StreamProvider.family<List<UserChapter>, String>((ref, masterId) {
+  return ref.watch(ownSourcesRepositoryProvider).watchChaptersForMaster(masterId);
+});
+
+final allOwnChaptersProvider = StreamProvider<List<UserChapter>>((ref) {
+  return ref.watch(ownSourcesRepositoryProvider).watchAllChapters();
+});
+
+final ownChapterProvider =
+    StreamProvider.family<OwnChapterBundle?, String>((ref, id) {
+  return ref.watch(ownSourcesRepositoryProvider).watchChapter(id);
 });

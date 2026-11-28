@@ -452,3 +452,49 @@ class LocalNoteImages extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// User-created masters ("Eigene Quelle"). Local-only for now, but shaped
+/// for a later sync: UUID primary key plus created/updated timestamps.
+class UserMasters extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get bio => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// User-created chapters. [masterId] points either at an official master
+/// (catalog `masters.id`) or at a [UserMasters] row. [parentId] references
+/// another user chapter to allow a hierarchy.
+class UserChapters extends Table {
+  TextColumn get id => text()();
+  TextColumn get masterId => text()();
+  TextColumn get parentId => text().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  TextColumn get title => text()();
+  TextColumn get originalText => text().nullable()();
+  TextColumn get transcription => text().nullable()();
+  TextColumn get translation => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Images attached to a user chapter. Bytes are stored in SQLite so they
+/// work on web and native alike and can be exported as base64.
+class UserChapterImages extends Table {
+  TextColumn get id => text()();
+  TextColumn get chapterId => text()();
+  BlobColumn get bytes => blob()();
+  TextColumn get mimeType => text().withDefault(const Constant('image/jpeg'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

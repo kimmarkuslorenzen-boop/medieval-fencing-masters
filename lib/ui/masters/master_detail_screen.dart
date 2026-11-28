@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hema_app/data/local/own_sources_repository.dart';
+import 'package:hema_app/data/local/own_sources_tree.dart';
+import 'package:hema_app/ui/widgets/own_source_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
@@ -27,7 +31,7 @@ class MasterDetailScreen extends ConsumerWidget {
         error: (e, _) => EmptyState(message: e.toString()),
         data: (m) {
           if (m == null) {
-            return EmptyState(message: l10n.emptyMasters);
+            return _OwnMasterBody(masterId: masterId);
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -102,10 +106,187 @@ class MasterDetailScreen extends ConsumerWidget {
                   );
                 },
               ),
+              OwnChaptersSection(masterId: masterId),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// "Eigene Kapitel" block under a master: same tree tiles as catalog
+/// chapters, plus a button to add another own chapter for this master.
+class OwnChaptersSection extends ConsumerWidget {
+  const OwnChaptersSection({super.key, required this.masterId});
+
+  final String masterId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final rows =
+        ref.watch(ownChaptersForMasterProvider(masterId)).asData?.value ??
+        const [];
+    final tree = buildOwnChapterTree(rows);
+    return Column(
+      key: const Key('own-chapters-section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (tree.isNotEmpty) ...[
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.ownSourcesSection,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const OwnSourceBadge(compact: true),
+            ],
+          ),
+          const OwnSourceAttribution(),
+          const SizedBox(height: 8),
+          for (final chapter in tree)
+            ChapterTreeTile(workId: kOwnWorkId, chapter: chapter),
+        ],
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('master-add-own-chapter'),
+          onPressed: () => context.push(
+            Uri(
+              path: '/own/chapters/new',
+              queryParameters: {'masterId': masterId},
+            ).toString(),
+          ),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.addOwnChapter),
+        ),
+      ],
+    );
+  }
+}
+
+class _OwnMasterBody extends ConsumerWidget {
+  const _OwnMasterBody({required this.masterId});
+
+  final String masterId;
+
+  Future<void> _rename(
+    BuildContext context,
+    WidgetRef ref,
+    String current,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController(text: current);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.renameAction),
+        content: TextField(
+          key: const Key('own-master-rename-field'),
+          controller: controller,
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.trim().isEmpty) return;
+    await ref.read(ownSourcesRepositoryProvider).renameMaster(masterId, name);
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(l10n.deleteOwnMasterConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.deleteAction),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ref.read(ownSourcesRepositoryProvider).deleteMaster(masterId);
+    if (context.mounted) context.go('/masters');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final own = ref.watch(ownMasterProvider(masterId));
+    return own.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => EmptyState(message: e.toString()),
+      data: (m) {
+        if (m == null) return EmptyState(message: l10n.emptyMasters);
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    m.name,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                ),
+                IconButton(
+                  key: const Key('own-master-rename'),
+                  tooltip: l10n.renameAction,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _rename(context, ref, m.name),
+                ),
+                IconButton(
+                  key: const Key('own-master-delete'),
+                  tooltip: l10n.deleteAction,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _delete(context, ref),
+                ),
+              ],
+            ),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: OwnSourceBadge(),
+            ),
+            if (m.bio != null && m.bio!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.biographyLabel,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(m.bio!),
+            ],
+            const OwnSourceAttribution(),
+            const SizedBox(height: 16),
+            Text(
+              l10n.chaptersSection,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            OwnChaptersSection(masterId: masterId),
+          ],
+        );
+      },
     );
   }
 }
