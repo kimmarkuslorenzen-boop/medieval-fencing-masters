@@ -415,6 +415,9 @@ class PassageImages extends Table {
   TextColumn get assignmentConfidence =>
       text().withDefault(const Constant('certain'))();
   TextColumn get notes => text().nullable()();
+
+  /// 'unreviewed' for rule-based (KI-generiert) assignments, null otherwise.
+  TextColumn get reviewStatus => text().nullable()();
   DateTimeColumn get createdAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   IntColumn get contentVersion => integer()();

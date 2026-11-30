@@ -360,6 +360,7 @@ class ContentRepository {
           licenseCode: image.licenseCode,
           licenseUrl: image.licenseUrl,
           assignmentConfidence: link.assignmentConfidence,
+          reviewStatus: link.reviewStatus,
           width: image.width,
           height: image.height,
           bytes: image.bytes,

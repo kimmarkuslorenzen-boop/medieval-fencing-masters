@@ -147,6 +147,7 @@ class PassageImageView {
     this.licenseCode,
     this.licenseUrl,
     this.assignmentConfidence = 'certain',
+    this.reviewStatus,
     this.width,
     this.height,
     this.bytes,
@@ -165,12 +166,21 @@ class PassageImageView {
   final String? licenseCode;
   final String? licenseUrl;
   final String assignmentConfidence;
+  final String? reviewStatus;
   final int? width;
   final int? height;
   final int? bytes;
   final AttributionView? attribution;
 
   bool get isUncertain => assignmentConfidence == 'uncertain';
+
+  /// Rule-based assignment that nobody has checked yet ("KI-generiert").
+  bool get isUnreviewed => reviewStatus == 'unreviewed';
+
+  /// Image taken over from Wiktenauer (separate source block with page URL,
+  /// File: page, holding library and licence as stated there).
+  bool get isWiktenauer =>
+      (attribution?.sourceName ?? '').trim().toLowerCase() == 'wiktenauer';
 }
 
 class DigitalExemplarView {

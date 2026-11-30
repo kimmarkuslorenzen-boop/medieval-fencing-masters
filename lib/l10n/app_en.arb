@@ -256,6 +256,27 @@
     }
   },
   "imageAssignmentUncertain": "Assignment uncertain",
+  "imageAiGenerated": "(AI-generated)",
+  "wiktenauerImageTitle": "Image: Wiktenauer",
+  "wiktenauerLibrary": "Library: {library}",
+  "@wiktenauerLibrary": {
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  },
+  "wiktenauerLicense": "Licence as stated on Wiktenauer: {license}",
+  "@wiktenauerLicense": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "wiktenauerPageLink": "Wiktenauer page",
+  "wiktenauerFileLink": "File page (File:)",
+  "wiktenauerAiNote": "Placement on this passage was inferred by rules and is not reviewed.",
   "imageLoadError": "The image could not be loaded.",
   "imageOpenFullscreen": "View larger image",
   "closeAction": "Close",

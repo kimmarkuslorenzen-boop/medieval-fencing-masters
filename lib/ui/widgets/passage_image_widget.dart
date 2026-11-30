@@ -55,7 +55,7 @@ class PassageImageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (letter.isNotEmpty || image.isUncertain)
+          if (letter.isNotEmpty || image.isUncertain || image.isUnreviewed)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
               child: Row(
@@ -74,6 +74,14 @@ class PassageImageCard extends StatelessWidget {
                       label: Text(l10n.imageAssignmentUncertain),
                     ),
                   ],
+                  if (image.isUnreviewed) ...[
+                    const SizedBox(width: 8),
+                    Chip(
+                      key: const Key('image-ai-chip'),
+                      visualDensity: VisualDensity.compact,
+                      label: Text(l10n.imageAiGenerated),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -90,7 +98,9 @@ class PassageImageCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (image.attribution != null)
+                if (image.isWiktenauer)
+                  WiktenauerSourceBlock(image: image)
+                else if (image.attribution != null)
                   AttributionWidget(
                     attribution: image.attribution!,
                     compact: true,
@@ -99,7 +109,9 @@ class PassageImageCard extends StatelessWidget {
                   )
                 else if (image.archiveName != null)
                   Text(l10n.attrPlainImagePublicDomain(image.archiveName!)),
-                if (image.viewerUrl != null && image.viewerUrl!.isNotEmpty)
+                if (!image.isWiktenauer &&
+                    image.viewerUrl != null &&
+                    image.viewerUrl!.isNotEmpty)
                   TextButton.icon(
                     onPressed: () {
                       final uri = Uri.tryParse(image.viewerUrl!);
@@ -115,6 +127,67 @@ class PassageImageCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Visible source line for images taken over from Wiktenauer: label, holding
+/// library, licence as stated there, Wiktenauer page and File: page.
+class WiktenauerSourceBlock extends StatelessWidget {
+  const WiktenauerSourceBlock({super.key, required this.image});
+
+  final PassageImageView image;
+
+  Future<void> _open(String? url) async {
+    final uri = Uri.tryParse(url ?? '');
+    if (uri != null) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final a = image.attribution;
+    final library = (image.archiveName ?? a?.author ?? '').trim();
+    final license = (image.licenseCode ?? a?.licenseCode ?? '').trim();
+    final pageUrl = a?.sourceUrl;
+    return Column(
+      key: const Key('wiktenauer-source'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.wiktenauerImageTitle,
+          key: const Key('wiktenauer-title'),
+          style: theme.textTheme.labelLarge,
+        ),
+        if (library.isNotEmpty)
+          Text(l10n.wiktenauerLibrary(library), style: theme.textTheme.bodySmall),
+        if (license.isNotEmpty)
+          Text(l10n.wiktenauerLicense(license), style: theme.textTheme.bodySmall),
+        if (image.isUnreviewed)
+          Text(l10n.wiktenauerAiNote, style: theme.textTheme.bodySmall),
+        Wrap(
+          spacing: 4,
+          children: [
+            if (pageUrl != null && pageUrl.isNotEmpty)
+              TextButton.icon(
+                key: const Key('wiktenauer-page-link'),
+                onPressed: () => _open(pageUrl),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: Text(l10n.wiktenauerPageLink),
+              ),
+            if ((image.viewerUrl ?? '').isNotEmpty)
+              TextButton.icon(
+                key: const Key('wiktenauer-file-link'),
+                onPressed: () => _open(image.viewerUrl),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: Text(l10n.wiktenauerFileLink),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

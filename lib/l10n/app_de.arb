@@ -253,6 +253,27 @@
     }
   },
   "imageAssignmentUncertain": "Zuordnung unsicher",
+  "imageAiGenerated": "(KI-generiert)",
+  "wiktenauerImageTitle": "Bild: Wiktenauer",
+  "wiktenauerLibrary": "Bibliothek: {library}",
+  "@wiktenauerLibrary": {
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  },
+  "wiktenauerLicense": "Lizenz laut Wiktenauer: {license}",
+  "@wiktenauerLicense": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "wiktenauerPageLink": "Wiktenauer-Seite",
+  "wiktenauerFileLink": "Datei-Seite (File:)",
+  "wiktenauerAiNote": "Zuordnung zur Stelle regelbasiert ermittelt, nicht geprüft.",
   "imageLoadError": "Bild konnte nicht geladen werden.",
   "imageOpenFullscreen": "Bild vergrößern",
   "closeAction": "Schließen",

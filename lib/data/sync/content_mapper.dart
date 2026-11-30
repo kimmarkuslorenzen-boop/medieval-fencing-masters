@@ -377,6 +377,7 @@ class ContentMapper {
       assignmentConfidence:
           Value((row['assignment_confidence'] ?? 'certain') as String),
       notes: opt(row['notes'] as String?),
+      reviewStatus: opt(row['review_status'] as String?),
       createdAt: opt(parseTime(row['created_at'])),
       updatedAt: opt(parseTime(row['updated_at'])),
       contentVersion: Value(parseInt(row['content_version'])),

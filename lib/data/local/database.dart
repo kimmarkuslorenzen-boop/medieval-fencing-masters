@@ -47,7 +47,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -146,6 +146,17 @@ class HemaDatabase extends _$HemaDatabase {
             await m.createTable(userMasters);
             await m.createTable(userChapters);
             await m.createTable(userChapterImages);
+          }
+          if (from < 8) {
+            // passage_images.review_status (additive). Tables created by an
+            // earlier step of this very upgrade already have the column.
+            final cols = await customSelect(
+              "PRAGMA table_info('passage_images')",
+            ).get();
+            final has = cols.any((r) => r.read<String>('name') == 'review_status');
+            if (!has) {
+              await m.addColumn(passageImages, passageImages.reviewStatus);
+            }
           }
         },
       );

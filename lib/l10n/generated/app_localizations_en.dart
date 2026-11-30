@@ -458,6 +458,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageAssignmentUncertain => 'Assignment uncertain';
 
   @override
+  String get imageAiGenerated => '(AI-generated)';
+
+  @override
+  String get wiktenauerImageTitle => 'Image: Wiktenauer';
+
+  @override
+  String wiktenauerLibrary(String library) {
+    return 'Library: $library';
+  }
+
+  @override
+  String wiktenauerLicense(String license) {
+    return 'Licence as stated on Wiktenauer: $license';
+  }
+
+  @override
+  String get wiktenauerPageLink => 'Wiktenauer page';
+
+  @override
+  String get wiktenauerFileLink => 'File page (File:)';
+
+  @override
+  String get wiktenauerAiNote =>
+      'Placement on this passage was inferred by rules and is not reviewed.';
+
+  @override
   String get imageLoadError => 'The image could not be loaded.';
 
   @override

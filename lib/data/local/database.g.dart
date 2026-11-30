@@ -13827,6 +13827,17 @@ class $PassageImagesTable extends PassageImages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reviewStatusMeta = const VerificationMeta(
+    'reviewStatus',
+  );
+  @override
+  late final GeneratedColumn<String> reviewStatus = GeneratedColumn<String>(
+    'review_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -13869,6 +13880,7 @@ class $PassageImagesTable extends PassageImages
     sortOrder,
     assignmentConfidence,
     notes,
+    reviewStatus,
     createdAt,
     updatedAt,
     contentVersion,
@@ -13936,6 +13948,15 @@ class $PassageImagesTable extends PassageImages
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('review_status')) {
+      context.handle(
+        _reviewStatusMeta,
+        reviewStatus.isAcceptableOrUnknown(
+          data['review_status']!,
+          _reviewStatusMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -13996,6 +14017,10 @@ class $PassageImagesTable extends PassageImages
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      reviewStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_status'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -14025,6 +14050,9 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
   final int sortOrder;
   final String assignmentConfidence;
   final String? notes;
+
+  /// 'unreviewed' for rule-based (KI-generiert) assignments, null otherwise.
+  final String? reviewStatus;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final int contentVersion;
@@ -14036,6 +14064,7 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
     required this.sortOrder,
     required this.assignmentConfidence,
     this.notes,
+    this.reviewStatus,
     this.createdAt,
     this.updatedAt,
     required this.contentVersion,
@@ -14053,6 +14082,9 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
     map['assignment_confidence'] = Variable<String>(assignmentConfidence);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || reviewStatus != null) {
+      map['review_status'] = Variable<String>(reviewStatus);
     }
     if (!nullToAbsent || createdAt != null) {
       map['created_at'] = Variable<DateTime>(createdAt);
@@ -14077,6 +14109,9 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      reviewStatus: reviewStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewStatus),
       createdAt: createdAt == null && nullToAbsent
           ? const Value.absent()
           : Value(createdAt),
@@ -14102,6 +14137,7 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
         json['assignmentConfidence'],
       ),
       notes: serializer.fromJson<String?>(json['notes']),
+      reviewStatus: serializer.fromJson<String?>(json['reviewStatus']),
       createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       contentVersion: serializer.fromJson<int>(json['contentVersion']),
@@ -14118,6 +14154,7 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
       'sortOrder': serializer.toJson<int>(sortOrder),
       'assignmentConfidence': serializer.toJson<String>(assignmentConfidence),
       'notes': serializer.toJson<String?>(notes),
+      'reviewStatus': serializer.toJson<String?>(reviewStatus),
       'createdAt': serializer.toJson<DateTime?>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'contentVersion': serializer.toJson<int>(contentVersion),
@@ -14132,6 +14169,7 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
     int? sortOrder,
     String? assignmentConfidence,
     Value<String?> notes = const Value.absent(),
+    Value<String?> reviewStatus = const Value.absent(),
     Value<DateTime?> createdAt = const Value.absent(),
     Value<DateTime?> updatedAt = const Value.absent(),
     int? contentVersion,
@@ -14143,6 +14181,7 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
     sortOrder: sortOrder ?? this.sortOrder,
     assignmentConfidence: assignmentConfidence ?? this.assignmentConfidence,
     notes: notes.present ? notes.value : this.notes,
+    reviewStatus: reviewStatus.present ? reviewStatus.value : this.reviewStatus,
     createdAt: createdAt.present ? createdAt.value : this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
     contentVersion: contentVersion ?? this.contentVersion,
@@ -14160,6 +14199,9 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
           ? data.assignmentConfidence.value
           : this.assignmentConfidence,
       notes: data.notes.present ? data.notes.value : this.notes,
+      reviewStatus: data.reviewStatus.present
+          ? data.reviewStatus.value
+          : this.reviewStatus,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       contentVersion: data.contentVersion.present
@@ -14178,6 +14220,7 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
           ..write('sortOrder: $sortOrder, ')
           ..write('assignmentConfidence: $assignmentConfidence, ')
           ..write('notes: $notes, ')
+          ..write('reviewStatus: $reviewStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('contentVersion: $contentVersion')
@@ -14194,6 +14237,7 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
     sortOrder,
     assignmentConfidence,
     notes,
+    reviewStatus,
     createdAt,
     updatedAt,
     contentVersion,
@@ -14209,6 +14253,7 @@ class PassageImage extends DataClass implements Insertable<PassageImage> {
           other.sortOrder == this.sortOrder &&
           other.assignmentConfidence == this.assignmentConfidence &&
           other.notes == this.notes &&
+          other.reviewStatus == this.reviewStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.contentVersion == this.contentVersion);
@@ -14222,6 +14267,7 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
   final Value<int> sortOrder;
   final Value<String> assignmentConfidence;
   final Value<String?> notes;
+  final Value<String?> reviewStatus;
   final Value<DateTime?> createdAt;
   final Value<DateTime?> updatedAt;
   final Value<int> contentVersion;
@@ -14234,6 +14280,7 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
     this.sortOrder = const Value.absent(),
     this.assignmentConfidence = const Value.absent(),
     this.notes = const Value.absent(),
+    this.reviewStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.contentVersion = const Value.absent(),
@@ -14247,6 +14294,7 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
     this.sortOrder = const Value.absent(),
     this.assignmentConfidence = const Value.absent(),
     this.notes = const Value.absent(),
+    this.reviewStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     required int contentVersion,
@@ -14263,6 +14311,7 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
     Expression<int>? sortOrder,
     Expression<String>? assignmentConfidence,
     Expression<String>? notes,
+    Expression<String>? reviewStatus,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? contentVersion,
@@ -14277,6 +14326,7 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
       if (assignmentConfidence != null)
         'assignment_confidence': assignmentConfidence,
       if (notes != null) 'notes': notes,
+      if (reviewStatus != null) 'review_status': reviewStatus,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (contentVersion != null) 'content_version': contentVersion,
@@ -14292,6 +14342,7 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
     Value<int>? sortOrder,
     Value<String>? assignmentConfidence,
     Value<String?>? notes,
+    Value<String?>? reviewStatus,
     Value<DateTime?>? createdAt,
     Value<DateTime?>? updatedAt,
     Value<int>? contentVersion,
@@ -14305,6 +14356,7 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
       sortOrder: sortOrder ?? this.sortOrder,
       assignmentConfidence: assignmentConfidence ?? this.assignmentConfidence,
       notes: notes ?? this.notes,
+      reviewStatus: reviewStatus ?? this.reviewStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       contentVersion: contentVersion ?? this.contentVersion,
@@ -14338,6 +14390,9 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (reviewStatus.present) {
+      map['review_status'] = Variable<String>(reviewStatus.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -14363,6 +14418,7 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
           ..write('sortOrder: $sortOrder, ')
           ..write('assignmentConfidence: $assignmentConfidence, ')
           ..write('notes: $notes, ')
+          ..write('reviewStatus: $reviewStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('contentVersion: $contentVersion, ')
@@ -25206,6 +25262,7 @@ typedef $$PassageImagesTableCreateCompanionBuilder =
       Value<int> sortOrder,
       Value<String> assignmentConfidence,
       Value<String?> notes,
+      Value<String?> reviewStatus,
       Value<DateTime?> createdAt,
       Value<DateTime?> updatedAt,
       required int contentVersion,
@@ -25220,6 +25277,7 @@ typedef $$PassageImagesTableUpdateCompanionBuilder =
       Value<int> sortOrder,
       Value<String> assignmentConfidence,
       Value<String?> notes,
+      Value<String?> reviewStatus,
       Value<DateTime?> createdAt,
       Value<DateTime?> updatedAt,
       Value<int> contentVersion,
@@ -25267,6 +25325,11 @@ class $$PassageImagesTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25330,6 +25393,11 @@ class $$PassageImagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -25379,6 +25447,11 @@ class $$PassageImagesTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -25430,6 +25503,7 @@ class $$PassageImagesTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<String> assignmentConfidence = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> reviewStatus = const Value.absent(),
                 Value<DateTime?> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<int> contentVersion = const Value.absent(),
@@ -25442,6 +25516,7 @@ class $$PassageImagesTableTableManager
                 sortOrder: sortOrder,
                 assignmentConfidence: assignmentConfidence,
                 notes: notes,
+                reviewStatus: reviewStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 contentVersion: contentVersion,
@@ -25456,6 +25531,7 @@ class $$PassageImagesTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<String> assignmentConfidence = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> reviewStatus = const Value.absent(),
                 Value<DateTime?> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 required int contentVersion,
@@ -25468,6 +25544,7 @@ class $$PassageImagesTableTableManager
                 sortOrder: sortOrder,
                 assignmentConfidence: assignmentConfidence,
                 notes: notes,
+                reviewStatus: reviewStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 contentVersion: contentVersion,

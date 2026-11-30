@@ -891,6 +891,48 @@ abstract class AppLocalizations {
   /// **'Assignment uncertain'**
   String get imageAssignmentUncertain;
 
+  /// No description provided for @imageAiGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'(AI-generated)'**
+  String get imageAiGenerated;
+
+  /// No description provided for @wiktenauerImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image: Wiktenauer'**
+  String get wiktenauerImageTitle;
+
+  /// No description provided for @wiktenauerLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library: {library}'**
+  String wiktenauerLibrary(String library);
+
+  /// No description provided for @wiktenauerLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence as stated on Wiktenauer: {license}'**
+  String wiktenauerLicense(String license);
+
+  /// No description provided for @wiktenauerPageLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Wiktenauer page'**
+  String get wiktenauerPageLink;
+
+  /// No description provided for @wiktenauerFileLink.
+  ///
+  /// In en, this message translates to:
+  /// **'File page (File:)'**
+  String get wiktenauerFileLink;
+
+  /// No description provided for @wiktenauerAiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Placement on this passage was inferred by rules and is not reviewed.'**
+  String get wiktenauerAiNote;
+
   /// No description provided for @imageLoadError.
   ///
   /// In en, this message translates to:

@@ -460,6 +460,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get imageAssignmentUncertain => 'Zuordnung unsicher';
 
   @override
+  String get imageAiGenerated => '(KI-generiert)';
+
+  @override
+  String get wiktenauerImageTitle => 'Bild: Wiktenauer';
+
+  @override
+  String wiktenauerLibrary(String library) {
+    return 'Bibliothek: $library';
+  }
+
+  @override
+  String wiktenauerLicense(String license) {
+    return 'Lizenz laut Wiktenauer: $license';
+  }
+
+  @override
+  String get wiktenauerPageLink => 'Wiktenauer-Seite';
+
+  @override
+  String get wiktenauerFileLink => 'Datei-Seite (File:)';
+
+  @override
+  String get wiktenauerAiNote =>
+      'Zuordnung zur Stelle regelbasiert ermittelt, nicht geprüft.';
+
+  @override
   String get imageLoadError => 'Bild konnte nicht geladen werden.';
 
   @override

@@ -174,10 +174,12 @@ void main() {
       'sort_order': 1,
       'assignment_confidence': 'certain',
       'notes': null,
+      'review_status': 'unreviewed',
       'created_at': '2026-11-23T00:00:00Z',
       'updated_at': '2026-11-23T00:00:00Z',
       'content_version': 8,
     });
+    expect(link.reviewStatus.value, 'unreviewed');
     expect(link.figureLabel.value, 'B');
     expect(link.sortOrder.value, 1);
     expect(link.assignmentConfidence.value, 'certain');
