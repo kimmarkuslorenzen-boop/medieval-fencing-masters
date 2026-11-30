@@ -154,7 +154,7 @@ class HemaDatabase extends _$HemaDatabase {
               "PRAGMA table_info('passage_images')",
             ).get();
             final has = cols.any((r) => r.read<String>('name') == 'review_status');
-            if (!has) {
+            if (cols.isNotEmpty && !has) {
               await m.addColumn(passageImages, passageImages.reviewStatus);
             }
           }
