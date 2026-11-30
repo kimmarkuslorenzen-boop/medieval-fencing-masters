@@ -277,6 +277,14 @@
   "wiktenauerPageLink": "Wiktenauer page",
   "wiktenauerFileLink": "File page (File:)",
   "wiktenauerAiNote": "Placement on this passage was inferred by rules and is not reviewed.",
+  "wiktenauerFolio": "Fol. {folio}",
+  "@wiktenauerFolio": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
   "imageLoadError": "The image could not be loaded.",
   "imageOpenFullscreen": "View larger image",
   "closeAction": "Close",

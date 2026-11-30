@@ -274,6 +274,14 @@
   "wiktenauerPageLink": "Wiktenauer-Seite",
   "wiktenauerFileLink": "Datei-Seite (File:)",
   "wiktenauerAiNote": "Zuordnung zur Stelle regelbasiert ermittelt, nicht geprüft.",
+  "wiktenauerFolio": "Fol. {folio}",
+  "@wiktenauerFolio": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
   "imageLoadError": "Bild konnte nicht geladen werden.",
   "imageOpenFullscreen": "Bild vergrößern",
   "closeAction": "Schließen",

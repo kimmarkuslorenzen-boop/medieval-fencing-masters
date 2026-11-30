@@ -486,6 +486,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zuordnung zur Stelle regelbasiert ermittelt, nicht geprüft.';
 
   @override
+  String wiktenauerFolio(String folio) {
+    return 'Fol. $folio';
+  }
+
+  @override
   String get imageLoadError => 'Bild konnte nicht geladen werden.';
 
   @override

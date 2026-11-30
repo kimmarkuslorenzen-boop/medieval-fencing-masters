@@ -484,6 +484,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Placement on this passage was inferred by rules and is not reviewed.';
 
   @override
+  String wiktenauerFolio(String folio) {
+    return 'Fol. $folio';
+  }
+
+  @override
   String get imageLoadError => 'The image could not be loaded.';
 
   @override

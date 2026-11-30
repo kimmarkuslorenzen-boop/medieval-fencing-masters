@@ -33,7 +33,10 @@ class PassageImageCard extends StatelessWidget {
                 child: InteractiveViewer(
                   minScale: 1,
                   maxScale: 6,
-                  child: _NetworkPlate(url: image.publicUrl, fit: BoxFit.contain),
+                  child: _NetworkPlate(
+                    url: image.publicUrl,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ],
@@ -47,7 +50,8 @@ class PassageImageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final letter = (image.figureLabel ?? '').trim();
+    final letter = image.isWiktenauer ? '' : (image.figureLabel ?? '').trim();
+    final folio = image.isWiktenauer ? (image.folio ?? '').trim() : '';
     return Card(
       key: Key('passage-image-${image.imageId}'),
       margin: const EdgeInsets.only(top: 12, bottom: 8),
@@ -55,11 +59,22 @@ class PassageImageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (letter.isNotEmpty || image.isUncertain || image.isUnreviewed)
+          if (letter.isNotEmpty ||
+              folio.isNotEmpty ||
+              image.isUncertain ||
+              image.isUnreviewed)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
               child: Row(
                 children: [
+                  if (folio.isNotEmpty)
+                    Text(
+                      l10n.wiktenauerFolio(folio),
+                      key: const Key('wiktenauer-folio'),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   if (letter.isNotEmpty)
                     Text(
                       l10n.figureLabel(letter),
@@ -163,9 +178,15 @@ class WiktenauerSourceBlock extends StatelessWidget {
           style: theme.textTheme.labelLarge,
         ),
         if (library.isNotEmpty)
-          Text(l10n.wiktenauerLibrary(library), style: theme.textTheme.bodySmall),
+          Text(
+            l10n.wiktenauerLibrary(library),
+            style: theme.textTheme.bodySmall,
+          ),
         if (license.isNotEmpty)
-          Text(l10n.wiktenauerLicense(license), style: theme.textTheme.bodySmall),
+          Text(
+            l10n.wiktenauerLicense(license),
+            style: theme.textTheme.bodySmall,
+          ),
         if (image.isUnreviewed)
           Text(l10n.wiktenauerAiNote, style: theme.textTheme.bodySmall),
         Wrap(

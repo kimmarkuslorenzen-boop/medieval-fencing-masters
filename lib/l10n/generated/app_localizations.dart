@@ -933,6 +933,12 @@ abstract class AppLocalizations {
   /// **'Placement on this passage was inferred by rules and is not reviewed.'**
   String get wiktenauerAiNote;
 
+  /// No description provided for @wiktenauerFolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Fol. {folio}'**
+  String wiktenauerFolio(String folio);
+
   /// No description provided for @imageLoadError.
   ///
   /// In en, this message translates to:
