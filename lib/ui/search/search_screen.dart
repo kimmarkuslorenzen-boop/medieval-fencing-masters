@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hema_app/ui/widgets/own_source_badge.dart';
-import 'package:hema_app/ui/masters/masters_list_screen.dart' show openSearchHit;
+import 'package:hema_app/ui/masters/masters_list_screen.dart'
+    show openSearchHit;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
@@ -51,9 +52,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final asyncResults = _query.isEmpty
-        ? const AsyncValue<SearchResults>.data(
-            SearchResults(query: ''),
-          )
+        ? const AsyncValue<SearchResults>.data(SearchResults(query: ''))
         : ref.watch(searchResultsProvider(_query));
     return Scaffold(
       appBar: AppBar(
@@ -74,13 +73,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       body: asyncResults.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => EmptyState(message: e.toString(), icon: Icons.search_off),
+        error: (e, _) =>
+            EmptyState(message: e.toString(), icon: Icons.search_off),
         data: (results) {
           if (_query.isEmpty) {
-            return EmptyState(message: l10n.searchEmptyPrompt, icon: Icons.search);
+            return EmptyState(
+              message: l10n.searchEmptyPrompt,
+              icon: Icons.search,
+            );
           }
           if (results.isEmpty) {
-            return EmptyState(message: l10n.searchNoResults(_query), icon: Icons.search_off);
+            return EmptyState(
+              message: l10n.searchNoResults(_query),
+              icon: Icons.search_off,
+            );
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -91,7 +97,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                for (final hit in results.masters) _HitCard(hit: hit, query: results.query),
+                for (final hit in results.masters)
+                  _HitCard(hit: hit, query: results.query),
                 const SizedBox(height: 16),
               ],
               if (results.works.isNotEmpty) ...[
@@ -100,7 +107,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                for (final hit in results.works) _HitCard(hit: hit, query: results.query),
+                for (final hit in results.works)
+                  _HitCard(hit: hit, query: results.query),
                 const SizedBox(height: 16),
               ],
               if (results.chapters.isNotEmpty) ...[
@@ -109,7 +117,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                for (final hit in results.chapters) _HitCard(hit: hit, query: results.query),
+                for (final hit in results.chapters)
+                  _HitCard(hit: hit, query: results.query),
                 const SizedBox(height: 16),
               ],
               if (results.techniques.isNotEmpty) ...[
@@ -118,7 +127,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                for (final hit in results.techniques) _HitCard(hit: hit, query: results.query),
+                for (final hit in results.techniques)
+                  _HitCard(hit: hit, query: results.query),
                 const SizedBox(height: 16),
               ],
               if (results.passages.isNotEmpty) ...[
@@ -127,7 +137,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                for (final hit in results.passages) _HitCard(hit: hit, query: results.query),
+                for (final hit in results.passages)
+                  _HitCard(hit: hit, query: results.query),
               ],
             ],
           );
@@ -166,7 +177,8 @@ class _HitCard extends StatelessWidget {
               Text(
                 [
                   if (hit.workTitle != null) hit.workTitle!,
-                  if ((hit.folio ?? '').isNotEmpty) '${l10n.folioLabel} ${hit.folio}',
+                  if ((hit.folio ?? '').isNotEmpty)
+                    '${l10n.folioLabel} ${hit.folio}',
                 ].join(' · '),
               ),
             if (hit.subtitle != null) Text(hit.subtitle!),
@@ -206,7 +218,12 @@ class _HighlightedSnippet extends StatelessWidget {
     );
     final q = query.trim();
     if (q.isEmpty) {
-      return Text(text, maxLines: 4, overflow: TextOverflow.ellipsis, style: base);
+      return Text(
+        text,
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
+        style: base,
+      );
     }
     final re = RegExp(RegExp.escape(q), caseSensitive: false, unicode: true);
     final spans = <TextSpan>[];
@@ -222,7 +239,12 @@ class _HighlightedSnippet extends StatelessWidget {
       spans.add(TextSpan(text: text.substring(start)));
     }
     if (spans.isEmpty) {
-      return Text(text, maxLines: 4, overflow: TextOverflow.ellipsis, style: base);
+      return Text(
+        text,
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
+        style: base,
+      );
     }
     return Text.rich(
       TextSpan(style: base, children: spans),

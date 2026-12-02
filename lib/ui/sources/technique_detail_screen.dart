@@ -52,8 +52,11 @@ class TechniqueDetailScreen extends ConsumerWidget {
               const SizedBox(height: 4),
               Text('${l10n.originalName}: ${t.originalName}'),
               Text('${l10n.modernName}: ${t.modernName}'),
-              if (t.weaponName != null) Text('${l10n.filterWeapon}: ${t.weaponName}'),
-              Text('${l10n.filterCategory}: ${categoryLabel(l10n, t.category)}'),
+              if (t.weaponName != null)
+                Text('${l10n.filterWeapon}: ${t.weaponName}'),
+              Text(
+                '${l10n.filterCategory}: ${categoryLabel(l10n, t.category)}',
+              ),
               if (t.masterName != null) Text(t.masterName!),
               if (t.workTitle != null) Text(t.workTitle!),
               const SizedBox(height: 8),
@@ -73,9 +76,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Text(data.description!),
                 if (data.translationAttribution != null)
-                  AttributionWidget(
-                    attribution: data.translationAttribution!,
-                  ),
+                  AttributionWidget(attribution: data.translationAttribution!),
               ],
               const SizedBox(height: 16),
               Text(
@@ -132,13 +133,18 @@ class TechniqueDetailScreen extends ConsumerWidget {
                               compact: true,
                             ),
                         ],
-                        if (s.workId != null && s.chapterId != null)
+                        if (s.workId != null &&
+                            (s.chapterId != null || s.passage != null))
                           TextButton.icon(
                             onPressed: () => context.push(
-                              '/sources/works/${s.workId}/chapters/${s.chapterId}'
+                              '/sources/works/${s.workId}/'
+                              '${s.chapterId != null ? 'chapters/${s.chapterId}' : 'passages'}'
                               '${s.passage == null ? '' : '?passage=${Uri.encodeQueryComponent(s.passage!.id)}'}',
                             ),
-                            icon: const Icon(Icons.menu_book_outlined, size: 18),
+                            icon: const Icon(
+                              Icons.menu_book_outlined,
+                              size: 18,
+                            ),
                             label: Text(l10n.openChapter),
                           ),
                         if (s.note != null && s.note!.isNotEmpty) Text(s.note!),

@@ -343,5 +343,7 @@
   "exportActionHint": "Eigene Meister, Kapitel sowie Kapitel- und Techniknotizen als Datei sichern.",
   "shareAction": "Teilen (JSON)",
   "dataSection": "Daten",
-  "exportDoneNotes": "Export erstellt: {masters} Meister, {chapters} Kapitel, {notes} Notizen"
+  "exportDoneNotes": "Export erstellt: {masters} Meister, {chapters} Kapitel, {notes} Notizen",
+  "unchapteredPassagesTitle": "Texte ohne Kapitel",
+  "unchapteredPassagesCount": "{count} Passagen"
 }

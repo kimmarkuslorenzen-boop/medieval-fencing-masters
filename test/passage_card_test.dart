@@ -37,28 +37,31 @@ const _passage = PassageView(
 );
 
 void main() {
-  testWidgets('shows bold folio, transcription and translation headings in German',
-      (tester) async {
-    await tester.pumpWidget(wrap(const PassageCard(passage: _passage)));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'shows bold folio, transcription and translation headings in German',
+    (tester) async {
+      await tester.pumpWidget(wrap(const PassageCard(passage: _passage)));
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('passage-folio')), findsOneWidget);
-    expect(find.text('1.11r'), findsOneWidget);
-    expect(find.text('Originaltext (Transkription)'), findsOneWidget);
-    expect(find.text('Moderne Übersetzung'), findsOneWidget);
-    expect(find.text('Item merck den Zornhauw.'), findsOneWidget);
-    expect(find.text('Merke den Zornhau.'), findsOneWidget);
-    expect(find.byKey(const Key('ai-generated-label')), findsOneWidget);
-    expect(find.text('(KI-generiert)'), findsOneWidget);
+      expect(find.byKey(const Key('passage-folio')), findsOneWidget);
+      expect(find.text('1.11r'), findsOneWidget);
+      expect(find.text('Originaltext (Transkription)'), findsOneWidget);
+      expect(find.text('Moderne Übersetzung'), findsOneWidget);
+      expect(find.text('Item merck den Zornhauw.'), findsOneWidget);
+      expect(find.text('Merke den Zornhau.'), findsOneWidget);
+      expect(find.byKey(const Key('ai-generated-label')), findsOneWidget);
+      expect(find.text('(KI-generiert)'), findsOneWidget);
 
-    final heading = tester.widget<Text>(
-      find.byKey(const Key('passage-transcription-heading')),
-    );
-    expect(heading.style?.fontWeight, FontWeight.w800);
-  });
+      final heading = tester.widget<Text>(
+        find.byKey(const Key('passage-transcription-heading')),
+      );
+      expect(heading.style?.fontWeight, FontWeight.w800);
+    },
+  );
 
-  testWidgets('uses English headings and keeps pending copy under the title',
-      (tester) async {
+  testWidgets('uses English headings and keeps pending copy under the title', (
+    tester,
+  ) async {
     const pending = PassageView(
       id: 'p2',
       manuscriptId: 'ms1',
@@ -79,8 +82,9 @@ void main() {
     expect(find.byKey(const Key('ai-generated-label')), findsNothing);
   });
 
-  testWidgets('transcription stays dark on parchment in dark and light mode',
-      (tester) async {
+  testWidgets('transcription stays dark on parchment in dark and light mode', (
+    tester,
+  ) async {
     Future<void> expectDarkInkOnParchment() async {
       final body = tester.widget<SizedBox>(
         find.byKey(const Key('passage-transcription-body')),
@@ -94,13 +98,19 @@ void main() {
             .first,
       );
       final fill = (decorated.decoration as BoxDecoration).color!;
-      expect(fill.computeLuminance(), greaterThan(0.7),
-          reason: 'transcription panel must stay on a light parchment fill');
+      expect(
+        fill.computeLuminance(),
+        greaterThan(0.7),
+        reason: 'transcription panel must stay on a light parchment fill',
+      );
 
       final element = tester.element(find.text('Item merck den Zornhauw.'));
       final color = DefaultTextStyle.of(element).style.color!;
-      expect(color.computeLuminance(), lessThan(0.4),
-          reason: 'transcription ink must stay dark on parchment');
+      expect(
+        color.computeLuminance(),
+        lessThan(0.4),
+        reason: 'transcription ink must stay dark on parchment',
+      );
       expect(body, isNotNull);
     }
 

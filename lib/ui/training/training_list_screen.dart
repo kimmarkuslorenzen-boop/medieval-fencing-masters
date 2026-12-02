@@ -45,7 +45,8 @@ class TrainingListScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(dateFmt.format(s.startedAt.toLocal())),
-                      if (s.notes != null && s.notes!.isNotEmpty) Text(s.notes!),
+                      if (s.notes != null && s.notes!.isNotEmpty)
+                        Text(s.notes!),
                       Text(l10n.localOnly),
                     ],
                   ),
@@ -99,7 +100,9 @@ class TrainingListScreen extends ConsumerWidget {
       },
     );
     if (ok == true && titleCtrl.text.trim().isNotEmpty) {
-      await ref.read(contentRepositoryProvider).addTrainingSession(
+      await ref
+          .read(contentRepositoryProvider)
+          .addTrainingSession(
             id: const Uuid().v4(),
             title: titleCtrl.text.trim(),
             startedAt: DateTime.now(),
@@ -108,9 +111,8 @@ class TrainingListScreen extends ConsumerWidget {
       ref.invalidate(trainingSessionsProvider);
       await ref.read(trainingSyncControllerProvider.notifier).sync();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.sessionCreated)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.sessionCreated)));
       }
     }
     titleCtrl.dispose();

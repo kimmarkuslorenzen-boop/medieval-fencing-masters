@@ -52,13 +52,11 @@ class LocalNotesRepository {
   Stream<LocalNoteBundle> watch(String targetType, String targetId) {
     final noteQuery = db.select(db.localNotes)
       ..where(
-        (t) =>
-            t.targetType.equals(targetType) & t.targetId.equals(targetId),
+        (t) => t.targetType.equals(targetType) & t.targetId.equals(targetId),
       );
     final imagesQuery = db.select(db.localNoteImages)
       ..where(
-        (t) =>
-            t.targetType.equals(targetType) & t.targetId.equals(targetId),
+        (t) => t.targetType.equals(targetType) & t.targetId.equals(targetId),
       )
       ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
 
@@ -76,19 +74,21 @@ class LocalNotesRepository {
   }
 
   Future<LocalNoteBundle> get(String targetType, String targetId) async {
-    final note = await (db.select(db.localNotes)
-          ..where(
-            (t) =>
-                t.targetType.equals(targetType) & t.targetId.equals(targetId),
-          ))
-        .getSingleOrNull();
-    final images = await (db.select(db.localNoteImages)
-          ..where(
-            (t) =>
-                t.targetType.equals(targetType) & t.targetId.equals(targetId),
-          )
-          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
-        .get();
+    final note =
+        await (db.select(db.localNotes)..where(
+              (t) =>
+                  t.targetType.equals(targetType) & t.targetId.equals(targetId),
+            ))
+            .getSingleOrNull();
+    final images =
+        await (db.select(db.localNoteImages)
+              ..where(
+                (t) =>
+                    t.targetType.equals(targetType) &
+                    t.targetId.equals(targetId),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
     return LocalNoteBundle(
       targetType: targetType,
       targetId: targetId,
@@ -100,7 +100,9 @@ class LocalNotesRepository {
 
   Future<void> saveBody(String targetType, String targetId, String body) async {
     final now = DateTime.now().toUtc();
-    await db.into(db.localNotes).insertOnConflictUpdate(
+    await db
+        .into(db.localNotes)
+        .insertOnConflictUpdate(
           LocalNotesCompanion(
             targetType: Value(targetType),
             targetId: Value(targetId),
@@ -117,12 +119,12 @@ class LocalNotesRepository {
     String mimeType = 'image/jpeg',
     String? localPath,
   }) async {
-    final existing = await (db.select(db.localNoteImages)
-          ..where(
-            (t) =>
-                t.targetType.equals(targetType) & t.targetId.equals(targetId),
-          ))
-        .get();
+    final existing =
+        await (db.select(db.localNoteImages)..where(
+              (t) =>
+                  t.targetType.equals(targetType) & t.targetId.equals(targetId),
+            ))
+            .get();
     final nextOrder = existing.isEmpty
         ? 0
         : existing.map((e) => e.sortOrder).reduce((a, b) => a > b ? a : b) + 1;
@@ -145,11 +147,12 @@ class LocalNotesRepository {
   }
 
   Future<void> deleteImage(String imageId) async {
-    final row = await (db.select(db.localNoteImages)
-          ..where((t) => t.id.equals(imageId)))
-        .getSingleOrNull();
-    await (db.delete(db.localNoteImages)..where((t) => t.id.equals(imageId)))
-        .go();
+    final row = await (db.select(
+      db.localNoteImages,
+    )..where((t) => t.id.equals(imageId))).getSingleOrNull();
+    await (db.delete(
+      db.localNoteImages,
+    )..where((t) => t.id.equals(imageId))).go();
     if (row != null) {
       final current = await get(row.targetType, row.targetId);
       await saveBody(row.targetType, row.targetId, current.body);

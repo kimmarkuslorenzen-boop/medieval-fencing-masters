@@ -12,22 +12,27 @@ import 'package:hema_app/config/app_config.dart';
 import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/providers/providers.dart';
 
-
 Future<void> _seed(HemaDatabase db) async {
-  await db.into(db.attributions).insert(
+  await db
+      .into(db.attributions)
+      .insert(
         AttributionsCompanion.insert(
           id: 'attr-1',
           sourceName: 'Wiktenauer',
           author: const Value('Michael Chidester'),
           licenseCode: 'CC BY 4.0',
-          licenseUrl: const Value('https://creativecommons.org/licenses/by/4.0/'),
+          licenseUrl: const Value(
+            'https://creativecommons.org/licenses/by/4.0/',
+          ),
           sourceUrl: const Value('https://wiktenauer.com'),
           attributionText: const Value('Transkription, CC BY 4.0.'),
           approvalStatus: 'approved',
           contentVersion: 1,
         ),
       );
-  await db.into(db.masters).insert(
+  await db
+      .into(db.masters)
+      .insert(
         MastersCompanion.insert(
           id: 'master-meyer',
           name: 'Joachim Meyer',
@@ -37,7 +42,9 @@ Future<void> _seed(HemaDatabase db) async {
           contentVersion: 1,
         ),
       );
-  await db.into(db.masters).insert(
+  await db
+      .into(db.masters)
+      .insert(
         MastersCompanion.insert(
           id: 'master-talhoffer',
           name: 'Hans Talhoffer',
@@ -45,7 +52,9 @@ Future<void> _seed(HemaDatabase db) async {
           contentVersion: 1,
         ),
       );
-  await db.into(db.manuscripts).insert(
+  await db
+      .into(db.manuscripts)
+      .insert(
         ManuscriptsCompanion.insert(
           id: 'work-meyer',
           title: 'Gründtliche Beschreibung der Kunst des Fechtens',
@@ -75,7 +84,9 @@ Future<void> _writePng(WidgetTester tester, String path) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('seeded app shows masters and can be screenshotted', (tester) async {
+  testWidgets('seeded app shows masters and can be screenshotted', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     tester.platformDispatcher.localeTestValue = const Locale('de');

@@ -109,7 +109,14 @@ class MasterDetailScreen extends ConsumerWidget {
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                         const SizedBox(height: 8),
-                        if (detail.chapters.isEmpty) Text(l10n.emptyChapters),
+                        if (detail.chapters.isEmpty &&
+                            detail.unchapteredCount == 0)
+                          Text(l10n.emptyChapters),
+                        if (detail.unchapteredCount > 0)
+                          UnchapteredPassagesTile(
+                            workId: detail.work.id,
+                            count: detail.unchapteredCount,
+                          ),
                         for (final chapter in detail.chapters)
                           ChapterTreeTile(
                             workId: detail.work.id,

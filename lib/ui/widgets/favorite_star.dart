@@ -18,7 +18,8 @@ class FavoriteStar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final ids = ref.watch(favoriteIdsProvider(targetType)).asData?.value ??
+    final ids =
+        ref.watch(favoriteIdsProvider(targetType)).asData?.value ??
         const <String>{};
     final on = ids.contains(targetId);
     return IconButton(

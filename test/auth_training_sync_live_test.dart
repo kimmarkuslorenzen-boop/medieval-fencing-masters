@@ -79,11 +79,17 @@ void main() {
       // Fresh local database, same user: must download the session.
       final dbA2 = HemaDatabase.forExecutor(NativeDatabase.memory());
       addTearDown(dbA2.close);
-      final down = await TrainingSyncService(database: dbA2, client: clientA).sync();
+      final down = await TrainingSyncService(
+        database: dbA2,
+        client: clientA,
+      ).sync();
       expect(down.error, isNull, reason: down.error);
       expect(down.downloaded, greaterThanOrEqualTo(1));
       final local = await ContentRepository(dbA2).listVisibleTrainingSessions();
-      expect(local.any((s) => s.id == sessionId && s.title == 'Live-Sync-Einheit'), isTrue);
+      expect(
+        local.any((s) => s.id == sessionId && s.title == 'Live-Sync-Einheit'),
+        isTrue,
+      );
 
       // User B must not see A's sessions (RLS).
       final loginB = await clientB.auth.signInWithPassword(

@@ -94,76 +94,94 @@ void main() {
     expect(row.updatedAt.isAfter(DateTime.utc(2026, 12, 2, 18)), isTrue);
   });
 
-  test('schema 8 -> 9 adds favourites and keeps notes and own sources',
-      () async {
-    final raw = sqlite3.sqlite3.openInMemory();
-    final v9 = HemaDatabase.forExecutor(
-      NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
-    );
-    final notes = LocalNotesRepository(v9);
-    await notes.saveBody(NoteTargets.chapter, 'ch-kept', 'Kapitelnotiz');
-    await notes.saveBody(NoteTargets.technique, 'tech-kept', 'Technotiz');
-    await notes.addImage(
-      targetType: NoteTargets.technique,
-      targetId: 'tech-kept',
-      bytes: Uint8List.fromList([1, 2, 3]),
-    );
-    final own = OwnSourcesRepository(v9);
-    final m = await own.createMaster('Eigener Meister');
-    await own.saveChapter(
-      masterId: m.id,
-      title: 'Eigenes Kapitel',
-      transcription: 'Der Zornhau bricht alle Oberhäue',
-    );
-    await v9.close();
-    raw.execute('DROP TABLE local_favorites');
-    raw.execute('PRAGMA user_version = 8');
+  test(
+    'schema 8 -> 9 adds favourites and keeps notes and own sources',
+    () async {
+      final raw = sqlite3.sqlite3.openInMemory();
+      final v9 = HemaDatabase.forExecutor(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      final notes = LocalNotesRepository(v9);
+      await notes.saveBody(NoteTargets.chapter, 'ch-kept', 'Kapitelnotiz');
+      await notes.saveBody(NoteTargets.technique, 'tech-kept', 'Technotiz');
+      await notes.addImage(
+        targetType: NoteTargets.technique,
+        targetId: 'tech-kept',
+        bytes: Uint8List.fromList([1, 2, 3]),
+      );
+      final own = OwnSourcesRepository(v9);
+      final m = await own.createMaster('Eigener Meister');
+      await own.saveChapter(
+        masterId: m.id,
+        title: 'Eigenes Kapitel',
+        transcription: 'Der Zornhau bricht alle Oberhäue',
+      );
+      await v9.close();
+      raw.execute('DROP TABLE local_favorites');
+      raw.execute('PRAGMA user_version = 8');
 
-    final migrated = HemaDatabase.forExecutor(NativeDatabase.opened(raw));
-    addTearDown(migrated.close);
-    final repo = LocalNotesRepository(migrated);
-    expect((await repo.get(NoteTargets.chapter, 'ch-kept')).body, 'Kapitelnotiz');
-    final tech = await repo.get(NoteTargets.technique, 'tech-kept');
-    expect(tech.body, 'Technotiz');
-    expect(tech.images.single.bytes, [1, 2, 3]);
-    final ownAfter = OwnSourcesRepository(migrated);
-    expect((await ownAfter.listMasters()).single.name, 'Eigener Meister');
-    expect(
-      (await ownAfter.listChapters()).single.transcription,
-      contains('Zornhau'),
-    );
-    final favs = FavoritesRepository(migrated);
-    await favs.setFavorite(FavoriteTargets.technique, 'tech-kept', true);
-    expect(await favs.ids(FavoriteTargets.technique), {'tech-kept'});
-    final version =
-        await migrated.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 9);
-  });
+      final migrated = HemaDatabase.forExecutor(NativeDatabase.opened(raw));
+      addTearDown(migrated.close);
+      final repo = LocalNotesRepository(migrated);
+      expect(
+        (await repo.get(NoteTargets.chapter, 'ch-kept')).body,
+        'Kapitelnotiz',
+      );
+      final tech = await repo.get(NoteTargets.technique, 'tech-kept');
+      expect(tech.body, 'Technotiz');
+      expect(tech.images.single.bytes, [1, 2, 3]);
+      final ownAfter = OwnSourcesRepository(migrated);
+      expect((await ownAfter.listMasters()).single.name, 'Eigener Meister');
+      expect(
+        (await ownAfter.listChapters()).single.transcription,
+        contains('Zornhau'),
+      );
+      final favs = FavoritesRepository(migrated);
+      await favs.setFavorite(FavoriteTargets.technique, 'tech-kept', true);
+      expect(await favs.ids(FavoriteTargets.technique), {'tech-kept'});
+      final version = await migrated
+          .customSelect('PRAGMA user_version')
+          .getSingle();
+      expect(version.read<int>('user_version'), 9);
+    },
+  );
 
-  testWidgets('starred masters move to the top, others keep their order',
-      (tester) async {
+  testWidgets('starred masters move to the top, others keep their order', (
+    tester,
+  ) async {
     final db = HemaDatabase.forExecutor(NativeDatabase.memory());
     addTearDown(db.close);
     await tester.pumpWidget(_app(db, const MastersListScreen()));
     await _settle(tester);
-    expect(_top(tester, 'Albrecht Dürer'), lessThan(_top(tester, 'Hans Talhoffer')));
+    expect(
+      _top(tester, 'Albrecht Dürer'),
+      lessThan(_top(tester, 'Hans Talhoffer')),
+    );
 
     await tester.tap(find.byKey(const Key('favorite-master-m-t')));
     await _settle(tester);
-    expect(_top(tester, 'Hans Talhoffer'), lessThan(_top(tester, 'Albrecht Dürer')));
-    expect(_top(tester, 'Albrecht Dürer'), lessThan(_top(tester, 'Johannes Liechtenauer')));
+    expect(
+      _top(tester, 'Hans Talhoffer'),
+      lessThan(_top(tester, 'Albrecht Dürer')),
+    );
+    expect(
+      _top(tester, 'Albrecht Dürer'),
+      lessThan(_top(tester, 'Johannes Liechtenauer')),
+    );
     expect(find.byTooltip('Favorit entfernen'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 50));
   });
 
-  testWidgets('starred techniques get a Favoriten group at the very top',
-      (tester) async {
+  testWidgets('starred techniques get a Favoriten group at the very top', (
+    tester,
+  ) async {
     final db = HemaDatabase.forExecutor(NativeDatabase.memory());
     addTearDown(db.close);
     await tester.runAsync(
-      () => FavoritesRepository(db)
-          .setFavorite(FavoriteTargets.technique, 't-z', true),
+      () =>
+          FavoritesRepository(db)
+              .setFavorite(FavoriteTargets.technique, 't-z', true),
     );
     await tester.pumpWidget(_app(db, const TechniquesListScreen()));
     await _settle(tester);

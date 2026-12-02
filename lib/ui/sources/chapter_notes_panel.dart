@@ -21,12 +21,12 @@ class LocalNotesPanel extends ConsumerStatefulWidget {
   });
 
   const LocalNotesPanel.chapter({super.key, required String chapterId})
-      : targetType = NoteTargets.chapter,
-        targetId = chapterId;
+    : targetType = NoteTargets.chapter,
+      targetId = chapterId;
 
   const LocalNotesPanel.technique({super.key, required String techniqueId})
-      : targetType = NoteTargets.technique,
-        targetId = techniqueId;
+    : targetType = NoteTargets.technique,
+      targetId = techniqueId;
 
   final String targetType;
   final String targetId;
@@ -38,7 +38,7 @@ class LocalNotesPanel extends ConsumerStatefulWidget {
 /// Back-compat constructor used by chapter detail and existing tests.
 class ChapterNotesPanel extends LocalNotesPanel {
   const ChapterNotesPanel({super.key, required String chapterId})
-      : super(targetType: NoteTargets.chapter, targetId: chapterId);
+    : super(targetType: NoteTargets.chapter, targetId: chapterId);
 }
 
 class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
@@ -51,8 +51,9 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
 
   String get _bindKey => '${widget.targetType}:${widget.targetId}';
 
-  String get _keyPrefix =>
-      widget.targetType == NoteTargets.technique ? 'technique-notes' : 'chapter-notes';
+  String get _keyPrefix => widget.targetType == NoteTargets.technique
+      ? 'technique-notes'
+      : 'chapter-notes';
 
   @override
   void dispose() {
@@ -90,7 +91,9 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
       setState(() => _savingImage = true);
       final raw = await file.readAsBytes();
       final prepared = await prepareLocalImage(raw);
-      await ref.read(localNotesRepositoryProvider).addImage(
+      await ref
+          .read(localNotesRepositoryProvider)
+          .addImage(
             targetType: widget.targetType,
             targetId: widget.targetId,
             bytes: prepared.bytes,
@@ -147,7 +150,9 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
       _bindIfNeeded(bundle);
     }
 
-    final fill = theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45);
+    final fill = theme.colorScheme.surfaceContainerHighest.withValues(
+      alpha: 0.45,
+    );
     final ink = AppTheme.contrastingInk(
       fill,
       behind: theme.scaffoldBackgroundColor,
@@ -168,10 +173,7 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            l10n.notesSavedLocally,
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(l10n.notesSavedLocally, style: theme.textTheme.bodySmall),
           const SizedBox(height: 10),
           TextField(
             key: Key('$_keyPrefix-field'),
@@ -217,10 +219,7 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
           ),
           if (kIsWeb) ...[
             const SizedBox(height: 8),
-            Text(
-              l10n.noteImagesWebHint,
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(l10n.noteImagesWebHint, style: theme.textTheme.bodySmall),
           ],
         ],
       ),
@@ -234,7 +233,10 @@ class PreparedImage {
   final String mimeType;
 }
 
-Future<PreparedImage> prepareLocalImage(Uint8List raw, {int maxSide = 1280}) async {
+Future<PreparedImage> prepareLocalImage(
+  Uint8List raw, {
+  int maxSide = 1280,
+}) async {
   try {
     final probe = await ui.instantiateImageCodec(raw);
     final frame = await probe.getNextFrame();

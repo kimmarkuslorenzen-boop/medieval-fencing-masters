@@ -11,14 +11,16 @@ import 'package:hema_app/data/sync/content_sync_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  final enabled = Platform.environment['HEMA_TIMING'] == '1' &&
+  final enabled =
+      Platform.environment['HEMA_TIMING'] == '1' &&
       File('env.json').existsSync();
 
   test(
     'first sync timing on an empty file database',
     () async {
-      final map =
-          jsonDecode(File('env.json').readAsStringSync()) as Map<String, dynamic>;
+      final map = jsonDecode(
+        File('env.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       final config = AppConfig.fromMap(map);
       final client = SupabaseClient(
         config.supabaseUrl,

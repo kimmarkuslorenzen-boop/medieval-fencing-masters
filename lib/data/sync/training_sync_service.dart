@@ -68,20 +68,20 @@ class TrainingSyncService {
             entriesDownloaded += await _replaceLocalEntries(id, remote);
           case MergeAction.deleteRemote:
             await _client.from('training_sessions').delete().eq('id', id);
-            await (_db.delete(_db.localSessionEntries)
-                  ..where((t) => t.sessionId.equals(id)))
-                .go();
-            await (_db.delete(_db.localTrainingSessions)
-                  ..where((t) => t.id.equals(id)))
-                .go();
+            await (_db.delete(
+              _db.localSessionEntries,
+            )..where((t) => t.sessionId.equals(id))).go();
+            await (_db.delete(
+              _db.localTrainingSessions,
+            )..where((t) => t.id.equals(id))).go();
             deletedRemote++;
           case MergeAction.deleteLocal:
-            await (_db.delete(_db.localSessionEntries)
-                  ..where((t) => t.sessionId.equals(id)))
-                .go();
-            await (_db.delete(_db.localTrainingSessions)
-                  ..where((t) => t.id.equals(id)))
-                .go();
+            await (_db.delete(
+              _db.localSessionEntries,
+            )..where((t) => t.sessionId.equals(id))).go();
+            await (_db.delete(
+              _db.localTrainingSessions,
+            )..where((t) => t.id.equals(id))).go();
           case MergeAction.skip:
             skipped++;
             if (local != null) {
@@ -122,27 +122,27 @@ class TrainingSyncService {
         .eq('id', local.id)
         .maybeSingle();
     final serverUpdated = ContentMapper.parseTime(saved?['updated_at']);
-    await (_db.update(_db.localTrainingSessions)
-          ..where((t) => t.id.equals(local.id)))
-        .write(
-          LocalTrainingSessionsCompanion(
-            remoteId: Value(local.id),
-            pendingRemoteSync: const Value(false),
-            pendingRemoteDelete: const Value(false),
-            updatedAt: Value(serverUpdated ?? local.updatedAt),
-          ),
-        );
+    await (_db.update(
+      _db.localTrainingSessions,
+    )..where((t) => t.id.equals(local.id))).write(
+      LocalTrainingSessionsCompanion(
+        remoteId: Value(local.id),
+        pendingRemoteSync: const Value(false),
+        pendingRemoteDelete: const Value(false),
+        updatedAt: Value(serverUpdated ?? local.updatedAt),
+      ),
+    );
   }
 
   Future<void> _downloadSession(Map<String, dynamic> row) async {
     final id = row['id'] as String;
-    final started = ContentMapper.parseTime(row['started_at']) ??
-        DateTime.now().toUtc();
-    final created =
-        ContentMapper.parseTime(row['created_at']) ?? started;
-    final updated =
-        ContentMapper.parseTime(row['updated_at']) ?? created;
-    await _db.into(_db.localTrainingSessions).insertOnConflictUpdate(
+    final started =
+        ContentMapper.parseTime(row['started_at']) ?? DateTime.now().toUtc();
+    final created = ContentMapper.parseTime(row['created_at']) ?? started;
+    final updated = ContentMapper.parseTime(row['updated_at']) ?? created;
+    await _db
+        .into(_db.localTrainingSessions)
+        .insertOnConflictUpdate(
           LocalTrainingSessionsCompanion(
             id: Value(id),
             title: Value((row['title'] as String?) ?? ''),
@@ -166,9 +166,9 @@ class TrainingSyncService {
     final rows = raw is List
         ? raw.map((e) => Map<String, dynamic>.from(e as Map)).toList()
         : <Map<String, dynamic>>[];
-    await (_db.delete(_db.localSessionEntries)
-          ..where((t) => t.sessionId.equals(sessionId)))
-        .go();
+    await (_db.delete(
+      _db.localSessionEntries,
+    )..where((t) => t.sessionId.equals(sessionId))).go();
     for (final row in rows) {
       await _upsertLocalEntry(row, pending: false);
     }
@@ -176,9 +176,9 @@ class TrainingSyncService {
   }
 
   Future<int> _syncEntries(String sessionId, {required String localId}) async {
-    final localEntries = await (_db.select(_db.localSessionEntries)
-          ..where((t) => t.sessionId.equals(sessionId)))
-        .get();
+    final localEntries = await (_db.select(
+      _db.localSessionEntries,
+    )..where((t) => t.sessionId.equals(sessionId))).get();
     final remoteRows = await _client
         .from('session_entries')
         .select()
@@ -186,9 +186,7 @@ class TrainingSyncService {
     final remoteList = (remoteRows as List)
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
-    final remoteById = {
-      for (final row in remoteList) row['id'] as String: row,
-    };
+    final remoteById = {for (final row in remoteList) row['id'] as String: row};
     final localById = {for (final e in localEntries) e.id: e};
     final ids = {...localById.keys, ...remoteById.keys};
     var uploaded = 0;
@@ -211,11 +209,13 @@ class TrainingSyncService {
           await _upsertLocalEntry(remote!, pending: false);
         case MergeAction.deleteRemote:
           await _client.from('session_entries').delete().eq('id', id);
-          await (_db.delete(_db.localSessionEntries)..where((t) => t.id.equals(id)))
-              .go();
+          await (_db.delete(
+            _db.localSessionEntries,
+          )..where((t) => t.id.equals(id))).go();
         case MergeAction.deleteLocal:
-          await (_db.delete(_db.localSessionEntries)..where((t) => t.id.equals(id)))
-              .go();
+          await (_db.delete(
+            _db.localSessionEntries,
+          )..where((t) => t.id.equals(id))).go();
         case MergeAction.skip:
           break;
       }
@@ -235,23 +235,25 @@ class TrainingSyncService {
       'created_at': entry.createdAt.toUtc().toIso8601String(),
       'updated_at': entry.updatedAt.toUtc().toIso8601String(),
     });
-    await (_db.update(_db.localSessionEntries)
-          ..where((t) => t.id.equals(entry.id)))
-        .write(
-          const LocalSessionEntriesCompanion(
-            pendingRemoteSync: Value(false),
-            pendingRemoteDelete: Value(false),
-          ),
-        );
+    await (_db.update(
+      _db.localSessionEntries,
+    )..where((t) => t.id.equals(entry.id))).write(
+      const LocalSessionEntriesCompanion(
+        pendingRemoteSync: Value(false),
+        pendingRemoteDelete: Value(false),
+      ),
+    );
   }
 
   Future<void> _upsertLocalEntry(
     Map<String, dynamic> row, {
     required bool pending,
   }) async {
-    final created = ContentMapper.parseTime(row['created_at']) ??
-        DateTime.now().toUtc();
-    await _db.into(_db.localSessionEntries).insertOnConflictUpdate(
+    final created =
+        ContentMapper.parseTime(row['created_at']) ?? DateTime.now().toUtc();
+    await _db
+        .into(_db.localSessionEntries)
+        .insertOnConflictUpdate(
           LocalSessionEntriesCompanion(
             id: Value(row['id'] as String),
             sessionId: Value(row['session_id'] as String),

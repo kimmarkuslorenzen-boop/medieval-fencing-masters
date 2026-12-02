@@ -51,67 +51,68 @@ class ChapterDetailScreen extends ConsumerWidget {
           }
           final chapter = data.chapter;
           final children = <Widget>[
-              Text(
-                chapter.title,
-                style: Theme.of(context).textTheme.headlineSmall,
+            Text(
+              chapter.title,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            if (chapter.isProposed)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Chip(
+                    key: const Key('proposed-chapter-badge'),
+                    label: Text(l10n.proposedChapterBadge),
+                  ),
+                ),
               ),
-              if (chapter.isProposed)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Chip(
-                      key: const Key('proposed-chapter-badge'),
-                      label: Text(l10n.proposedChapterBadge),
-                    ),
-                  ),
+            const SizedBox(height: 8),
+            Text(data.work.title),
+            if (data.parent != null)
+              TextButton(
+                onPressed: () => context.push(
+                  '/sources/works/$workId/chapters/${data.parent!.id}',
                 ),
-              const SizedBox(height: 8),
-              Text(data.work.title),
-              if (data.parent != null)
-                TextButton(
-                  onPressed: () => context.push(
-                    '/sources/works/$workId/chapters/${data.parent!.id}',
-                  ),
-                  child: Text(data.parent!.title),
-                ),
-              if (chapter.folioLabel.isNotEmpty)
-                Text('${l10n.folioLabel} ${chapter.folioLabel}'),
-              if (data.work.attribution != null)
-                AttributionWidget(
-                  attribution: data.work.attribution!,
-                  compact: true,
-                  kind: AttributionKind.text,
-                ),
-              if (data.children.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  l10n.subchaptersTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                for (final child in data.children)
-                  ChapterTreeTile(workId: workId, chapter: child),
-              ],
+                child: Text(data.parent!.title),
+              ),
+            if (chapter.folioLabel.isNotEmpty)
+              Text('${l10n.folioLabel} ${chapter.folioLabel}'),
+            if (data.work.attribution != null)
+              AttributionWidget(
+                attribution: data.work.attribution!,
+                compact: true,
+                kind: AttributionKind.text,
+              ),
+            if (data.children.isNotEmpty) ...[
               const SizedBox(height: 16),
-              if (data.passages.isEmpty)
-                Text(l10n.emptyPassages)
-              else
-                for (final p in data.passages) ...[
-                  if (p.id == focusPassageId)
-                    _FocusedPassage(
-                      key: Key('focused-passage-${p.id}'),
-                      child: PassageCard(passage: p),
-                    )
-                  else
-                    PassageCard(passage: p),
-                  for (final img in p.images) PassageImageCard(image: img),
-                ],
-              const SizedBox(height: 24),
-              ChapterNotesPanel(chapterId: chapterId),
+              Text(
+                l10n.subchaptersTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              for (final child in data.children)
+                ChapterTreeTile(workId: workId, chapter: child),
+            ],
+            const SizedBox(height: 16),
+            if (data.passages.isEmpty)
+              Text(l10n.emptyPassages)
+            else
+              for (final p in data.passages) ...[
+                if (p.id == focusPassageId)
+                  FocusedPassage(
+                    key: Key('focused-passage-${p.id}'),
+                    child: PassageCard(passage: p),
+                  )
+                else
+                  PassageCard(passage: p),
+                for (final img in p.images) PassageImageCard(image: img),
+              ],
+            const SizedBox(height: 24),
+            ChapterNotesPanel(chapterId: chapterId),
           ];
           const padding = EdgeInsets.fromLTRB(16, 16, 16, 96);
-          final hasFocus = focusPassageId != null &&
+          final hasFocus =
+              focusPassageId != null &&
               data.passages.any((p) => p.id == focusPassageId);
           if (hasFocus) {
             // Build every card so the focused one can be scrolled to.
@@ -131,16 +132,16 @@ class ChapterDetailScreen extends ConsumerWidget {
 }
 
 /// Marks a passage the user navigated to and scrolls it into view once.
-class _FocusedPassage extends StatefulWidget {
-  const _FocusedPassage({super.key, required this.child});
+class FocusedPassage extends StatefulWidget {
+  const FocusedPassage({super.key, required this.child});
 
   final Widget child;
 
   @override
-  State<_FocusedPassage> createState() => _FocusedPassageState();
+  State<FocusedPassage> createState() => FocusedPassageState();
 }
 
-class _FocusedPassageState extends State<_FocusedPassage> {
+class FocusedPassageState extends State<FocusedPassage> {
   @override
   void initState() {
     super.initState();
@@ -184,8 +185,8 @@ class PassageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final hasTranslation = passage.translation != null &&
-        passage.translation!.trim().isNotEmpty;
+    final hasTranslation =
+        passage.translation != null && passage.translation!.trim().isNotEmpty;
     return Card(
       margin: const EdgeInsets.only(bottom: 24),
       child: Padding(
@@ -223,7 +224,8 @@ class PassageCard extends StatelessWidget {
               bodyKey: const Key('passage-transcription-body'),
               accent: AppTheme.forest,
               fill: AppTheme.parchment.withValues(alpha: 0.85),
-              child: (passage.transcription != null &&
+              child:
+                  (passage.transcription != null &&
                       passage.transcription!.isNotEmpty)
                   ? Text(passage.transcription!)
                   : Text(l10n.emptyPassages),
@@ -308,18 +310,13 @@ class PassageTextBlock extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        if (badge != null) ...[
-          const SizedBox(height: 6),
-          badge!,
-        ],
+        if (badge != null) ...[const SizedBox(height: 6), badge!],
         const SizedBox(height: 8),
         DecoratedBox(
           decoration: BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(10),
-            border: Border(
-              left: BorderSide(color: accent, width: 4),
-            ),
+            border: Border(left: BorderSide(color: accent, width: 4)),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),

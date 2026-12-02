@@ -31,8 +31,9 @@ class AppScaffold extends ConsumerWidget {
               content: Text('${l10n.syncFailed}: ${sync.error}'),
               actions: [
                 TextButton(
-                  onPressed: () =>
-                      ref.read(syncControllerProvider.notifier).sync(force: true),
+                  onPressed: () => ref
+                      .read(syncControllerProvider.notifier)
+                      .sync(force: true),
                   child: Text(l10n.syncNow),
                 ),
               ],
@@ -138,7 +139,8 @@ class LocaleToggleButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(localeOverrideProvider) ??
+    final current =
+        ref.watch(localeOverrideProvider) ??
         Localizations.localeOf(context).languageCode;
     final isDe = current != 'en';
     return TextButton(

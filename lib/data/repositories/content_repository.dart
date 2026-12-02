@@ -1,7 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:hema_app/data/local/database.dart';
-import 'package:hema_app/data/local/own_sources_repository.dart' show kOwnWorkId;
+import 'package:hema_app/data/local/own_sources_repository.dart'
+    show kOwnWorkId;
 import 'package:hema_app/data/repositories/content_models.dart';
 
 /// UI reads only from the local Drift database (single source of truth).
@@ -12,9 +13,9 @@ class ContentRepository {
 
   Future<AttributionView?> attributionById(String? id) async {
     if (id == null) return null;
-    final row = await (_db.select(_db.attributions)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.attributions,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : AttributionView.fromRow(row);
   }
 
@@ -30,14 +31,14 @@ class ContentRepository {
   }
 
   Future<List<MasterListItem>> listMasters({String lang = 'de'}) async {
-    final masters = await (_db.select(_db.masters)
-          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-        .get();
+    final masters = await (_db.select(
+      _db.masters,
+    )..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
     final result = <MasterListItem>[];
     for (final m in masters) {
-      final trans = await (_db.select(_db.masterTranslations)
-            ..where((t) => t.masterId.equals(m.id)))
-          .get();
+      final trans = await (_db.select(
+        _db.masterTranslations,
+      )..where((t) => t.masterId.equals(m.id))).get();
       final bio = _pickLang(
         rows: trans,
         langOf: (t) => t.lang,
@@ -45,9 +46,9 @@ class ContentRepository {
       )?.bio;
       String? traditionName;
       if (m.traditionId != null) {
-        final names = await (_db.select(_db.traditionTranslations)
-              ..where((t) => t.traditionId.equals(m.traditionId!)))
-            .get();
+        final names = await (_db.select(
+          _db.traditionTranslations,
+        )..where((t) => t.traditionId.equals(m.traditionId!))).get();
         traditionName = _pickLang(
           rows: names,
           langOf: (t) => t.lang,
@@ -92,20 +93,20 @@ class ContentRepository {
   }
 
   Future<WorkListItem> _workItem(Manuscript m, String lang) async {
-    final trans = await (_db.select(_db.manuscriptTranslations)
-          ..where((t) => t.manuscriptId.equals(m.id)))
-        .get();
+    final trans = await (_db.select(
+      _db.manuscriptTranslations,
+    )..where((t) => t.manuscriptId.equals(m.id))).get();
     final t = _pickLang(rows: trans, langOf: (r) => r.lang, lang: lang);
     String? masterName;
     if (m.masterId != null) {
-      final master = await (_db.select(_db.masters)
-            ..where((x) => x.id.equals(m.masterId!)))
-          .getSingleOrNull();
+      final master = await (_db.select(
+        _db.masters,
+      )..where((x) => x.id.equals(m.masterId!))).getSingleOrNull();
       masterName = master?.name;
     }
-    final count = await (_db.select(_db.textPassages)
-          ..where((t) => t.manuscriptId.equals(m.id)))
-        .get();
+    final count = await (_db.select(
+      _db.textPassages,
+    )..where((t) => t.manuscriptId.equals(m.id))).get();
     return WorkListItem(
       id: m.id,
       title: (t?.title?.isNotEmpty ?? false) ? t!.title! : m.title,
@@ -132,36 +133,58 @@ class ContentRepository {
   }
 
   Future<WorkDetail?> getWork(String id, {String lang = 'de'}) async {
-    final row = await (_db.select(_db.manuscripts)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.manuscripts,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null) return null;
     final work = await _workItem(row, lang);
     final exemplars = await _exemplarsForWork(id);
     final chapters = await listChaptersForWork(id, lang: lang);
+    final loose = await (_db.select(
+      _db.textPassages,
+    )..where((t) => t.manuscriptId.equals(id) & t.chapterId.isNull())).get();
     return WorkDetail(
       work: work,
       passages: const [],
       exemplars: exemplars,
       chapters: chapters,
+      unchapteredCount: loose.length,
     );
   }
 
-  Future<List<DigitalExemplarView>> _exemplarsForWork(String manuscriptId) async {
-    final exemplars = await (_db.select(_db.digitalExemplars)
-          ..where((t) => t.manuscriptId.equals(manuscriptId))
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.isPrimary),
-            (t) => OrderingTerm.asc(t.shelfmark),
-          ]))
-        .get();
+  /// Passages that sit directly under a work without a chapter.
+  Future<List<PassageView>> listUnchapteredPassages(
+    String workId, {
+    String lang = 'de',
+  }) async {
+    final rows =
+        await (_db.select(_db.textPassages)
+              ..where(
+                (t) => t.manuscriptId.equals(workId) & t.chapterId.isNull(),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    return [for (final r in rows) await _passageView(r, lang)];
+  }
+
+  Future<List<DigitalExemplarView>> _exemplarsForWork(
+    String manuscriptId,
+  ) async {
+    final exemplars =
+        await (_db.select(_db.digitalExemplars)
+              ..where((t) => t.manuscriptId.equals(manuscriptId))
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.isPrimary),
+                (t) => OrderingTerm.asc(t.shelfmark),
+              ]))
+            .get();
     final exemplarViews = <DigitalExemplarView>[];
     for (final e in exemplars) {
       String? archiveName;
       if (e.archiveId != null) {
-        final a = await (_db.select(_db.archives)
-              ..where((t) => t.id.equals(e.archiveId!)))
-            .getSingleOrNull();
+        final a = await (_db.select(
+          _db.archives,
+        )..where((t) => t.id.equals(e.archiveId!))).getSingleOrNull();
         archiveName = a?.name;
       }
       exemplarViews.add(
@@ -186,10 +209,11 @@ class ContentRepository {
     String manuscriptId, {
     String lang = 'de',
   }) async {
-    final rows = await (_db.select(_db.chapters)
-          ..where((t) => t.manuscriptId.equals(manuscriptId))
-          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
-        .get();
+    final rows =
+        await (_db.select(_db.chapters)
+              ..where((t) => t.manuscriptId.equals(manuscriptId))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
     final items = <ChapterListItem>[];
     for (final row in rows) {
       items.add(await _chapterItem(row, lang));
@@ -218,6 +242,7 @@ class ContentRepository {
         attribution: item.attribution,
       );
     }
+
     final roots = (byParent[null] ?? const <ChapterListItem>[])
         .map(withChildren)
         .toList();
@@ -225,14 +250,15 @@ class ContentRepository {
   }
 
   Future<ChapterListItem> _chapterItem(Chapter row, String lang) async {
-    final trans = await (_db.select(_db.chapterTranslations)
-          ..where((t) => t.chapterId.equals(row.id)))
-        .get();
+    final trans = await (_db.select(
+      _db.chapterTranslations,
+    )..where((t) => t.chapterId.equals(row.id))).get();
     final tr = _pickLang(rows: trans, langOf: (r) => r.lang, lang: lang);
-    final passages = await (_db.select(_db.textPassages)
-          ..where((t) => t.chapterId.equals(row.id))
-          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
-        .get();
+    final passages =
+        await (_db.select(_db.textPassages)
+              ..where((t) => t.chapterId.equals(row.id))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
     return ChapterListItem(
       id: row.id,
       manuscriptId: row.manuscriptId,
@@ -253,39 +279,46 @@ class ContentRepository {
     );
   }
 
-  Future<ChapterListItem?> getChapterItem(String id, {String lang = 'de'}) async {
-    final row = await (_db.select(_db.chapters)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+  Future<ChapterListItem?> getChapterItem(
+    String id, {
+    String lang = 'de',
+  }) async {
+    final row = await (_db.select(
+      _db.chapters,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null) return null;
     return _chapterItem(row, lang);
   }
 
   Future<ChapterDetail?> getChapter(String id, {String lang = 'de'}) async {
-    final row = await (_db.select(_db.chapters)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.chapters,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null) return null;
     final chapter = await _chapterItem(row, lang);
-    final workRow = await (_db.select(_db.manuscripts)
-          ..where((t) => t.id.equals(row.manuscriptId)))
-        .getSingleOrNull();
+    final workRow = await (_db.select(
+      _db.manuscripts,
+    )..where((t) => t.id.equals(row.manuscriptId))).getSingleOrNull();
     if (workRow == null) return null;
     final work = await _workItem(workRow, lang);
     ChapterListItem? parent;
     if (row.parentId != null) {
       parent = await getChapterItem(row.parentId!, lang: lang);
     }
-    final childRows = await (_db.select(_db.chapters)
-          ..where((t) => t.parentId.equals(id))
-          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
-        .get();
+    final childRows =
+        await (_db.select(_db.chapters)
+              ..where((t) => t.parentId.equals(id))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
     final children = <ChapterListItem>[];
     for (final c in childRows) {
       children.add(await _chapterItem(c, lang));
     }
-    final passageRows = await (_db.select(_db.textPassages)
-          ..where((t) => t.chapterId.equals(id))
-          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
-        .get();
+    final passageRows =
+        await (_db.select(_db.textPassages)
+              ..where((t) => t.chapterId.equals(id))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
     final passages = <PassageView>[];
     for (final pr in passageRows) {
       passages.add(await _passageView(pr, lang));
@@ -302,9 +335,9 @@ class ContentRepository {
   }
 
   Future<PassageView> _passageView(TextPassage p, String lang) async {
-    final trans = await (_db.select(_db.passageTranslations)
-          ..where((t) => t.passageId.equals(p.id)))
-        .get();
+    final trans = await (_db.select(
+      _db.passageTranslations,
+    )..where((t) => t.passageId.equals(p.id))).get();
     final picked = _pickLang(rows: trans, langOf: (r) => r.lang, lang: lang);
     final transcription = p.transcription ?? p.originalText;
     final translation = picked?.translatedText;
@@ -330,22 +363,23 @@ class ContentRepository {
   }
 
   Future<List<PassageImageView>> _imagesForPassage(String passageId) async {
-    final links = await (_db.select(_db.passageImages)
-          ..where((t) => t.passageId.equals(passageId))
-          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
-        .get();
+    final links =
+        await (_db.select(_db.passageImages)
+              ..where((t) => t.passageId.equals(passageId))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
     final out = <PassageImageView>[];
     for (final link in links) {
-      final image = await (_db.select(_db.images)
-            ..where((t) => t.id.equals(link.imageId)))
-          .getSingleOrNull();
+      final image = await (_db.select(
+        _db.images,
+      )..where((t) => t.id.equals(link.imageId))).getSingleOrNull();
       if (image == null) continue;
       final url = (image.publicUrl ?? '').trim();
       if (url.isEmpty) continue;
       String? archiveName;
-      final archive = await (_db.select(_db.archives)
-            ..where((t) => t.id.equals(image.archiveId)))
-          .getSingleOrNull();
+      final archive = await (_db.select(
+        _db.archives,
+      )..where((t) => t.id.equals(image.archiveId))).getSingleOrNull();
       archiveName = archive?.name;
       out.add(
         PassageImageView(
@@ -373,19 +407,16 @@ class ContentRepository {
   }
 
   Future<List<WeaponOption>> listWeapons({String lang = 'de'}) async {
-    final weapons = await (_db.select(_db.weapons)
-          ..orderBy([(t) => OrderingTerm.asc(t.slug)]))
-        .get();
+    final weapons = await (_db.select(
+      _db.weapons,
+    )..orderBy([(t) => OrderingTerm.asc(t.slug)])).get();
     final result = <WeaponOption>[];
     for (final wpn in weapons) {
-      final trans = await (_db.select(_db.weaponTranslations)
-            ..where((t) => t.weaponId.equals(wpn.id)))
-          .get();
-      final name = _pickLang(
-            rows: trans,
-            langOf: (t) => t.lang,
-            lang: lang,
-          )?.name ??
+      final trans = await (_db.select(
+        _db.weaponTranslations,
+      )..where((t) => t.weaponId.equals(wpn.id))).get();
+      final name =
+          _pickLang(rows: trans, langOf: (t) => t.lang, lang: lang)?.name ??
           wpn.slug;
       result.add(WeaponOption(id: wpn.id, slug: wpn.slug, name: name));
     }
@@ -417,15 +448,15 @@ class ContentRepository {
   }
 
   Future<TechniqueListItem> _techniqueItem(Technique t, String lang) async {
-    final trans = await (_db.select(_db.techniqueTranslations)
-          ..where((x) => x.techniqueId.equals(t.id)))
-        .get();
+    final trans = await (_db.select(
+      _db.techniqueTranslations,
+    )..where((x) => x.techniqueId.equals(t.id))).get();
     final tr = _pickLang(rows: trans, langOf: (r) => r.lang, lang: lang);
     String? weaponName;
     if (t.weaponId != null) {
-      final names = await (_db.select(_db.weaponTranslations)
-            ..where((x) => x.weaponId.equals(t.weaponId!)))
-          .get();
+      final names = await (_db.select(
+        _db.weaponTranslations,
+      )..where((x) => x.weaponId.equals(t.weaponId!))).get();
       weaponName = _pickLang(
         rows: names,
         langOf: (r) => r.lang,
@@ -434,32 +465,31 @@ class ContentRepository {
     }
     String? workTitle;
     String? masterName;
-    final firstSource = await (_db.select(_db.techniqueSources)
-          ..where((s) => s.techniqueId.equals(t.id))
-          ..limit(1))
-        .get();
+    final firstSource =
+        await (_db.select(_db.techniqueSources)
+              ..where((s) => s.techniqueId.equals(t.id))
+              ..limit(1))
+            .get();
     if (firstSource.isNotEmpty && firstSource.first.passageId != null) {
-      final passage = await (_db.select(_db.textPassages)
-            ..where((p) => p.id.equals(firstSource.first.passageId!)))
-          .getSingleOrNull();
+      final passage =
+          await (_db.select(_db.textPassages)
+                ..where((p) => p.id.equals(firstSource.first.passageId!)))
+              .getSingleOrNull();
       if (passage != null) {
-        final work = await (_db.select(_db.manuscripts)
-              ..where((m) => m.id.equals(passage.manuscriptId)))
-            .getSingleOrNull();
+        final work = await (_db.select(
+          _db.manuscripts,
+        )..where((m) => m.id.equals(passage.manuscriptId))).getSingleOrNull();
         if (work != null) {
-          final wtr = await (_db.select(_db.manuscriptTranslations)
-                ..where((x) => x.manuscriptId.equals(work.id)))
-              .get();
-          workTitle = _pickLang(
-                rows: wtr,
-                langOf: (r) => r.lang,
-                lang: lang,
-              )?.title ??
+          final wtr = await (_db.select(
+            _db.manuscriptTranslations,
+          )..where((x) => x.manuscriptId.equals(work.id))).get();
+          workTitle =
+              _pickLang(rows: wtr, langOf: (r) => r.lang, lang: lang)?.title ??
               work.title;
           if (work.masterId != null) {
-            final master = await (_db.select(_db.masters)
-                  ..where((m) => m.id.equals(work.masterId!)))
-                .getSingleOrNull();
+            final master = await (_db.select(
+              _db.masters,
+            )..where((m) => m.id.equals(work.masterId!))).getSingleOrNull();
             masterName = master?.name;
           }
         }
@@ -482,18 +512,18 @@ class ContentRepository {
   }
 
   Future<TechniqueDetail?> getTechnique(String id, {String lang = 'de'}) async {
-    final row = await (_db.select(_db.techniques)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.techniques,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null) return null;
     final item = await _techniqueItem(row, lang);
-    final trans = await (_db.select(_db.techniqueTranslations)
-          ..where((t) => t.techniqueId.equals(id)))
-        .get();
+    final trans = await (_db.select(
+      _db.techniqueTranslations,
+    )..where((t) => t.techniqueId.equals(id))).get();
     final tr = _pickLang(rows: trans, langOf: (r) => r.lang, lang: lang);
-    final sources = await (_db.select(_db.techniqueSources)
-          ..where((t) => t.techniqueId.equals(id)))
-        .get();
+    final sources = await (_db.select(
+      _db.techniqueSources,
+    )..where((t) => t.techniqueId.equals(id))).get();
     // Stable order: definition, application, mention, then folio.
     const roleOrder = {'definition': 0, 'application': 1, 'mention': 2};
     sources.sort((a, b) {
@@ -505,9 +535,9 @@ class ContentRepository {
     for (final s in sources) {
       PassageView? passage;
       if (s.passageId != null) {
-        final p = await (_db.select(_db.textPassages)
-              ..where((t) => t.id.equals(s.passageId!)))
-            .getSingleOrNull();
+        final p = await (_db.select(
+          _db.textPassages,
+        )..where((t) => t.id.equals(s.passageId!))).getSingleOrNull();
         if (p != null) passage = await _passageView(p, lang);
       }
       String? chapterId;
@@ -518,14 +548,15 @@ class ContentRepository {
         workId = passage.manuscriptId;
         chapterId = passage.chapterId;
         if (chapterId != null) {
-          final ch = await (_db.select(_db.chapters)
-                ..where((c) => c.id.equals(chapterId!)))
-              .getSingleOrNull();
+          final ch = await (_db.select(
+            _db.chapters,
+          )..where((c) => c.id.equals(chapterId!))).getSingleOrNull();
           if (ch != null) {
-            final ctr = await (_db.select(_db.chapterTranslations)
-                  ..where((x) => x.chapterId.equals(ch.id)))
-                .get();
-            chapterTitle = _pickLang(
+            final ctr = await (_db.select(
+              _db.chapterTranslations,
+            )..where((x) => x.chapterId.equals(ch.id))).get();
+            chapterTitle =
+                _pickLang(
                   rows: ctr,
                   langOf: (r) => r.lang,
                   lang: lang,
@@ -534,18 +565,15 @@ class ContentRepository {
                 ch.slug;
           }
         }
-        final work = await (_db.select(_db.manuscripts)
-              ..where((m) => m.id.equals(passage!.manuscriptId)))
-            .getSingleOrNull();
+        final work = await (_db.select(
+          _db.manuscripts,
+        )..where((m) => m.id.equals(passage!.manuscriptId))).getSingleOrNull();
         if (work != null) {
-          final wtr = await (_db.select(_db.manuscriptTranslations)
-                ..where((x) => x.manuscriptId.equals(work.id)))
-              .get();
-          workTitle = _pickLang(
-                rows: wtr,
-                langOf: (r) => r.lang,
-                lang: lang,
-              )?.title ??
+          final wtr = await (_db.select(
+            _db.manuscriptTranslations,
+          )..where((x) => x.manuscriptId.equals(work.id))).get();
+          workTitle =
+              _pickLang(rows: wtr, langOf: (r) => r.lang, lang: lang)?.title ??
               work.title;
         }
       }
@@ -571,9 +599,9 @@ class ContentRepository {
   }
 
   Future<List<LocalTrainingSession>> listTrainingSessions() {
-    return (_db.select(_db.localTrainingSessions)
-          ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]))
-        .get();
+    return (_db.select(
+      _db.localTrainingSessions,
+    )..orderBy([(t) => OrderingTerm.desc(t.startedAt)])).get();
   }
 
   Future<void> addTrainingSession({
@@ -583,7 +611,9 @@ class ContentRepository {
     String? notes,
   }) async {
     final now = DateTime.now().toUtc();
-    await _db.into(_db.localTrainingSessions).insert(
+    await _db
+        .into(_db.localTrainingSessions)
+        .insert(
           LocalTrainingSessionsCompanion.insert(
             id: id,
             title: title,
@@ -596,12 +626,15 @@ class ContentRepository {
         );
   }
 
-  Stream<List<Master>> watchMasters() =>
-      (_db.select(_db.masters)..orderBy([(t) => OrderingTerm.asc(t.name)]))
-          .watch();
+  Stream<List<Master>> watchMasters() => (_db.select(
+    _db.masters,
+  )..orderBy([(t) => OrderingTerm.asc(t.name)])).watch();
 
-
-  Future<SearchResults> search(String query, {String lang = 'de', int limit = 40}) async {
+  Future<SearchResults> search(
+    String query, {
+    String lang = 'de',
+    int limit = 40,
+  }) async {
     final q = query.trim();
     if (q.isEmpty) return SearchResults(query: q);
 
@@ -627,7 +660,12 @@ class ContentRepository {
     for (final id in take('master')) {
       final item = await getMaster(id, lang: lang);
       if (item == null) continue;
-      final body = [item.name, item.lifeDates, item.traditionName ?? '', item.bio ?? ''].join('\n');
+      final body = [
+        item.name,
+        item.lifeDates,
+        item.traditionName ?? '',
+        item.bio ?? '',
+      ].join('\n');
       final snip = HemaDatabase.historicalText.snippet(body, q);
       masters.add(
         SearchHit(
@@ -647,8 +685,9 @@ class ContentRepository {
 
     // Own masters ("Eigene Quelle").
     for (final id in take(HemaDatabase.ownMasterKind)) {
-      final m = await (_db.select(_db.userMasters)..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+      final m = await (_db.select(
+        _db.userMasters,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (m == null) continue;
       final snip = HemaDatabase.historicalText.snippet(
         [m.name, m.bio ?? ''].join('\n'),
@@ -671,7 +710,12 @@ class ContentRepository {
       final item = await getWork(id, lang: lang);
       if (item == null) continue;
       final w = item.work;
-      final body = [w.title, w.shelfmark ?? '', w.dating ?? '', w.description ?? ''].join('\n');
+      final body = [
+        w.title,
+        w.shelfmark ?? '',
+        w.dating ?? '',
+        w.description ?? '',
+      ].join('\n');
       final snip = HemaDatabase.historicalText.snippet(body, q);
       works.add(
         SearchHit(
@@ -694,9 +738,9 @@ class ContentRepository {
     for (final id in take('chapter')) {
       final item = await getChapterItem(id, lang: lang);
       if (item == null) continue;
-      final work = await (_db.select(_db.manuscripts)
-            ..where((t) => t.id.equals(item.manuscriptId)))
-          .getSingleOrNull();
+      final work = await (_db.select(
+        _db.manuscripts,
+      )..where((t) => t.id.equals(item.manuscriptId))).getSingleOrNull();
       final body = [item.title, item.titleSource ?? '', item.slug].join('\n');
       final snip = HemaDatabase.historicalText.snippet(body, q);
       chapters.add(
@@ -720,16 +764,18 @@ class ContentRepository {
 
     // Own chapters: title, original text, transcription, translation.
     for (final id in take(HemaDatabase.ownChapterKind)) {
-      final c = await (_db.select(_db.userChapters)..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+      final c = await (_db.select(
+        _db.userChapters,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (c == null) continue;
-      final ownMaster = await (_db.select(_db.userMasters)
-            ..where((t) => t.id.equals(c.masterId)))
-          .getSingleOrNull();
-      final masterName = ownMaster?.name ??
-          (await (_db.select(_db.masters)..where((t) => t.id.equals(c.masterId)))
-                  .getSingleOrNull())
-              ?.name;
+      final ownMaster = await (_db.select(
+        _db.userMasters,
+      )..where((t) => t.id.equals(c.masterId))).getSingleOrNull();
+      final masterName =
+          ownMaster?.name ??
+          (await (_db.select(
+            _db.masters,
+          )..where((t) => t.id.equals(c.masterId))).getSingleOrNull())?.name;
       final body = [
         c.transcription ?? '',
         c.originalText ?? '',
@@ -783,13 +829,14 @@ class ContentRepository {
 
     final passages = <SearchHit>[];
     for (final id in take('passage')) {
-      final row = await (_db.select(_db.textPassages)..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+      final row = await (_db.select(
+        _db.textPassages,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (row == null) continue;
       final view = await _passageView(row, lang);
-      final work = await (_db.select(_db.manuscripts)
-            ..where((t) => t.id.equals(row.manuscriptId)))
-          .getSingleOrNull();
+      final work = await (_db.select(
+        _db.manuscripts,
+      )..where((t) => t.id.equals(row.manuscriptId))).getSingleOrNull();
       final text = view.transcription ?? view.text ?? '';
       final snip = HemaDatabase.historicalText.snippet(text, q);
       passages.add(
@@ -818,42 +865,44 @@ class ContentRepository {
   }
 
   Future<void> updateTrainingSession(LocalTrainingSession session) async {
-    await (_db.update(_db.localTrainingSessions)
-          ..where((t) => t.id.equals(session.id)))
-        .write(
-          LocalTrainingSessionsCompanion(
-            title: Value(session.title),
-            startedAt: Value(session.startedAt),
-            endedAt: Value(session.endedAt),
-            notes: Value(session.notes),
-            pendingRemoteSync: const Value(true),
-            pendingRemoteDelete: const Value(false),
-            updatedAt: Value(DateTime.now().toUtc()),
-          ),
-        );
+    await (_db.update(
+      _db.localTrainingSessions,
+    )..where((t) => t.id.equals(session.id))).write(
+      LocalTrainingSessionsCompanion(
+        title: Value(session.title),
+        startedAt: Value(session.startedAt),
+        endedAt: Value(session.endedAt),
+        notes: Value(session.notes),
+        pendingRemoteSync: const Value(true),
+        pendingRemoteDelete: const Value(false),
+        updatedAt: Value(DateTime.now().toUtc()),
+      ),
+    );
   }
 
   Future<void> deleteTrainingSession(String id) async {
-    final row = await (_db.select(_db.localTrainingSessions)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.localTrainingSessions,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null) return;
     if (row.remoteId == null && !row.pendingRemoteSync) {
-      await (_db.delete(_db.localSessionEntries)
-            ..where((t) => t.sessionId.equals(id)))
-          .go();
-      await (_db.delete(_db.localTrainingSessions)..where((t) => t.id.equals(id)))
-          .go();
+      await (_db.delete(
+        _db.localSessionEntries,
+      )..where((t) => t.sessionId.equals(id))).go();
+      await (_db.delete(
+        _db.localTrainingSessions,
+      )..where((t) => t.id.equals(id))).go();
       return;
     }
-    await (_db.update(_db.localTrainingSessions)..where((t) => t.id.equals(id)))
-        .write(
-          LocalTrainingSessionsCompanion(
-            pendingRemoteDelete: const Value(true),
-            pendingRemoteSync: const Value(false),
-            updatedAt: Value(DateTime.now().toUtc()),
-          ),
-        );
+    await (_db.update(
+      _db.localTrainingSessions,
+    )..where((t) => t.id.equals(id))).write(
+      LocalTrainingSessionsCompanion(
+        pendingRemoteDelete: const Value(true),
+        pendingRemoteSync: const Value(false),
+        updatedAt: Value(DateTime.now().toUtc()),
+      ),
+    );
   }
 
   Future<List<LocalTrainingSession>> listVisibleTrainingSessions() async {

@@ -1310,6 +1310,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export created: {masters} masters, {chapters} chapters, {notes} notes'**
   String exportDoneNotes(int masters, int chapters, int notes);
+
+  /// No description provided for @unchapteredPassagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts without chapter'**
+  String get unchapteredPassagesTitle;
+
+  /// No description provided for @unchapteredPassagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} passages'**
+  String unchapteredPassagesCount(int count);
 }
 
 class _AppLocalizationsDelegate

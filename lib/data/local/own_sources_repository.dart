@@ -10,6 +10,7 @@ const kOwnWorkId = 'own';
 
 /// File format identifier and current version for JSON import/export.
 const kOwnSourcesFormat = 'hema-own-sources';
+
 /// v1: masters + chapters. v2 (DL-15): optional `notes` (chapter and
 /// technique notes with images). v1 files still import unchanged.
 const kOwnSourcesFormatVersion = 2;
@@ -434,9 +435,9 @@ class OwnSourcesRepository {
 
   Future<List<Map<String, Object?>>> _exportNotes() async {
     final notes = await db.select(db.localNotes).get();
-    final images = await (db.select(db.localNoteImages)
-          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
-        .get();
+    final images = await (db.select(
+      db.localNoteImages,
+    )..orderBy([(t) => OrderingTerm.asc(t.sortOrder)])).get();
     final byTarget = <String, List<LocalNoteImage>>{};
     for (final i in images) {
       byTarget.putIfAbsent('${i.targetType}/${i.targetId}', () => []).add(i);
@@ -459,10 +460,11 @@ class OwnSourcesRepository {
         'targetType': type,
         'targetId': id,
         'body': note?.body ?? '',
-        'updatedAt': (note?.updatedAt ??
-                (imgs.isEmpty ? _clock() : imgs.first.createdAt))
-            .toUtc()
-            .toIso8601String(),
+        'updatedAt':
+            (note?.updatedAt ??
+                    (imgs.isEmpty ? _clock() : imgs.first.createdAt))
+                .toUtc()
+                .toIso8601String(),
         'images': [
           for (final i in imgs)
             {
@@ -649,35 +651,38 @@ class OwnSourcesRepository {
         }
         final updatedAt = _parseDate(raw['updatedAt']) ?? _clock();
         final body = (raw['body'] as String?) ?? '';
-        final existing = await (db.select(db.localNotes)
-              ..where(
-                (t) => t.targetType.equals(type) & t.targetId.equals(targetId),
-              ))
-            .getSingleOrNull();
-        final existingImages = await (db.select(db.localNoteImages)
-              ..where(
-                (t) => t.targetType.equals(type) & t.targetId.equals(targetId),
-              ))
-            .get();
+        final existing =
+            await (db.select(db.localNotes)..where(
+                  (t) =>
+                      t.targetType.equals(type) & t.targetId.equals(targetId),
+                ))
+                .getSingleOrNull();
+        final existingImages =
+            await (db.select(db.localNoteImages)..where(
+                  (t) =>
+                      t.targetType.equals(type) & t.targetId.equals(targetId),
+                ))
+                .get();
         final hasLocal =
             (existing != null && existing.body.trim().isNotEmpty) ||
             existingImages.isNotEmpty;
         if (hasLocal &&
             (existing?.body.trim() == body.trim() ||
-                (existing != null &&
-                    !updatedAt.isAfter(existing.updatedAt)))) {
+                (existing != null && !updatedAt.isAfter(existing.updatedAt)))) {
           // Same text, or our note is newer: keep ours.
           nSkip++;
           continue;
         }
-        await db.into(db.localNotes).insertOnConflictUpdate(
-          LocalNotesCompanion.insert(
-            targetType: type,
-            targetId: targetId,
-            body: Value(body),
-            updatedAt: updatedAt,
-          ),
-        );
+        await db
+            .into(db.localNotes)
+            .insertOnConflictUpdate(
+              LocalNotesCompanion.insert(
+                targetType: type,
+                targetId: targetId,
+                body: Value(body),
+                updatedAt: updatedAt,
+              ),
+            );
         final images = (raw['images'] as List?) ?? const [];
         if (images.isNotEmpty || hasLocal) {
           await (db.delete(db.localNoteImages)..where(
@@ -694,17 +699,21 @@ class OwnSourcesRepository {
           } on FormatException {
             continue;
           }
-          await db.into(db.localNoteImages).insertOnConflictUpdate(
-            LocalNoteImagesCompanion.insert(
-              id: (img['id'] as String?) ?? _uuid.v4(),
-              targetType: type,
-              targetId: targetId,
-              bytes: bytes,
-              mimeType: Value((img['mimeType'] as String?) ?? 'image/jpeg'),
-              sortOrder: Value((img['sortOrder'] as num?)?.toInt() ?? order),
-              createdAt: _parseDate(img['createdAt']) ?? updatedAt,
-            ),
-          );
+          await db
+              .into(db.localNoteImages)
+              .insertOnConflictUpdate(
+                LocalNoteImagesCompanion.insert(
+                  id: (img['id'] as String?) ?? _uuid.v4(),
+                  targetType: type,
+                  targetId: targetId,
+                  bytes: bytes,
+                  mimeType: Value((img['mimeType'] as String?) ?? 'image/jpeg'),
+                  sortOrder: Value(
+                    (img['sortOrder'] as num?)?.toInt() ?? order,
+                  ),
+                  createdAt: _parseDate(img['createdAt']) ?? updatedAt,
+                ),
+              );
           order++;
         }
         if (hasLocal) {

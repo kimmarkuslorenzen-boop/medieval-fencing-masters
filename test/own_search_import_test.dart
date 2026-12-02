@@ -27,30 +27,32 @@ void main() {
     });
     tearDown(() => db.close());
 
-    test('found by a word in transcription, original and translation',
-        () async {
-      final m = await own.createMaster('Meister Ulrich vom Berg');
-      final c = await own.saveChapter(
-        masterId: m.id,
-        title: 'Vom Schaitelhaw',
-        originalText: 'Der schaitler ist mit gefar',
-        transcription: 'Der Scheitelhau bricht dem Pflug',
-        translation: 'The scalp-cut breaks the plough guard',
-      );
+    test(
+      'found by a word in transcription, original and translation',
+      () async {
+        final m = await own.createMaster('Meister Ulrich vom Berg');
+        final c = await own.saveChapter(
+          masterId: m.id,
+          title: 'Vom Schaitelhaw',
+          originalText: 'Der schaitler ist mit gefar',
+          transcription: 'Der Scheitelhau bricht dem Pflug',
+          translation: 'The scalp-cut breaks the plough guard',
+        );
 
-      final byTranscription = await content.search('Scheitelhau');
-      final hit = byTranscription.chapters.single;
-      expect(hit.isOwn, isTrue);
-      expect(hit.id, c.id);
-      expect(hit.workId, kOwnWorkId);
-      expect(hit.subtitle, 'Meister Ulrich vom Berg');
+        final byTranscription = await content.search('Scheitelhau');
+        final hit = byTranscription.chapters.single;
+        expect(hit.isOwn, isTrue);
+        expect(hit.id, c.id);
+        expect(hit.workId, kOwnWorkId);
+        expect(hit.subtitle, 'Meister Ulrich vom Berg');
 
-      expect((await content.search('gefar')).chapters.single.id, c.id);
-      expect((await content.search('plough')).chapters.single.id, c.id);
-      final masterHit = (await content.search('Ulrich')).masters.single;
-      expect(masterHit.isOwn, isTrue);
-      expect(masterHit.id, m.id);
-    });
+        expect((await content.search('gefar')).chapters.single.id, c.id);
+        expect((await content.search('plough')).chapters.single.id, c.id);
+        final masterHit = (await content.search('Ulrich')).masters.single;
+        expect(masterHit.isOwn, isTrue);
+        expect(masterHit.id, m.id);
+      },
+    );
 
     test('index follows edit and is gone after delete', () async {
       final m = await own.createMaster('Testmeister');
@@ -116,91 +118,105 @@ void main() {
     });
     tearDown(() => db.close());
 
-    test('exports and re-imports technique notes; duplicates are skipped',
-        () async {
-      final notes = LocalNotesRepository(db);
-      await notes.saveBody(NoteTargets.technique, 'tech-zorn', 'Zornhau üben');
-      await notes.saveBody(NoteTargets.chapter, 'ch-1', 'Kapitelnotiz');
-      final m = await own.createMaster('Ulrich');
-      await own.saveChapter(masterId: m.id, title: 'K1', transcription: 'Text');
-      final file = await own.exportJsonString();
-      final json = jsonDecode(file) as Map<String, dynamic>;
-      expect(json['formatVersion'], 2);
-      expect((json['notes'] as List), hasLength(2));
+    test(
+      'exports and re-imports technique notes; duplicates are skipped',
+      () async {
+        final notes = LocalNotesRepository(db);
+        await notes.saveBody(
+          NoteTargets.technique,
+          'tech-zorn',
+          'Zornhau üben',
+        );
+        await notes.saveBody(NoteTargets.chapter, 'ch-1', 'Kapitelnotiz');
+        final m = await own.createMaster('Ulrich');
+        await own.saveChapter(
+          masterId: m.id,
+          title: 'K1',
+          transcription: 'Text',
+        );
+        final file = await own.exportJsonString();
+        final json = jsonDecode(file) as Map<String, dynamic>;
+        expect(json['formatVersion'], 2);
+        expect((json['notes'] as List), hasLength(2));
 
-      // Same file again on the same device: everything is a duplicate.
-      final again = await own.importJsonString(file);
-      expect(again.added, 0);
-      expect(again.updated, 0);
-      expect(again.skipped, 4); // 1 master, 1 chapter, 2 notes
+        // Same file again on the same device: everything is a duplicate.
+        final again = await own.importJsonString(file);
+        expect(again.added, 0);
+        expect(again.updated, 0);
+        expect(again.skipped, 4); // 1 master, 1 chapter, 2 notes
 
-      // Fresh device.
-      final db2 = HemaDatabase.forExecutor(NativeDatabase.memory());
-      addTearDown(db2.close);
-      final own2 = OwnSourcesRepository(db2);
-      final result = await own2.importJsonString(file);
-      expect(result.mastersAdded, 1);
-      expect(result.chaptersAdded, 1);
-      expect(result.notesAdded, 2);
-      expect(
-        (await LocalNotesRepository(db2).get(NoteTargets.technique, 'tech-zorn'))
-            .body,
-        'Zornhau üben',
-      );
-      // Imported chapters are searchable right away.
-      expect(
-        (await ContentRepository(db2).search('Text')).chapters.single.isOwn,
-        isTrue,
-      );
-    });
+        // Fresh device.
+        final db2 = HemaDatabase.forExecutor(NativeDatabase.memory());
+        addTearDown(db2.close);
+        final own2 = OwnSourcesRepository(db2);
+        final result = await own2.importJsonString(file);
+        expect(result.mastersAdded, 1);
+        expect(result.chaptersAdded, 1);
+        expect(result.notesAdded, 2);
+        expect(
+          (await LocalNotesRepository(
+            db2,
+          ).get(NoteTargets.technique, 'tech-zorn')).body,
+          'Zornhau üben',
+        );
+        // Imported chapters are searchable right away.
+        expect(
+          (await ContentRepository(db2).search('Text')).chapters.single.isOwn,
+          isTrue,
+        );
+      },
+    );
 
-    test('same master/chapter created elsewhere (other ids) is not doubled',
-        () async {
-      final mine = await own.createMaster('Hans Lecküchner');
-      await own.saveChapter(
-        masterId: mine.id,
-        title: 'Messer',
-        transcription: 'Zornhau mit dem Messer',
-      );
-      final foreign = {
-        'format': kOwnSourcesFormat,
-        'formatVersion': 1,
-        'masters': [
-          {
-            'id': 'other-device-master',
-            'name': 'hans lecküchner',
-            'updatedAt': '2026-12-01T10:00:00Z',
-          },
-        ],
-        'chapters': [
-          {
-            'id': 'other-device-ch-1',
-            'masterId': 'other-device-master',
-            'title': 'Messer',
-            'transcription': 'Zornhau mit dem Messer',
-            'updatedAt': '2026-12-01T10:00:00Z',
-          },
-          {
-            'id': 'other-device-ch-2',
-            'masterId': 'other-device-master',
-            'title': 'Ringen',
-            'transcription': 'Ringen am Messer',
-            'updatedAt': '2026-12-01T10:00:00Z',
-          },
-        ],
-      };
-      final r = await own.importJson(foreign);
-      expect(r.mastersSkipped, 1);
-      expect(r.chaptersSkipped, 1);
-      expect(r.chaptersAdded, 1);
-      expect(await own.listMasters(), hasLength(1));
-      final chapters = await own.listChapters(masterId: mine.id);
-      expect(chapters.map((c) => c.title), containsAll(['Messer', 'Ringen']));
-    });
+    test(
+      'same master/chapter created elsewhere (other ids) is not doubled',
+      () async {
+        final mine = await own.createMaster('Hans Lecküchner');
+        await own.saveChapter(
+          masterId: mine.id,
+          title: 'Messer',
+          transcription: 'Zornhau mit dem Messer',
+        );
+        final foreign = {
+          'format': kOwnSourcesFormat,
+          'formatVersion': 1,
+          'masters': [
+            {
+              'id': 'other-device-master',
+              'name': 'hans lecküchner',
+              'updatedAt': '2026-12-01T10:00:00Z',
+            },
+          ],
+          'chapters': [
+            {
+              'id': 'other-device-ch-1',
+              'masterId': 'other-device-master',
+              'title': 'Messer',
+              'transcription': 'Zornhau mit dem Messer',
+              'updatedAt': '2026-12-01T10:00:00Z',
+            },
+            {
+              'id': 'other-device-ch-2',
+              'masterId': 'other-device-master',
+              'title': 'Ringen',
+              'transcription': 'Ringen am Messer',
+              'updatedAt': '2026-12-01T10:00:00Z',
+            },
+          ],
+        };
+        final r = await own.importJson(foreign);
+        expect(r.mastersSkipped, 1);
+        expect(r.chaptersSkipped, 1);
+        expect(r.chaptersAdded, 1);
+        expect(await own.listMasters(), hasLength(1));
+        final chapters = await own.listChapters(masterId: mine.id);
+        expect(chapters.map((c) => c.title), containsAll(['Messer', 'Ringen']));
+      },
+    );
   });
 
-  testWidgets('Import/Export is a visible button in the Books bar',
-      (tester) async {
+  testWidgets('Import/Export is a visible button in the Books bar', (
+    tester,
+  ) async {
     final db = HemaDatabase.forExecutor(NativeDatabase.memory());
     addTearDown(db.close);
     await tester.pumpWidget(

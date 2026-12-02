@@ -9,6 +9,7 @@ import 'package:hema_app/ui/sources/techniques_list_screen.dart';
 import 'package:hema_app/ui/sources/chapter_detail_screen.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
 import 'package:hema_app/ui/account/account_screen.dart';
+import 'package:hema_app/ui/sources/work_passages_screen.dart';
 import 'package:hema_app/ui/search/search_screen.dart';
 import 'package:hema_app/ui/training/training_list_screen.dart';
 import 'package:hema_app/ui/own/own_chapter_editor_screen.dart';
@@ -33,16 +34,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/own/chapters/:id/edit',
         name: 'own-chapter-edit',
-        builder: (context, state) => OwnChapterEditorScreen(
-          chapterId: state.pathParameters['id'],
-        ),
+        builder: (context, state) =>
+            OwnChapterEditorScreen(chapterId: state.pathParameters['id']),
       ),
       GoRoute(
         path: '/search',
         name: 'search',
-        builder: (context, state) => SearchScreen(
-          initialQuery: state.uri.queryParameters['q'],
-        ),
+        builder: (context, state) =>
+            SearchScreen(initialQuery: state.uri.queryParameters['q']),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -54,9 +53,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/masters',
                 name: 'masters',
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: MastersListScreen(),
-                ),
+                pageBuilder: (context, state) =>
+                    const NoTransitionPage(child: MastersListScreen()),
                 routes: [
                   GoRoute(
                     path: ':id',
@@ -75,9 +73,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/sources',
                 name: 'sources',
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: SourcesHubScreen(),
-                ),
+                pageBuilder: (context, state) =>
+                    const NoTransitionPage(child: SourcesHubScreen()),
                 routes: [
                   GoRoute(
                     path: 'works/:id',
@@ -87,6 +84,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       focusChapterId: state.uri.queryParameters['chapter'],
                     ),
                     routes: [
+                      GoRoute(
+                        path: 'passages',
+                        name: 'work-passages',
+                        builder: (context, state) => WorkPassagesScreen(
+                          workId: state.pathParameters['id']!,
+                          focusPassageId: state.uri.queryParameters['passage'],
+                        ),
+                      ),
                       GoRoute(
                         path: 'chapters/:chapterId',
                         name: 'chapter-detail',
@@ -121,9 +126,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/training',
                 name: 'training',
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: TrainingListScreen(),
-                ),
+                pageBuilder: (context, state) =>
+                    const NoTransitionPage(child: TrainingListScreen()),
               ),
             ],
           ),

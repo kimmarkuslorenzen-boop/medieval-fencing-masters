@@ -219,31 +219,47 @@ class ContentSyncService {
       'attributions': up(_db.attributions, mapper.attribution),
       'archives': up(_db.archives, mapper.archive),
       'traditions': up(_db.traditions, mapper.tradition),
-      'tradition_translations':
-          up(_db.traditionTranslations, mapper.traditionTranslation),
+      'tradition_translations': up(
+        _db.traditionTranslations,
+        mapper.traditionTranslation,
+      ),
       'weapons': up(_db.weapons, mapper.weapon),
-      'weapon_translations':
-          up(_db.weaponTranslations, mapper.weaponTranslation),
+      'weapon_translations': up(
+        _db.weaponTranslations,
+        mapper.weaponTranslation,
+      ),
       'masters': up(_db.masters, mapper.master),
-      'master_translations':
-          up(_db.masterTranslations, mapper.masterTranslation),
+      'master_translations': up(
+        _db.masterTranslations,
+        mapper.masterTranslation,
+      ),
       'manuscripts': up(_db.manuscripts, mapper.manuscript),
-      'manuscript_translations':
-          up(_db.manuscriptTranslations, mapper.manuscriptTranslation),
+      'manuscript_translations': up(
+        _db.manuscriptTranslations,
+        mapper.manuscriptTranslation,
+      ),
       'chapters': up(_db.chapters, mapper.chapter),
-      'chapter_translations':
-          up(_db.chapterTranslations, mapper.chapterTranslation),
+      'chapter_translations': up(
+        _db.chapterTranslations,
+        mapper.chapterTranslation,
+      ),
       'text_passages': up(_db.textPassages, mapper.textPassage),
-      'passage_translations':
-          up(_db.passageTranslations, mapper.passageTranslation),
+      'passage_translations': up(
+        _db.passageTranslations,
+        mapper.passageTranslation,
+      ),
       'digital_exemplars': up(_db.digitalExemplars, mapper.digitalExemplar),
       'techniques': up(_db.techniques, mapper.technique),
-      'technique_translations':
-          up(_db.techniqueTranslations, mapper.techniqueTranslation),
+      'technique_translations': up(
+        _db.techniqueTranslations,
+        mapper.techniqueTranslation,
+      ),
       'technique_sources': up(_db.techniqueSources, mapper.techniqueSource),
       'glossary_terms': up(_db.glossaryTerms, mapper.glossaryTerm),
-      'glossary_translations':
-          up(_db.glossaryTranslations, mapper.glossaryTranslation),
+      'glossary_translations': up(
+        _db.glossaryTranslations,
+        mapper.glossaryTranslation,
+      ),
       'images': up(_db.images, mapper.image),
       'passage_images': up(_db.passageImages, mapper.passageImage),
     };
@@ -338,9 +354,7 @@ class ContentSyncService {
         }
       }
 
-      await Future.wait([
-        for (var i = 0; i < parallelTables; i++) worker(),
-      ]);
+      await Future.wait([for (var i = 0; i < parallelTables; i++) worker()]);
       lastTimings['pull'] = sw.elapsedMilliseconds;
 
       sw.reset();
@@ -417,82 +431,88 @@ class ContentSyncService {
       case 'traditions':
         await (_db.delete(_db.traditions)..where((t) => t.id.isIn(ids))).go();
       case 'tradition_translations':
-        await (_db.delete(_db.traditionTranslations)
-              ..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.traditionTranslations,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'weapons':
         await (_db.delete(_db.weapons)..where((t) => t.id.isIn(ids))).go();
       case 'weapon_translations':
-        await (_db.delete(_db.weaponTranslations)
-              ..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.weaponTranslations,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'masters':
         await (_db.delete(_db.masters)..where((t) => t.id.isIn(ids))).go();
       case 'master_translations':
-        await (_db.delete(_db.masterTranslations)
-              ..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.masterTranslations,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'manuscripts':
         await (_db.delete(_db.manuscripts)..where((t) => t.id.isIn(ids))).go();
       case 'manuscript_translations':
-        await (_db.delete(_db.manuscriptTranslations)
-              ..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.manuscriptTranslations,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'chapters':
-        await (_db.delete(_db.chapterTranslations)
-              ..where((t) => t.chapterId.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.chapterTranslations,
+        )..where((t) => t.chapterId.isIn(ids))).go();
         await (_db.delete(_db.chapters)..where((t) => t.id.isIn(ids))).go();
       case 'chapter_translations':
-        await (_db.delete(_db.chapterTranslations)
-              ..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.chapterTranslations,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'text_passages':
-        await (_db.delete(_db.passageTranslations)
-              ..where((t) => t.passageId.isIn(ids)))
-            .go();
-        await (_db.delete(_db.passageImages)
-              ..where((t) => t.passageId.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.passageTranslations,
+        )..where((t) => t.passageId.isIn(ids))).go();
+        await (_db.delete(
+          _db.passageImages,
+        )..where((t) => t.passageId.isIn(ids))).go();
         await (_db.delete(_db.textPassages)..where((t) => t.id.isIn(ids))).go();
       case 'passage_translations':
-        await (_db.delete(_db.passageTranslations)
-              ..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.passageTranslations,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'digital_exemplars':
-        await (_db.delete(_db.digitalExemplars)..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.digitalExemplars,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'techniques':
-        await (_db.delete(_db.techniqueTranslations)
-              ..where((t) => t.techniqueId.isIn(ids)))
-            .go();
-        await (_db.delete(_db.techniqueSources)
-              ..where((t) => t.techniqueId.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.techniqueTranslations,
+        )..where((t) => t.techniqueId.isIn(ids))).go();
+        await (_db.delete(
+          _db.techniqueSources,
+        )..where((t) => t.techniqueId.isIn(ids))).go();
         await (_db.delete(_db.techniques)..where((t) => t.id.isIn(ids))).go();
       case 'technique_translations':
-        await (_db.delete(_db.techniqueTranslations)
-              ..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.techniqueTranslations,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'technique_sources':
-        await (_db.delete(_db.techniqueSources)..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.techniqueSources,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'glossary_terms':
-        await (_db.delete(_db.glossaryTranslations)
-              ..where((t) => t.termId.isIn(ids)))
-            .go();
-        await (_db.delete(_db.glossaryTerms)..where((t) => t.id.isIn(ids))).go();
+        await (_db.delete(
+          _db.glossaryTranslations,
+        )..where((t) => t.termId.isIn(ids))).go();
+        await (_db.delete(
+          _db.glossaryTerms,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'glossary_translations':
-        await (_db.delete(_db.glossaryTranslations)
-              ..where((t) => t.id.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.glossaryTranslations,
+        )..where((t) => t.id.isIn(ids))).go();
       case 'images':
-        await (_db.delete(_db.passageImages)
-              ..where((t) => t.imageId.isIn(ids)))
-            .go();
+        await (_db.delete(
+          _db.passageImages,
+        )..where((t) => t.imageId.isIn(ids))).go();
         await (_db.delete(_db.images)..where((t) => t.id.isIn(ids))).go();
       case 'passage_images':
-        await (_db.delete(_db.passageImages)..where((t) => t.id.isIn(ids))).go();
+        await (_db.delete(
+          _db.passageImages,
+        )..where((t) => t.id.isIn(ids))).go();
       default:
         break;
     }

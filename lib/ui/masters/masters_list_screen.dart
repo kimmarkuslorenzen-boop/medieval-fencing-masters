@@ -204,7 +204,10 @@ class _MastersList extends ConsumerWidget {
         // Starred masters (catalog and own) first; both groups keep the
         // usual order (catalog by name, then own masters).
         final favIds =
-            ref.watch(favoriteIdsProvider(FavoriteTargets.master)).asData?.value ??
+            ref
+                .watch(favoriteIdsProvider(FavoriteTargets.master))
+                .asData
+                ?.value ??
             const <String>{};
         final entries = favoritesFirst<Object>(
           [...items, ...ownMasters],
@@ -330,7 +333,10 @@ void openSearchHit(BuildContext context, SearchHit hit) {
           '?passage=${Uri.encodeQueryComponent(hit.id)}',
         );
       } else if (hit.workId != null) {
-        context.push('/sources/works/${hit.workId}');
+        context.push(
+          '/sources/works/${hit.workId}/passages'
+          '?passage=${Uri.encodeQueryComponent(hit.id)}',
+        );
       }
   }
 }

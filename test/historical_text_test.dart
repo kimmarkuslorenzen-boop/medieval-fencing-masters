@@ -25,8 +25,7 @@ void main() {
   });
 
   test('snippet highlights a mid-text match', () {
-    const hay =
-        'Item merck den Zornhauw, der ist ein oberer Hauw vom Tag.';
+    const hay = 'Item merck den Zornhauw, der ist ein oberer Hauw vom Tag.';
     final snip = text.snippet(hay, 'zornhau');
     expect(snip.text.toLowerCase(), contains('zornhauw'));
     expect(snip.hasHighlight, isTrue);

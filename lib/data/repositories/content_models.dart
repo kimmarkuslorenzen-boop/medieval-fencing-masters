@@ -210,7 +210,11 @@ class DigitalExemplarView {
 }
 
 class WeaponOption {
-  const WeaponOption({required this.id, required this.slug, required this.name});
+  const WeaponOption({
+    required this.id,
+    required this.slug,
+    required this.name,
+  });
 
   final String id;
   final String slug;
@@ -289,10 +293,14 @@ class WorkDetail {
     required this.passages,
     required this.exemplars,
     this.chapters = const [],
+    this.unchapteredCount = 0,
   });
 
   final WorkListItem work;
   final List<PassageView> passages;
+
+  /// Passages directly under the work (no chapter), e.g. Coburg Hz. 014.
+  final int unchapteredCount;
   final List<DigitalExemplarView> exemplars;
   final List<ChapterListItem> chapters;
 }

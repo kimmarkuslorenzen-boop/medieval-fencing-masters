@@ -108,6 +108,7 @@ class SyncController extends Notifier<AsyncValue<SyncReport?>> {
     ref.invalidate(syncMetaProvider);
     ref.invalidate(workDetailProvider);
     ref.invalidate(chapterDetailProvider);
+    ref.invalidate(unchapteredPassagesProvider);
     ref.invalidate(techniqueDetailProvider);
     ref.invalidate(searchResultsProvider);
   }
@@ -125,8 +126,8 @@ class SyncController extends Notifier<AsyncValue<SyncReport?>> {
 
 final syncControllerProvider =
     NotifierProvider<SyncController, AsyncValue<SyncReport?>>(
-  SyncController.new,
-);
+      SyncController.new,
+    );
 
 class SyncProgressController extends Notifier<SyncProgress?> {
   @override
@@ -138,8 +139,8 @@ class SyncProgressController extends Notifier<SyncProgress?> {
 /// Live progress of the running content sync (null when idle).
 final syncProgressProvider =
     NotifierProvider<SyncProgressController, SyncProgress?>(
-  SyncProgressController.new,
-);
+      SyncProgressController.new,
+    );
 
 final syncMetaProvider = FutureProvider<LocalSyncMetaData>((ref) {
   return ref.watch(hemaDatabaseProvider).readSyncMeta();
@@ -201,40 +202,55 @@ final mastersProvider = FutureProvider<List<MasterListItem>>((ref) {
   return ref.watch(contentRepositoryProvider).listMasters(lang: lang);
 });
 
-final masterDetailProvider =
-    FutureProvider.family<MasterListItem?, String>((ref, id) {
+final masterDetailProvider = FutureProvider.family<MasterListItem?, String>((
+  ref,
+  id,
+) {
   final lang = ref.watch(localeLangProvider);
   return ref.watch(contentRepositoryProvider).getMaster(id, lang: lang);
 });
 
 final worksForMasterProvider =
     FutureProvider.family<List<WorkListItem>, String>((ref, masterId) {
-  final lang = ref.watch(localeLangProvider);
-  return ref
-      .watch(contentRepositoryProvider)
-      .listWorks(lang: lang, masterId: masterId);
-});
+      final lang = ref.watch(localeLangProvider);
+      return ref
+          .watch(contentRepositoryProvider)
+          .listWorks(lang: lang, masterId: masterId);
+    });
 
 final worksProvider = FutureProvider<List<WorkListItem>>((ref) {
   final lang = ref.watch(localeLangProvider);
   return ref.watch(contentRepositoryProvider).listWorks(lang: lang);
 });
 
-final workDetailProvider = FutureProvider.family<WorkDetail?, String>((ref, id) {
+final workDetailProvider = FutureProvider.family<WorkDetail?, String>((
+  ref,
+  id,
+) {
   final lang = ref.watch(localeLangProvider);
   return ref.watch(contentRepositoryProvider).getWork(id, lang: lang);
 });
 
 final worksWithChaptersForMasterProvider =
     FutureProvider.family<List<WorkDetail>, String>((ref, masterId) {
-  final lang = ref.watch(localeLangProvider);
-  return ref
-      .watch(contentRepositoryProvider)
-      .listWorksWithChaptersForMaster(masterId, lang: lang);
-});
+      final lang = ref.watch(localeLangProvider);
+      return ref
+          .watch(contentRepositoryProvider)
+          .listWorksWithChaptersForMaster(masterId, lang: lang);
+    });
 
-final chapterDetailProvider =
-    FutureProvider.family<ChapterDetail?, String>((ref, id) {
+final unchapteredPassagesProvider =
+    FutureProvider.family<List<PassageView>, String>((ref, workId) {
+      final lang = ref.watch(localeLangProvider);
+      return ref
+          .watch(contentRepositoryProvider)
+          .listUnchapteredPassages(workId, lang: lang);
+    });
+
+final chapterDetailProvider = FutureProvider.family<ChapterDetail?, String>((
+  ref,
+  id,
+) {
   final lang = ref.watch(localeLangProvider);
   return ref.watch(contentRepositoryProvider).getChapter(id, lang: lang);
 });
@@ -268,16 +284,18 @@ class TechniqueFilterController extends Notifier<TechniqueFilter> {
   void setWeapon(String? id) =>
       state = state.copyWith(weaponId: id, clearWeapon: id == null);
 
-  void setCategory(String? category) =>
-      state = state.copyWith(category: category, clearCategory: category == null);
+  void setCategory(String? category) => state = state.copyWith(
+    category: category,
+    clearCategory: category == null,
+  );
 
   void setSearch(String? search) => state = state.copyWith(search: search);
 }
 
 final techniqueFilterProvider =
     NotifierProvider<TechniqueFilterController, TechniqueFilter>(
-  TechniqueFilterController.new,
-);
+      TechniqueFilterController.new,
+    );
 
 final weaponsProvider = FutureProvider<List<WeaponOption>>((ref) {
   final lang = ref.watch(localeLangProvider);
@@ -287,7 +305,9 @@ final weaponsProvider = FutureProvider<List<WeaponOption>>((ref) {
 final techniquesProvider = FutureProvider<List<TechniqueListItem>>((ref) {
   final lang = ref.watch(localeLangProvider);
   final filter = ref.watch(techniqueFilterProvider);
-  return ref.watch(contentRepositoryProvider).listTechniques(
+  return ref
+      .watch(contentRepositoryProvider)
+      .listTechniques(
         lang: lang,
         weaponId: filter.weaponId,
         category: filter.category,
@@ -295,11 +315,12 @@ final techniquesProvider = FutureProvider<List<TechniqueListItem>>((ref) {
       );
 });
 
-final techniqueDetailProvider =
-    FutureProvider.family<TechniqueDetail?, String>((ref, id) {
-  final lang = ref.watch(localeLangProvider);
-  return ref.watch(contentRepositoryProvider).getTechnique(id, lang: lang);
-});
+final techniqueDetailProvider = FutureProvider.family<TechniqueDetail?, String>(
+  (ref, id) {
+    final lang = ref.watch(localeLangProvider);
+    return ref.watch(contentRepositoryProvider).getTechnique(id, lang: lang);
+  },
+);
 
 final trainingSessionsProvider = FutureProvider((ref) {
   return ref.watch(contentRepositoryProvider).listVisibleTrainingSessions();
@@ -343,12 +364,15 @@ class TrainingSyncController extends Notifier<AsyncValue<TrainingSyncReport?>> {
 
 final trainingSyncControllerProvider =
     NotifierProvider<TrainingSyncController, AsyncValue<TrainingSyncReport?>>(
-  TrainingSyncController.new,
-);
+      TrainingSyncController.new,
+    );
 
 final searchQueryProvider = Provider<String>((ref) => '');
 
-final searchResultsProvider = FutureProvider.family<SearchResults, String>((ref, query) {
+final searchResultsProvider = FutureProvider.family<SearchResults, String>((
+  ref,
+  query,
+) {
   final lang = ref.watch(localeLangProvider);
   return ref.watch(contentRepositoryProvider).search(query, lang: lang);
 });
@@ -357,8 +381,10 @@ final localNotesRepositoryProvider = Provider<LocalNotesRepository>((ref) {
   return LocalNotesRepository(ref.watch(hemaDatabaseProvider));
 });
 
-final localNoteProvider =
-    StreamProvider.family<LocalNoteBundle, NoteTarget>((ref, target) {
+final localNoteProvider = StreamProvider.family<LocalNoteBundle, NoteTarget>((
+  ref,
+  target,
+) {
   return ref.watch(localNotesRepositoryProvider).watch(target.type, target.id);
 });
 
@@ -370,22 +396,25 @@ final ownMastersProvider = StreamProvider<List<UserMaster>>((ref) {
   return ref.watch(ownSourcesRepositoryProvider).watchMasters();
 });
 
-final ownMasterProvider =
-    StreamProvider.family<UserMaster?, String>((ref, id) {
+final ownMasterProvider = StreamProvider.family<UserMaster?, String>((ref, id) {
   return ref.watch(ownSourcesRepositoryProvider).watchMaster(id);
 });
 
 final ownChaptersForMasterProvider =
     StreamProvider.family<List<UserChapter>, String>((ref, masterId) {
-  return ref.watch(ownSourcesRepositoryProvider).watchChaptersForMaster(masterId);
-});
+      return ref
+          .watch(ownSourcesRepositoryProvider)
+          .watchChaptersForMaster(masterId);
+    });
 
 final allOwnChaptersProvider = StreamProvider<List<UserChapter>>((ref) {
   return ref.watch(ownSourcesRepositoryProvider).watchAllChapters();
 });
 
-final ownChapterProvider =
-    StreamProvider.family<OwnChapterBundle?, String>((ref, id) {
+final ownChapterProvider = StreamProvider.family<OwnChapterBundle?, String>((
+  ref,
+  id,
+) {
   return ref.watch(ownSourcesRepositoryProvider).watchChapter(id);
 });
 
@@ -394,7 +423,9 @@ final favoritesRepositoryProvider = Provider<FavoritesRepository>((ref) {
 });
 
 /// Starred ids for `master` or `technique` (live).
-final favoriteIdsProvider =
-    StreamProvider.family<Set<String>, String>((ref, targetType) {
+final favoriteIdsProvider = StreamProvider.family<Set<String>, String>((
+  ref,
+  targetType,
+) {
   return ref.watch(favoritesRepositoryProvider).watchIds(targetType);
 });

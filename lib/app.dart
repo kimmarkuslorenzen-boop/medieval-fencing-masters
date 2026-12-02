@@ -11,11 +11,7 @@ import 'package:hema_app/theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class HemaApp extends ConsumerStatefulWidget {
-  const HemaApp({
-    super.key,
-    this.showDebugBanner = true,
-    this.fontFamily,
-  });
+  const HemaApp({super.key, this.showDebugBanner = true, this.fontFamily});
 
   final bool showDebugBanner;
   final String? fontFamily;
@@ -25,9 +21,9 @@ class HemaApp extends ConsumerStatefulWidget {
 }
 
 bool _inWidgetTest() {
-  return WidgetsBinding.instance.runtimeType
-      .toString()
-      .contains('TestWidgetsFlutterBinding');
+  return WidgetsBinding.instance.runtimeType.toString().contains(
+    'TestWidgetsFlutterBinding',
+  );
 }
 
 class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
@@ -44,17 +40,17 @@ class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
         ref.read(syncControllerProvider.notifier).sync();
       }
       ref.read(trainingSyncControllerProvider.notifier).sync();
-      _authSub = ref.listenManual<AsyncValue<AuthState?>>(
-        authStateProvider,
-        (previous, next) {
-          final event = next.asData?.value?.event;
-          if (event == AuthChangeEvent.signedIn ||
-              event == AuthChangeEvent.tokenRefreshed ||
-              event == AuthChangeEvent.userUpdated) {
-            ref.read(trainingSyncControllerProvider.notifier).sync();
-          }
-        },
-      );
+      _authSub = ref.listenManual<AsyncValue<AuthState?>>(authStateProvider, (
+        previous,
+        next,
+      ) {
+        final event = next.asData?.value?.event;
+        if (event == AuthChangeEvent.signedIn ||
+            event == AuthChangeEvent.tokenRefreshed ||
+            event == AuthChangeEvent.userUpdated) {
+          ref.read(trainingSyncControllerProvider.notifier).sync();
+        }
+      });
       if (_inWidgetTest()) return;
       _connectivitySub = Connectivity().onConnectivityChanged.listen(
         (results) {

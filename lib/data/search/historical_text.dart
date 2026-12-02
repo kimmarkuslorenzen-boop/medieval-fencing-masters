@@ -119,13 +119,14 @@ class HistoricalText {
     for (final word in words) {
       final variants = expandToken(word);
       if (variants.isEmpty) continue;
-      final parts = variants
-          .map(_sanitizeFtsToken)
-          .where((t) => t.isNotEmpty)
-          .map((t) => '$t*')
-          .toSet()
-          .toList()
-        ..sort();
+      final parts =
+          variants
+              .map(_sanitizeFtsToken)
+              .where((t) => t.isNotEmpty)
+              .map((t) => '$t*')
+              .toSet()
+              .toList()
+            ..sort();
       if (parts.isEmpty) continue;
       if (parts.length == 1) {
         groups.add(parts.single);

@@ -694,4 +694,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String exportDoneNotes(int masters, int chapters, int notes) {
     return 'Export erstellt: $masters Meister, $chapters Kapitel, $notes Notizen';
   }
+
+  @override
+  String get unchapteredPassagesTitle => 'Texte ohne Kapitel';
+
+  @override
+  String unchapteredPassagesCount(int count) {
+    return '$count Passagen';
+  }
 }

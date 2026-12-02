@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hema_app/data/repositories/content_repository.dart';
 import 'package:hema_app/config/app_config.dart';
 import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/data/sync/content_sync_service.dart';
@@ -130,18 +131,20 @@ void main() {
       const deletedFigureId = '00819a3b-34bc-54f7-a907-41640a3b7bcc';
       final anyImage = (await db.select(db.images).get()).first;
       final anyPassage = (await db.select(db.textPassages).get()).first;
-      await db.into(db.passageImages).insert(
-        PassageImagesCompanion.insert(
-          id: deletedFigureId,
-          passageId: anyPassage.id,
-          imageId: anyImage.id,
-          contentVersion: 0,
-        ),
-      );
+      await db
+          .into(db.passageImages)
+          .insert(
+            PassageImagesCompanion.insert(
+              id: deletedFigureId,
+              passageId: anyPassage.id,
+              imageId: anyImage.id,
+              contentVersion: 0,
+            ),
+          );
       expect(
-        (await (db.select(db.passageImages)
-              ..where((t) => t.id.equals(deletedFigureId)))
-            .get()),
+        (await (db.select(
+          db.passageImages,
+        )..where((t) => t.id.equals(deletedFigureId))).get()),
         isNotEmpty,
       );
       final afterDelete = await service.sync(force: true);
@@ -149,15 +152,31 @@ void main() {
       // A forced sync is a repair pass and applies all tombstones.
       expect(afterDelete.counts['content_deletions'] ?? 0, greaterThan(0));
       expect(
-        (await (db.select(db.passageImages)
-              ..where((t) => t.id.equals(deletedFigureId)))
-            .get()),
+        (await (db.select(
+          db.passageImages,
+        )..where((t) => t.id.equals(deletedFigureId))).get()),
         isEmpty,
       );
       expect(
         (await db.select(db.passageImages).get()).length,
         local['passage_images'],
       );
+
+      // Coburg Hz. 014: the "Fechtbuch 1/2" chapters were removed upstream;
+      // its passages now sit directly under the manuscript.
+      final coburg = await (db.select(
+        db.manuscripts,
+      )..where((t) => t.shelfmark.equals('Hz.014'))).getSingleOrNull();
+      if (coburg != null) {
+        final coburgChapters = await (db.select(
+          db.chapters,
+        )..where((t) => t.manuscriptId.equals(coburg.id))).get();
+        expect(coburgChapters, isEmpty);
+        final work = await ContentRepository(db).getWork(coburg.id);
+        expect(work!.unchapteredCount, greaterThanOrEqualTo(80));
+        // ignore: avoid_print
+        print('[coburg] chapters=0 passages=${work.unchapteredCount}');
+      }
 
       // Delta no-op: a second pass must not re-fetch when versions match.
       final second = await service.sync();

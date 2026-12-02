@@ -151,7 +151,6 @@ class ManuscriptTranslations extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-
 class Chapters extends Table {
   TextColumn get id => text()();
   TextColumn get manuscriptId => text()();
@@ -210,8 +209,10 @@ class PassageTranslations extends Table {
   DateTimeColumn get createdAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   IntColumn get contentVersion => integer()();
-  BoolColumn get isAiGenerated => boolean().withDefault(const Constant(false))();
-  TextColumn get reviewStatus => text().withDefault(const Constant('unreviewed'))();
+  BoolColumn get isAiGenerated =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get reviewStatus =>
+      text().withDefault(const Constant('unreviewed'))();
   TextColumn get generator => text().nullable()();
 
   @override
@@ -267,7 +268,8 @@ class TechniqueTranslations extends Table {
   DateTimeColumn get createdAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   IntColumn get contentVersion => integer()();
-  BoolColumn get isAiGenerated => boolean().withDefault(const Constant(false))();
+  BoolColumn get isAiGenerated =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get reviewStatus => text().nullable()();
   TextColumn get generator => text().nullable()();
   TextColumn get label => text().nullable()();
@@ -315,7 +317,8 @@ class GlossaryTranslations extends Table {
   DateTimeColumn get createdAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   IntColumn get contentVersion => integer()();
-  BoolColumn get isAiGenerated => boolean().withDefault(const Constant(false))();
+  BoolColumn get isAiGenerated =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get reviewStatus => text().nullable()();
   TextColumn get generator => text().nullable()();
   TextColumn get label => text().nullable()();
@@ -327,7 +330,8 @@ class GlossaryTranslations extends Table {
 /// Local watermark for delta sync against `content_sync_state`.
 class LocalSyncMeta extends Table {
   IntColumn get id => integer()();
-  IntColumn get lastContentVersion => integer().withDefault(const Constant(0))();
+  IntColumn get lastContentVersion =>
+      integer().withDefault(const Constant(0))();
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
   TextColumn get lastError => text().nullable()();
   IntColumn get lastRowCount => integer().withDefault(const Constant(0))();
@@ -375,7 +379,6 @@ class LocalSessionEntries extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
-
 
 /// Metadata for original archive scans stored in Supabase Storage.
 /// Bytes are not kept in SQLite; the app loads [publicUrl] lazily.
@@ -425,7 +428,6 @@ class PassageImages extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
-
 
 /// Local-only personal notes for a catalog item (chapter or technique).
 /// Never synced to Supabase. Identified by [targetType] + [targetId].

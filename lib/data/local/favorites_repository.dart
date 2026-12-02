@@ -23,14 +23,16 @@ class FavoritesRepository {
   }
 
   Future<Set<String>> ids(String targetType) async {
-    final rows = await (db.select(db.localFavorites)
-          ..where((t) => t.targetType.equals(targetType) & t.isFavorite))
-        .get();
+    final rows = await (db.select(
+      db.localFavorites,
+    )..where((t) => t.targetType.equals(targetType) & t.isFavorite)).get();
     return {for (final r in rows) r.targetId};
   }
 
   Future<void> setFavorite(String targetType, String targetId, bool value) {
-    return db.into(db.localFavorites).insertOnConflictUpdate(
+    return db
+        .into(db.localFavorites)
+        .insertOnConflictUpdate(
           LocalFavoritesCompanion.insert(
             targetType: targetType,
             targetId: targetId,
@@ -42,11 +44,12 @@ class FavoritesRepository {
   }
 
   Future<bool> toggle(String targetType, String targetId) async {
-    final row = await (db.select(db.localFavorites)
-          ..where(
-            (t) => t.targetType.equals(targetType) & t.targetId.equals(targetId),
-          ))
-        .getSingleOrNull();
+    final row =
+        await (db.select(db.localFavorites)..where(
+              (t) =>
+                  t.targetType.equals(targetType) & t.targetId.equals(targetId),
+            ))
+            .getSingleOrNull();
     final next = !(row?.isFavorite ?? false);
     await setFavorite(targetType, targetId, next);
     return next;

@@ -5,7 +5,11 @@ import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
 
-ChapterListItem _ch(String id, String title, [List<ChapterListItem> kids = const []]) {
+ChapterListItem _ch(
+  String id,
+  String title, [
+  List<ChapterListItem> kids = const [],
+]) {
   return ChapterListItem(
     id: id,
     manuscriptId: 'w',
@@ -48,8 +52,9 @@ Widget _host(Set<String> expanded) {
 }
 
 void main() {
-  testWidgets('chapters are collapsed by default, also at the top level',
-      (tester) async {
+  testWidgets('chapters are collapsed by default, also at the top level', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(const {}));
     expect(find.text('Langes Schwert'), findsOneWidget);
     expect(find.text('Ringen'), findsOneWidget);
@@ -64,8 +69,9 @@ void main() {
     expect(find.text('Zornhau (6r)'), findsNothing);
   });
 
-  testWidgets('navigating to a chapter expands only the path to it',
-      (tester) async {
+  testWidgets('navigating to a chapter expands only the path to it', (
+    tester,
+  ) async {
     final path = chapterPathTo(_tree, 'f6r');
     expect(path, {'ls', 'f6', 'f6r'});
     await tester.pumpWidget(_host(path));

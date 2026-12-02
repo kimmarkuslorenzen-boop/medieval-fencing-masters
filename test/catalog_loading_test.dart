@@ -35,7 +35,11 @@ class _FakeSync extends ContentSyncService {
     SyncProgressCallback? onProgress,
   }) async {
     onProgress?.call(
-      const SyncProgress(phase: SyncPhase.catalog, tablesDone: 8, tablesTotal: 22),
+      const SyncProgress(
+        phase: SyncPhase.catalog,
+        tablesDone: 8,
+        tablesTotal: 22,
+      ),
     );
     await catalogStep.future;
     onProgress?.call(
@@ -92,44 +96,47 @@ void main() {
   });
   tearDown(() => db.close());
 
-  testWidgets('first start shows spinner with progress, never the empty state',
-      (tester) async {
-    final fake = _FakeSync(db);
-    final container = ProviderContainer(
-      overrides: [
-        hemaDatabaseProvider.overrideWith((ref) => db),
-        contentSyncServiceProvider.overrideWith((ref) => fake),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(_host(container));
-    await tester.runAsync(() => container.read(syncMetaProvider.future));
-    await tester.pump();
+  testWidgets(
+    'first start shows spinner with progress, never the empty state',
+    (tester) async {
+      final fake = _FakeSync(db);
+      final container = ProviderContainer(
+        overrides: [
+          hemaDatabaseProvider.overrideWith((ref) => db),
+          contentSyncServiceProvider.overrideWith((ref) => fake),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(_host(container));
+      await tester.runAsync(() => container.read(syncMetaProvider.future));
+      await tester.pump();
 
-    // Never synced, sync not started yet: spinner.
-    expect(find.byKey(const Key('catalog-loading')), findsOneWidget);
-    expect(find.text('Noch keine Meister'), findsNothing);
+      // Never synced, sync not started yet: spinner.
+      expect(find.byKey(const Key('catalog-loading')), findsOneWidget);
+      expect(find.text('Noch keine Meister'), findsNothing);
 
-    final running = container.read(syncControllerProvider.notifier).sync();
-    await tester.pump();
-    expect(find.byKey(const Key('catalog-loading')), findsOneWidget);
-    expect(find.text('Katalog wird geladen … 8/22'), findsOneWidget);
-    expect(find.text('Noch keine Meister'), findsNothing);
+      final running = container.read(syncControllerProvider.notifier).sync();
+      await tester.pump();
+      expect(find.byKey(const Key('catalog-loading')), findsOneWidget);
+      expect(find.text('Katalog wird geladen … 8/22'), findsOneWidget);
+      expect(find.text('Noch keine Meister'), findsNothing);
 
-    fake.catalogStep.complete();
-    await tester.pump();
-    // Catalog stored: screens render real data (here: genuinely none).
-    expect(container.read(catalogStatusProvider).isLoading, isFalse);
+      fake.catalogStep.complete();
+      await tester.pump();
+      // Catalog stored: screens render real data (here: genuinely none).
+      expect(container.read(catalogStatusProvider).isLoading, isFalse);
 
-    fake.release.complete();
-    await tester.runAsync(() => running);
-    await tester.pump();
-    expect(find.text('Noch keine Meister'), findsOneWidget);
-    expect(find.byKey(const Key('catalog-loading')), findsNothing);
-  });
+      fake.release.complete();
+      await tester.runAsync(() => running);
+      await tester.pump();
+      expect(find.text('Noch keine Meister'), findsOneWidget);
+      expect(find.byKey(const Key('catalog-loading')), findsNothing);
+    },
+  );
 
-  testWidgets('a failed first sync shows the error, not the empty state',
-      (tester) async {
+  testWidgets('a failed first sync shows the error, not the empty state', (
+    tester,
+  ) async {
     final fake = _FakeSync(db, fail: true);
     final container = ProviderContainer(
       overrides: [
@@ -150,8 +157,7 @@ void main() {
     expect(find.text('Noch keine Meister'), findsNothing);
   });
 
-  test('no Supabase config: catalog is "ready" so screens can show hints',
-      () {
+  test('no Supabase config: catalog is "ready" so screens can show hints', () {
     final container = ProviderContainer(
       overrides: [
         hemaDatabaseProvider.overrideWith((ref) => db),

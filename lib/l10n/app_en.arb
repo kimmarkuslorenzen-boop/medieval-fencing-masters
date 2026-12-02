@@ -399,5 +399,14 @@
         "type": "int"
       }
     }
+  },
+  "unchapteredPassagesTitle": "Texts without chapter",
+  "unchapteredPassagesCount": "{count} passages",
+  "@unchapteredPassagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

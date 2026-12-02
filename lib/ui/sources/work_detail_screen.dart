@@ -13,7 +13,11 @@ import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WorkDetailScreen extends ConsumerWidget {
-  const WorkDetailScreen({super.key, required this.workId, this.focusChapterId});
+  const WorkDetailScreen({
+    super.key,
+    required this.workId,
+    this.focusChapterId,
+  });
 
   final String workId;
 
@@ -67,7 +71,13 @@ class WorkDetailScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              if (data.chapters.isEmpty) Text(l10n.emptyChapters),
+              if (data.chapters.isEmpty && data.unchapteredCount == 0)
+                Text(l10n.emptyChapters),
+              if (data.unchapteredCount > 0)
+                UnchapteredPassagesTile(
+                  workId: workId,
+                  count: data.unchapteredCount,
+                ),
               for (final chapter in data.chapters)
                 ChapterTreeTile(
                   workId: workId,
@@ -121,6 +131,35 @@ class ArchiveLinkTile extends StatelessWidget {
             launchUrl(uri, mode: LaunchMode.externalApplication);
           }
         },
+      ),
+    );
+  }
+}
+
+/// Entry for passages that belong to the work but to no chapter. Collapsed
+/// like a chapter: one tap opens the reader with all of them.
+class UnchapteredPassagesTile extends StatelessWidget {
+  const UnchapteredPassagesTile({
+    super.key,
+    required this.workId,
+    required this.count,
+  });
+
+  final String workId;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      key: Key('unchaptered-$workId'),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        leading: const Icon(Icons.article_outlined),
+        title: Text(l10n.unchapteredPassagesTitle),
+        subtitle: Text(l10n.unchapteredPassagesCount(count)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/sources/works/$workId/passages'),
       ),
     );
   }
@@ -196,9 +235,8 @@ class ChapterTreeTile extends StatelessWidget {
         child: ListTile(
           title: titleRow,
           subtitle: subtitle.isEmpty ? null : Text(subtitle),
-          onTap: () => context.push(
-            '/sources/works/$workId/chapters/${chapter.id}',
-          ),
+          onTap: () =>
+              context.push('/sources/works/$workId/chapters/${chapter.id}'),
         ),
       );
     }
@@ -215,9 +253,8 @@ class ChapterTreeTile extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
               title: Text(l10n.chapterDetailTitle),
-              onTap: () => context.push(
-                '/sources/works/$workId/chapters/${chapter.id}',
-              ),
+              onTap: () =>
+                  context.push('/sources/works/$workId/chapters/${chapter.id}'),
             ),
             for (final child in chapter.children)
               ChapterTreeTile(

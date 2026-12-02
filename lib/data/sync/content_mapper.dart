@@ -80,7 +80,9 @@ class ContentMapper {
     );
   }
 
-  TraditionTranslationsCompanion traditionTranslation(Map<String, dynamic> row) {
+  TraditionTranslationsCompanion traditionTranslation(
+    Map<String, dynamic> row,
+  ) {
     return TraditionTranslationsCompanion(
       id: Value(row['id'] as String),
       traditionId: Value(row['tradition_id'] as String),
@@ -374,8 +376,9 @@ class ContentMapper {
       imageId: Value(row['image_id'] as String),
       figureLabel: opt(row['figure_label'] as String?),
       sortOrder: Value(parseInt(row['sort_order'])),
-      assignmentConfidence:
-          Value((row['assignment_confidence'] ?? 'certain') as String),
+      assignmentConfidence: Value(
+        (row['assignment_confidence'] ?? 'certain') as String,
+      ),
       notes: opt(row['notes'] as String?),
       reviewStatus: opt(row['review_status'] as String?),
       createdAt: opt(parseTime(row['created_at'])),

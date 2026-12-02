@@ -57,8 +57,9 @@ class TechniquesListScreen extends ConsumerWidget {
                 FilterChip(
                   label: Text(l10n.filterAll),
                   selected: filter.weaponId == null,
-                  onSelected: (_) =>
-                      ref.read(techniqueFilterProvider.notifier).setWeapon(null),
+                  onSelected: (_) => ref
+                      .read(techniqueFilterProvider.notifier)
+                      .setWeapon(null),
                 ),
                 const SizedBox(width: 8),
                 ...weapons.maybeWhen(
@@ -117,7 +118,8 @@ class TechniquesListScreen extends ConsumerWidget {
                     emptyMessage: l10n.emptyTechniques,
                   );
                 }
-                final favIds = ref
+                final favIds =
+                    ref
                         .watch(favoriteIdsProvider(FavoriteTargets.technique))
                         .asData
                         ?.value ??
@@ -128,9 +130,8 @@ class TechniquesListScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
                   child: Text(
                     text,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                 );
                 // Starred techniques first (usual category order inside),
@@ -139,8 +140,9 @@ class TechniquesListScreen extends ConsumerWidget {
                   for (final category in kTechniqueCategories)
                     ...items.where((t) => t.category == category),
                 ];
-                final favorites =
-                    ordered.where((t) => favIds.contains(t.id)).toList();
+                final favorites = ordered
+                    .where((t) => favIds.contains(t.id))
+                    .toList();
                 final groups = <(String, List<TechniqueListItem>)>[
                   if (favorites.isNotEmpty)
                     ('★ ${l10n.favoritesSection}', favorites),

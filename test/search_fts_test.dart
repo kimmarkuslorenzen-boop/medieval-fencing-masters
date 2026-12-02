@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -28,7 +27,9 @@ AppConfig? _loadConfig() {
 
 Future<HemaDatabase> _seeded() async {
   final db = HemaDatabase.forExecutor(NativeDatabase.memory());
-  await db.into(db.attributions).insert(
+  await db
+      .into(db.attributions)
+      .insert(
         AttributionsCompanion.insert(
           id: 'attr-1',
           sourceName: 'HEMA Bookshelf',
@@ -38,7 +39,9 @@ Future<HemaDatabase> _seeded() async {
           contentVersion: 1,
         ),
       );
-  await db.into(db.manuscripts).insert(
+  await db
+      .into(db.manuscripts)
+      .insert(
         ManuscriptsCompanion.insert(
           id: 'ms-meyer',
           title: 'Gründtliche Beschreibung der Kunst des Fechtens',
@@ -47,7 +50,9 @@ Future<HemaDatabase> _seeded() async {
           contentVersion: 1,
         ),
       );
-  await db.into(db.weapons).insert(
+  await db
+      .into(db.weapons)
+      .insert(
         WeaponsCompanion.insert(
           id: 'w-ls',
           slug: 'langes-schwert',
@@ -62,7 +67,9 @@ Future<HemaDatabase> _seeded() async {
     required String folio,
     required String passage,
   }) async {
-    await db.into(db.techniques).insert(
+    await db
+        .into(db.techniques)
+        .insert(
           TechniquesCompanion.insert(
             id: id,
             weaponId: const Value('w-ls'),
@@ -75,7 +82,9 @@ Future<HemaDatabase> _seeded() async {
             reviewStatus: const Value('unreviewed'),
           ),
         );
-    await db.into(db.techniqueTranslations).insert(
+    await db
+        .into(db.techniqueTranslations)
+        .insert(
           TechniqueTranslationsCompanion.insert(
             id: '$id-de',
             techniqueId: id,
@@ -90,12 +99,16 @@ Future<HemaDatabase> _seeded() async {
           ),
         );
     final pid = 'p-$id';
-    await db.into(db.textPassages).insert(
+    await db
+        .into(db.textPassages)
+        .insert(
           TextPassagesCompanion.insert(
             id: pid,
             manuscriptId: 'ms-meyer',
             folioStart: Value(folio),
-            sortOrder: int.parse(folio.replaceAll(RegExp(r'[^0-9]'), '').padLeft(1, '1')),
+            sortOrder: int.parse(
+              folio.replaceAll(RegExp(r'[^0-9]'), '').padLeft(1, '1'),
+            ),
             transcription: Value(passage),
             attributionId: const Value('attr-1'),
             contentVersion: 1,
@@ -124,7 +137,9 @@ Future<HemaDatabase> _seeded() async {
     folio: '3.4r',
     passage: 'Die Kreutzhut mit dem Rappier oder Degen.',
   );
-  await db.into(db.masters).insert(
+  await db
+      .into(db.masters)
+      .insert(
         MastersCompanion.insert(
           id: 'm-talhoffer',
           name: 'Hans Talhoffer',
@@ -134,7 +149,9 @@ Future<HemaDatabase> _seeded() async {
           contentVersion: 1,
         ),
       );
-  await db.into(db.chapters).insert(
+  await db
+      .into(db.chapters)
+      .insert(
         ChaptersCompanion.insert(
           id: 'ch-ringen',
           manuscriptId: 'ms-meyer',
@@ -146,7 +163,9 @@ Future<HemaDatabase> _seeded() async {
           contentVersion: 1,
         ),
       );
-  await db.into(db.chapterTranslations).insert(
+  await db
+      .into(db.chapterTranslations)
+      .insert(
         ChapterTranslationsCompanion.insert(
           id: 'ch-ringen-de',
           chapterId: 'ch-ringen',
@@ -162,39 +181,53 @@ Future<HemaDatabase> _seeded() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('fixture FTS finds zornhau, Oberhut and Kreutzhut with variants', () async {
-    final db = await _seeded();
-    addTearDown(db.close);
-    final repo = ContentRepository(db);
+  test(
+    'fixture FTS finds zornhau, Oberhut and Kreutzhut with variants',
+    () async {
+      final db = await _seeded();
+      addTearDown(db.close);
+      final repo = ContentRepository(db);
 
-    final zorn = await repo.search('zornhau');
-    expect(zorn.techniques, isNotEmpty, reason: 'zornhau should hit Zornhauw');
-    expect(zorn.techniques.first.title, contains('Zornhauw'));
-    expect(zorn.passages, isNotEmpty);
-    expect(zorn.passages.first.folio, '1.11r');
-    expect(zorn.passages.first.workTitle, contains('Fechtens'));
-    expect(zorn.techniques.first.isAiGenerated, isTrue);
-    expect(zorn.techniques.first.attribution?.licenseCode, 'CC BY 4.0');
+      final zorn = await repo.search('zornhau');
+      expect(
+        zorn.techniques,
+        isNotEmpty,
+        reason: 'zornhau should hit Zornhauw',
+      );
+      expect(zorn.techniques.first.title, contains('Zornhauw'));
+      expect(zorn.passages, isNotEmpty);
+      expect(zorn.passages.first.folio, '1.11r');
+      expect(zorn.passages.first.workTitle, contains('Fechtens'));
+      expect(zorn.techniques.first.isAiGenerated, isTrue);
+      expect(zorn.techniques.first.attribution?.licenseCode, 'CC BY 4.0');
 
-    final hut = await repo.search('Oberhut');
-    expect(hut.techniques.any((h) => h.title.contains('Oberhut')), isTrue);
-    expect(hut.total, greaterThan(0));
+      final hut = await repo.search('Oberhut');
+      expect(hut.techniques.any((h) => h.title.contains('Oberhut')), isTrue);
+      expect(hut.total, greaterThan(0));
 
-    final kreutz = await repo.search('Kreutzhut');
-    expect(kreutz.techniques.any((h) => h.title.contains('Kreutzhut')), isTrue);
+      final kreutz = await repo.search('Kreutzhut');
+      expect(
+        kreutz.techniques.any((h) => h.title.contains('Kreutzhut')),
+        isTrue,
+      );
 
-    // u/v variant of hut
-    final hutV = await repo.search('oberhvt');
-    expect(hutV.total, greaterThan(0));
+      // u/v variant of hut
+      final hutV = await repo.search('oberhvt');
+      expect(hutV.total, greaterThan(0));
 
-    final master = await repo.search('Talhoffer');
-    expect(master.masters, isNotEmpty, reason: 'master FTS should find Talhoffer');
-    expect(master.masters.first.title, contains('Talhoffer'));
-    expect(master.masters.first.subtitle, contains('fl. 1433'));
+      final master = await repo.search('Talhoffer');
+      expect(
+        master.masters,
+        isNotEmpty,
+        reason: 'master FTS should find Talhoffer',
+      );
+      expect(master.masters.first.title, contains('Talhoffer'));
+      expect(master.masters.first.subtitle, contains('fl. 1433'));
 
-    final chapter = await repo.search('Ringen');
-    expect(chapter.chapters.any((h) => h.title.contains('Ringen')), isTrue);
-  });
+      final chapter = await repo.search('Ringen');
+      expect(chapter.chapters.any((h) => h.title.contains('Ringen')), isTrue);
+    },
+  );
 
   final config = _loadConfig();
   test(
@@ -214,7 +247,13 @@ void main() {
       await db.rebuildFts();
       final repo = ContentRepository(db);
       final counts = <String, int>{};
-      for (final term in ['zornhau', 'Oberhut', 'Kreutzhut', 'Talhoffer', 'Meyer']) {
+      for (final term in [
+        'zornhau',
+        'Oberhut',
+        'Kreutzhut',
+        'Talhoffer',
+        'Meyer',
+      ]) {
         final r = await repo.search(term);
         counts[term] = r.total;
         expect(r.total, greaterThan(0), reason: 'expected hits for $term');
@@ -231,10 +270,12 @@ void main() {
       }
       File('docs/screenshots/search_live_report.json')
         ..parent.createSync(recursive: true)
-        ..writeAsStringSync(const JsonEncoder.withIndent('  ').convert({
-          'counts': counts,
-          'content_version': report.remoteVersion,
-        }));
+        ..writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert({
+            'counts': counts,
+            'content_version': report.remoteVersion,
+          }),
+        );
     },
     skip: config == null ? 'No env.json / supabase credentials' : false,
     timeout: const Timeout(Duration(minutes: 3)),

@@ -99,10 +99,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   return Text('${l10n.trainingSyncFailed}: ${report.error}');
                 }
                 return Text(
-                  l10n.trainingSyncDone(
-                    report.uploaded,
-                    report.downloaded,
-                  ),
+                  l10n.trainingSyncDone(report.uploaded, report.downloaded),
                 );
               },
             ),
@@ -110,7 +107,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             FilledButton.icon(
               onPressed: _busy
                   ? null
-                  : () => ref.read(trainingSyncControllerProvider.notifier).sync(),
+                  : () => ref
+                        .read(trainingSyncControllerProvider.notifier)
+                        .sync(),
               icon: const Icon(Icons.sync),
               label: Text(l10n.syncNow),
             ),
@@ -124,7 +123,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
             if (mode == _AuthMode.recovery) ...[
               const SizedBox(height: 24),
-              Text(l10n.newPasswordLabel, style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                l10n.newPasswordLabel,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               TextField(
                 controller: _password,
                 obscureText: true,
@@ -134,12 +136,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               FilledButton(
                 onPressed: _busy
                     ? null
-                    : () => _run(
-                          () async {
-                            await _auth.updatePassword(password: _password.text);
-                          },
-                          l10n.passwordUpdated,
-                        ),
+                    : () => _run(() async {
+                        await _auth.updatePassword(password: _password.text);
+                      }, l10n.passwordUpdated),
                 child: Text(l10n.savePassword),
               ),
             ],
@@ -147,16 +146,22 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             SegmentedButton<_AuthMode>(
               segments: [
                 ButtonSegment(value: _AuthMode.login, label: Text(l10n.login)),
-                ButtonSegment(value: _AuthMode.register, label: Text(l10n.register)),
-                ButtonSegment(value: _AuthMode.magic, label: Text(l10n.magicLink)),
+                ButtonSegment(
+                  value: _AuthMode.register,
+                  label: Text(l10n.register),
+                ),
+                ButtonSegment(
+                  value: _AuthMode.magic,
+                  label: Text(l10n.magicLink),
+                ),
               ],
               selected: {mode == _AuthMode.recovery ? _AuthMode.login : mode},
               onSelectionChanged: _busy
                   ? null
                   : (s) => setState(() {
-                        _mode = s.first;
-                        _message = null;
-                      }),
+                      _mode = s.first;
+                      _message = null;
+                    }),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -181,7 +186,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               TextField(
                 controller: _password2,
                 obscureText: true,
-                decoration: InputDecoration(labelText: l10n.passwordConfirmLabel),
+                decoration: InputDecoration(
+                  labelText: l10n.passwordConfirmLabel,
+                ),
               ),
             ],
             const SizedBox(height: 16),
@@ -265,14 +272,20 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           });
           return;
         }
-        await _run(() => _auth.signUp(email: email, password: password), l10n.registerSuccess);
+        await _run(
+          () => _auth.signUp(email: email, password: password),
+          l10n.registerSuccess,
+        );
       case _AuthMode.magic:
         await _run(
           () => _auth.signInWithMagicLink(email: email),
           l10n.magicLinkSent,
         );
       case _AuthMode.forgot:
-        await _run(() => _auth.resetPassword(email: email), l10n.resetEmailSent);
+        await _run(
+          () => _auth.resetPassword(email: email),
+          l10n.resetEmailSent,
+        );
       case _AuthMode.recovery:
         await _run(
           () => _auth.updatePassword(password: password),

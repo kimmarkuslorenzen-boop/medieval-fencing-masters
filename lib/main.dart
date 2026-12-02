@@ -17,9 +17,7 @@ Future<void> main() async {
   await initializeSupabase(config);
   runApp(
     ProviderScope(
-      overrides: [
-        appConfigProvider.overrideWith((ref) => config),
-      ],
+      overrides: [appConfigProvider.overrideWith((ref) => config)],
       child: const HemaApp(),
     ),
   );

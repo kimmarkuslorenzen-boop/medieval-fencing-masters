@@ -41,7 +41,8 @@ part 'database.g.dart';
   ],
 )
 class HemaDatabase extends _$HemaDatabase {
-  HemaDatabase({QueryExecutor? executor}) : super(openConnection(override: executor));
+  HemaDatabase({QueryExecutor? executor})
+    : super(openConnection(override: executor));
 
   HemaDatabase.forExecutor(super.e);
 
@@ -52,121 +53,117 @@ class HemaDatabase extends _$HemaDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await _createFts();
-          await into(localSyncMeta).insert(
-            const LocalSyncMetaCompanion(
-              id: Value(1),
-              lastContentVersion: Value(0),
-            ),
-          );
-        },
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.addColumn(
-              localTrainingSessions,
-              localTrainingSessions.pendingRemoteDelete,
-            );
-            await m.createTable(localSessionEntries);
-          }
-          if (from < 3) {
-            await m.createTable(chapters);
-            await m.createTable(chapterTranslations);
-            await m.addColumn(textPassages, textPassages.chapterId);
-            await m.addColumn(
-              passageTranslations,
-              passageTranslations.isAiGenerated,
-            );
-            await m.addColumn(
-              passageTranslations,
-              passageTranslations.reviewStatus,
-            );
-            await m.addColumn(
-              passageTranslations,
-              passageTranslations.generator,
-            );
-            await _createFts();
-          }
-          if (from < 4) {
-            await m.createTable(images);
-            await m.createTable(passageImages);
-          }
-          if (from < 5 && to < 6) {
-            // Only relevant if an intermediate schema-5 binary ever opened
-            // the database; current builds go straight to 6.
-            await customStatement(
-              "CREATE TABLE IF NOT EXISTS chapter_notes ("
-              "chapter_id TEXT NOT NULL PRIMARY KEY, "
-              "body TEXT NOT NULL DEFAULT '', "
-              "updated_at INTEGER NOT NULL);",
-            );
-            await customStatement(
-              "CREATE TABLE IF NOT EXISTS chapter_note_images ("
-              "id TEXT NOT NULL PRIMARY KEY, "
-              "chapter_id TEXT NOT NULL, "
-              "local_path TEXT NULL, "
-              "bytes BLOB NOT NULL, "
-              "mime_type TEXT NOT NULL DEFAULT 'image/jpeg', "
-              "sort_order INTEGER NOT NULL DEFAULT 0, "
-              "created_at INTEGER NOT NULL);",
-            );
-          }
-          if (from < 6) {
-            await m.createTable(localNotes);
-            await m.createTable(localNoteImages);
-            final existing = await customSelect(
-              "SELECT name FROM sqlite_master "
-              "WHERE type = 'table' AND name IN "
-              "('chapter_notes', 'chapter_note_images')",
-            ).get();
-            final names = {for (final row in existing) row.read<String>('name')};
-            if (names.contains('chapter_notes')) {
-              await customStatement(
-                "INSERT OR IGNORE INTO local_notes "
-                "(target_type, target_id, body, updated_at) "
-                "SELECT 'chapter', chapter_id, body, updated_at "
-                "FROM chapter_notes",
-              );
-            }
-            if (names.contains('chapter_note_images')) {
-              await customStatement(
-                "INSERT OR IGNORE INTO local_note_images "
-                "(id, target_type, target_id, local_path, bytes, mime_type, "
-                "sort_order, created_at) "
-                "SELECT id, 'chapter', chapter_id, local_path, bytes, "
-                "mime_type, sort_order, created_at "
-                "FROM chapter_note_images",
-              );
-            }
-            await customStatement('DROP TABLE IF EXISTS chapter_note_images');
-            await customStatement('DROP TABLE IF EXISTS chapter_notes');
-          }
-          if (from < 7) {
-            // Own sources: additive only, notes and catalog stay untouched.
-            await m.createTable(userMasters);
-            await m.createTable(userChapters);
-            await m.createTable(userChapterImages);
-          }
-          if (from < 8) {
-            // passage_images.review_status (additive). Tables created by an
-            // earlier step of this very upgrade already have the column.
-            final cols = await customSelect(
-              "PRAGMA table_info('passage_images')",
-            ).get();
-            final has = cols.any((r) => r.read<String>('name') == 'review_status');
-            if (cols.isNotEmpty && !has) {
-              await m.addColumn(passageImages, passageImages.reviewStatus);
-            }
-          }
-          if (from < 9) {
-            // Favourites (additive; notes, own sources and catalog untouched).
-            await m.createTable(localFavorites);
-            // Own masters/chapters become searchable (DL-16).
-            await rebuildOwnIndex();
-          }
-        },
+    onCreate: (m) async {
+      await m.createAll();
+      await _createFts();
+      await into(localSyncMeta).insert(
+        const LocalSyncMetaCompanion(
+          id: Value(1),
+          lastContentVersion: Value(0),
+        ),
       );
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(
+          localTrainingSessions,
+          localTrainingSessions.pendingRemoteDelete,
+        );
+        await m.createTable(localSessionEntries);
+      }
+      if (from < 3) {
+        await m.createTable(chapters);
+        await m.createTable(chapterTranslations);
+        await m.addColumn(textPassages, textPassages.chapterId);
+        await m.addColumn(
+          passageTranslations,
+          passageTranslations.isAiGenerated,
+        );
+        await m.addColumn(
+          passageTranslations,
+          passageTranslations.reviewStatus,
+        );
+        await m.addColumn(passageTranslations, passageTranslations.generator);
+        await _createFts();
+      }
+      if (from < 4) {
+        await m.createTable(images);
+        await m.createTable(passageImages);
+      }
+      if (from < 5 && to < 6) {
+        // Only relevant if an intermediate schema-5 binary ever opened
+        // the database; current builds go straight to 6.
+        await customStatement(
+          "CREATE TABLE IF NOT EXISTS chapter_notes ("
+          "chapter_id TEXT NOT NULL PRIMARY KEY, "
+          "body TEXT NOT NULL DEFAULT '', "
+          "updated_at INTEGER NOT NULL);",
+        );
+        await customStatement(
+          "CREATE TABLE IF NOT EXISTS chapter_note_images ("
+          "id TEXT NOT NULL PRIMARY KEY, "
+          "chapter_id TEXT NOT NULL, "
+          "local_path TEXT NULL, "
+          "bytes BLOB NOT NULL, "
+          "mime_type TEXT NOT NULL DEFAULT 'image/jpeg', "
+          "sort_order INTEGER NOT NULL DEFAULT 0, "
+          "created_at INTEGER NOT NULL);",
+        );
+      }
+      if (from < 6) {
+        await m.createTable(localNotes);
+        await m.createTable(localNoteImages);
+        final existing = await customSelect(
+          "SELECT name FROM sqlite_master "
+          "WHERE type = 'table' AND name IN "
+          "('chapter_notes', 'chapter_note_images')",
+        ).get();
+        final names = {for (final row in existing) row.read<String>('name')};
+        if (names.contains('chapter_notes')) {
+          await customStatement(
+            "INSERT OR IGNORE INTO local_notes "
+            "(target_type, target_id, body, updated_at) "
+            "SELECT 'chapter', chapter_id, body, updated_at "
+            "FROM chapter_notes",
+          );
+        }
+        if (names.contains('chapter_note_images')) {
+          await customStatement(
+            "INSERT OR IGNORE INTO local_note_images "
+            "(id, target_type, target_id, local_path, bytes, mime_type, "
+            "sort_order, created_at) "
+            "SELECT id, 'chapter', chapter_id, local_path, bytes, "
+            "mime_type, sort_order, created_at "
+            "FROM chapter_note_images",
+          );
+        }
+        await customStatement('DROP TABLE IF EXISTS chapter_note_images');
+        await customStatement('DROP TABLE IF EXISTS chapter_notes');
+      }
+      if (from < 7) {
+        // Own sources: additive only, notes and catalog stay untouched.
+        await m.createTable(userMasters);
+        await m.createTable(userChapters);
+        await m.createTable(userChapterImages);
+      }
+      if (from < 8) {
+        // passage_images.review_status (additive). Tables created by an
+        // earlier step of this very upgrade already have the column.
+        final cols = await customSelect("PRAGMA table_info('passage_images')")
+            .get();
+        final has = cols.any((r) => r.read<String>('name') == 'review_status');
+        if (cols.isNotEmpty && !has) {
+          await m.addColumn(passageImages, passageImages.reviewStatus);
+        }
+      }
+      if (from < 9) {
+        // Favourites (additive; notes, own sources and catalog untouched).
+        await m.createTable(localFavorites);
+        // Own masters/chapters become searchable (DL-16).
+        await rebuildOwnIndex();
+      }
+    },
+  );
 
   Future<void> _createFts() async {
     await customStatement(
@@ -184,14 +181,12 @@ class HemaDatabase extends _$HemaDatabase {
   }
 
   Future<LocalSyncMetaData> readSyncMeta() async {
-    final row = await (select(localSyncMeta)..where((t) => t.id.equals(1)))
-        .getSingleOrNull();
+    final row = await (select(
+      localSyncMeta,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
     if (row != null) return row;
     await into(localSyncMeta).insert(
-      const LocalSyncMetaCompanion(
-        id: Value(1),
-        lastContentVersion: Value(0),
-      ),
+      const LocalSyncMetaCompanion(id: Value(1), lastContentVersion: Value(0)),
     );
     return readSyncMeta();
   }
@@ -242,8 +237,9 @@ class HemaDatabase extends _$HemaDatabase {
   Future<void> reindexOwnMaster(String id) async {
     await _createFts();
     await _deleteCatalogDoc(ownMasterKind, id);
-    final m = await (select(userMasters)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final m = await (select(
+      userMasters,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (m == null) return;
     await _indexCatalog(ownMasterKind, m.id, '${m.name} ${m.bio ?? ''}');
   }
@@ -253,25 +249,29 @@ class HemaDatabase extends _$HemaDatabase {
   Future<void> reindexOwnChapter(String id) async {
     await _createFts();
     await _deleteCatalogDoc(ownChapterKind, id);
-    final c = await (select(userChapters)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final c = await (select(
+      userChapters,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (c == null) return;
     await _indexCatalog(
       ownChapterKind,
       c.id,
-      [c.title, c.originalText, c.transcription, c.translation]
-          .whereType<String>()
-          .join('\n'),
+      [
+        c.title,
+        c.originalText,
+        c.transcription,
+        c.translation,
+      ].whereType<String>().join('\n'),
     );
   }
 
   /// Full own-source index (used once by the schema 9 migration).
   Future<void> rebuildOwnIndex() async {
     await _createFts();
-    await customStatement(
-      'DELETE FROM catalog_fts WHERE kind IN (?, ?)',
-      [ownMasterKind, ownChapterKind],
-    );
+    await customStatement('DELETE FROM catalog_fts WHERE kind IN (?, ?)', [
+      ownMasterKind,
+      ownChapterKind,
+    ]);
     for (final m in await select(userMasters).get()) {
       await reindexOwnMaster(m.id);
     }
@@ -398,17 +398,19 @@ class HemaDatabase extends _$HemaDatabase {
       await customStatement(
         "DELETE FROM catalog_fts WHERE kind NOT IN ('own_master', 'own_chapter');",
       );
-      await _insertRows('passages_fts', const ['passage_id', 'text'], passageDocs);
-      await _insertRows(
-        'techniques_fts',
-        const ['technique_id', 'text'],
-        techniqueDocs,
-      );
-      await _insertRows(
-        'catalog_fts',
-        const ['kind', 'item_id', 'text'],
-        catalogDocs,
-      );
+      await _insertRows('passages_fts', const [
+        'passage_id',
+        'text',
+      ], passageDocs);
+      await _insertRows('techniques_fts', const [
+        'technique_id',
+        'text',
+      ], techniqueDocs);
+      await _insertRows('catalog_fts', const [
+        'kind',
+        'item_id',
+        'text',
+      ], catalogDocs);
     });
   }
 
@@ -455,7 +457,10 @@ class HemaDatabase extends _$HemaDatabase {
     return rows.map((r) => r.read<String>('passage_id')).toList();
   }
 
-  Future<List<String>> searchTechniqueIds(String query, {int limit = 50}) async {
+  Future<List<String>> searchTechniqueIds(
+    String query, {
+    int limit = 50,
+  }) async {
     final match = historicalText.ftsQuery(query);
     if (match == '""') return const [];
     final rows = await customSelect(
