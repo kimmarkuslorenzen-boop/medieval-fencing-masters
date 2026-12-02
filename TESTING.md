@@ -6,7 +6,7 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://elite-faucet-2d2ll.ship.place/**
+**https://paint-quokka-f1uea.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
