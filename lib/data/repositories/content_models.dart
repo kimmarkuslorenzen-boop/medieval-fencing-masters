@@ -373,9 +373,13 @@ class SearchHit {
     this.reviewStatus,
     this.aiLabel,
     this.attribution,
+    this.isOwn = false,
   });
 
   final SearchHitKind kind;
+
+  /// User-created master/chapter ("Eigene Quelle").
+  final bool isOwn;
   final String id;
   final String title;
   final String snippet;

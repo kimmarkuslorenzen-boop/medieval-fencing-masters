@@ -623,7 +623,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nothingToExport =>
-      'Noch keine eigenen Kapitel oder Meister vorhanden.';
+      'Noch keine eigenen Meister, Kapitel oder Notizen vorhanden.';
 
   @override
   String exportDone(int masters, int chapters) {
@@ -666,4 +666,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get favoritesSection => 'Favoriten';
+
+  @override
+  String get importExportTitle => 'Importieren / Exportieren';
+
+  @override
+  String get importAction => 'Importieren (JSON)';
+
+  @override
+  String get importActionHint =>
+      'Eigene Meister, Kapitel und Notizen aus einer Datei übernehmen. Doppelte Einträge werden erkannt und übersprungen.';
+
+  @override
+  String get exportAction => 'Exportieren (JSON)';
+
+  @override
+  String get exportActionHint =>
+      'Eigene Meister, Kapitel sowie Kapitel- und Techniknotizen als Datei sichern.';
+
+  @override
+  String get shareAction => 'Teilen (JSON)';
+
+  @override
+  String get dataSection => 'Daten';
+
+  @override
+  String exportDoneNotes(int masters, int chapters, int notes) {
+    return 'Export erstellt: $masters Meister, $chapters Kapitel, $notes Notizen';
+  }
 }

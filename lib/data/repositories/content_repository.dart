@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:hema_app/data/local/database.dart';
+import 'package:hema_app/data/local/own_sources_repository.dart' show kOwnWorkId;
 import 'package:hema_app/data/repositories/content_models.dart';
 
 /// UI reads only from the local Drift database (single source of truth).
@@ -644,6 +645,27 @@ class ContentRepository {
       );
     }
 
+    // Own masters ("Eigene Quelle").
+    for (final id in take(HemaDatabase.ownMasterKind)) {
+      final m = await (_db.select(_db.userMasters)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (m == null) continue;
+      final snip = HemaDatabase.historicalText.snippet(
+        [m.name, m.bio ?? ''].join('\n'),
+        q,
+      );
+      masters.add(
+        SearchHit(
+          kind: SearchHitKind.master,
+          id: m.id,
+          title: m.name,
+          snippet: snip.text,
+          masterId: m.id,
+          isOwn: true,
+        ),
+      );
+    }
+
     final works = <SearchHit>[];
     for (final id in take('work')) {
       final item = await getWork(id, lang: lang);
@@ -692,6 +714,40 @@ class ContentRepository {
           chapterId: item.id,
           folio: item.folioLabel,
           workTitle: work?.title,
+        ),
+      );
+    }
+
+    // Own chapters: title, original text, transcription, translation.
+    for (final id in take(HemaDatabase.ownChapterKind)) {
+      final c = await (_db.select(_db.userChapters)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (c == null) continue;
+      final ownMaster = await (_db.select(_db.userMasters)
+            ..where((t) => t.id.equals(c.masterId)))
+          .getSingleOrNull();
+      final masterName = ownMaster?.name ??
+          (await (_db.select(_db.masters)..where((t) => t.id.equals(c.masterId)))
+                  .getSingleOrNull())
+              ?.name;
+      final body = [
+        c.transcription ?? '',
+        c.originalText ?? '',
+        c.translation ?? '',
+        c.title,
+      ].where((t) => t.trim().isNotEmpty).join('\n');
+      final snip = HemaDatabase.historicalText.snippet(body, q);
+      chapters.add(
+        SearchHit(
+          kind: SearchHitKind.chapter,
+          id: c.id,
+          title: c.title,
+          subtitle: masterName,
+          snippet: snip.text,
+          workId: kOwnWorkId,
+          chapterId: c.id,
+          masterId: c.masterId,
+          isOwn: true,
         ),
       );
     }

@@ -10,7 +10,9 @@ const kOwnWorkId = 'own';
 
 /// File format identifier and current version for JSON import/export.
 const kOwnSourcesFormat = 'hema-own-sources';
-const kOwnSourcesFormatVersion = 1;
+/// v1: masters + chapters. v2 (DL-15): optional `notes` (chapter and
+/// technique notes with images). v1 files still import unchanged.
+const kOwnSourcesFormatVersion = 2;
 
 /// An image to keep or add when saving a user chapter. [id] is null for
 /// images that are new in the editor.
@@ -41,6 +43,9 @@ class OwnImportResult {
     this.chaptersAdded = 0,
     this.chaptersUpdated = 0,
     this.chaptersSkipped = 0,
+    this.notesAdded = 0,
+    this.notesUpdated = 0,
+    this.notesSkipped = 0,
   });
 
   final int mastersAdded;
@@ -49,10 +54,22 @@ class OwnImportResult {
   final int chaptersAdded;
   final int chaptersUpdated;
   final int chaptersSkipped;
+  final int notesAdded;
+  final int notesUpdated;
+  final int notesSkipped;
 
-  int get added => mastersAdded + chaptersAdded;
-  int get updated => mastersUpdated + chaptersUpdated;
-  int get skipped => mastersSkipped + chaptersSkipped;
+  int get added => mastersAdded + chaptersAdded + notesAdded;
+  int get updated => mastersUpdated + chaptersUpdated + notesUpdated;
+  int get skipped => mastersSkipped + chaptersSkipped + notesSkipped;
+}
+
+extension _FirstWhereOrNull<T> on List<T> {
+  T? firstWhereOrNullLocal(bool Function(T) test) {
+    for (final e in this) {
+      if (test(e)) return e;
+    }
+    return null;
+  }
 }
 
 class OwnSourcesFormatException implements Exception {
@@ -109,6 +126,7 @@ class OwnSourcesRepository {
       updatedAt: now,
     );
     await db.into(db.userMasters).insert(row);
+    await db.reindexOwnMaster(row.id);
     return row;
   }
 
@@ -119,6 +137,7 @@ class OwnSourcesRepository {
         updatedAt: Value(_clock()),
       ),
     );
+    await db.reindexOwnMaster(id);
   }
 
   /// Deletes an own master together with all of its own chapters.
@@ -129,8 +148,10 @@ class OwnSourcesRepository {
       )..where((t) => t.masterId.equals(id))).get();
       for (final c in chapters) {
         await _deleteChapterRows(c.id);
+        await db.reindexOwnChapter(c.id);
       }
       await (db.delete(db.userMasters)..where((t) => t.id.equals(id))).go();
+      await db.reindexOwnMaster(id);
     });
   }
 
@@ -263,6 +284,7 @@ class OwnSourcesRepository {
         }
         order++;
       }
+      await db.reindexOwnChapter(chapterId);
       return row;
     });
   }
@@ -282,6 +304,7 @@ class OwnSourcesRepository {
         ),
       );
       await _deleteChapterRows(id);
+      await db.reindexOwnChapter(id);
     });
   }
 
@@ -385,6 +408,7 @@ class OwnSourcesRepository {
         ],
       });
     }
+    final notes = await _exportNotes();
     return {
       'format': kOwnSourcesFormat,
       'formatVersion': kOwnSourcesFormatVersion,
@@ -401,7 +425,57 @@ class OwnSourcesRepository {
           },
       ],
       'chapters': chapterJson,
+      'notes': notes,
     };
+  }
+
+  /// Number of local notes (chapter and technique) with text or images.
+  Future<int> countNotes() async => (await _exportNotes()).length;
+
+  Future<List<Map<String, Object?>>> _exportNotes() async {
+    final notes = await db.select(db.localNotes).get();
+    final images = await (db.select(db.localNoteImages)
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+    final byTarget = <String, List<LocalNoteImage>>{};
+    for (final i in images) {
+      byTarget.putIfAbsent('${i.targetType}/${i.targetId}', () => []).add(i);
+    }
+    final keys = <String>{
+      for (final n in notes) '${n.targetType}/${n.targetId}',
+      ...byTarget.keys,
+    };
+    final out = <Map<String, Object?>>[];
+    for (final key in keys) {
+      final slash = key.indexOf('/');
+      final type = key.substring(0, slash);
+      final id = key.substring(slash + 1);
+      final note = notes.firstWhereOrNullLocal(
+        (n) => n.targetType == type && n.targetId == id,
+      );
+      final imgs = byTarget[key] ?? const <LocalNoteImage>[];
+      if ((note?.body.trim().isEmpty ?? true) && imgs.isEmpty) continue;
+      out.add({
+        'targetType': type,
+        'targetId': id,
+        'body': note?.body ?? '',
+        'updatedAt': (note?.updatedAt ??
+                (imgs.isEmpty ? _clock() : imgs.first.createdAt))
+            .toUtc()
+            .toIso8601String(),
+        'images': [
+          for (final i in imgs)
+            {
+              'id': i.id,
+              'mimeType': i.mimeType,
+              'sortOrder': i.sortOrder,
+              'createdAt': i.createdAt.toUtc().toIso8601String(),
+              'data': base64Encode(i.bytes),
+            },
+        ],
+      });
+    }
+    return out;
   }
 
   Future<String> exportJsonString({
@@ -443,7 +517,13 @@ class OwnSourcesRepository {
     final masters = (data['masters'] as List?) ?? const [];
     final chapters = (data['chapters'] as List?) ?? const [];
 
+    final notes = (data['notes'] as List?) ?? const [];
+
     var mAdd = 0, mUpd = 0, mSkip = 0, cAdd = 0, cUpd = 0, cSkip = 0;
+    var nAdd = 0, nUpd = 0, nSkip = 0;
+    final masterIdMap = <String, String>{};
+    final touchedMasters = <String>{};
+    final touchedChapters = <String>{};
     await db.transaction(() async {
       for (final raw in masters) {
         if (raw is! Map) continue;
@@ -463,9 +543,19 @@ class OwnSourcesRepository {
         );
         final existing = await getMaster(id);
         if (existing == null) {
+          // Same master created independently elsewhere (other id, same
+          // name): keep ours and hang the imported chapters under it.
+          final twin = await _masterByName(row.name);
+          if (twin != null) {
+            masterIdMap[id] = twin.id;
+            mSkip++;
+            continue;
+          }
           await db.into(db.userMasters).insert(row);
+          touchedMasters.add(id);
           mAdd++;
         } else if (updatedAt.isAfter(existing.updatedAt)) {
+          touchedMasters.add(id);
           await db.into(db.userMasters).insertOnConflictUpdate(row);
           mUpd++;
         } else {
@@ -490,9 +580,20 @@ class OwnSourcesRepository {
           cSkip++;
           continue;
         }
+        final targetMaster = masterIdMap[masterId] ?? masterId;
+        if (existing == null &&
+            await _hasChapterTwin(
+              masterId: targetMaster,
+              title: title.trim(),
+              transcription: _blankToNull(raw['transcription'] as String?),
+            )) {
+          cSkip++;
+          continue;
+        }
+        touchedChapters.add(id);
         final row = UserChapter(
           id: id,
-          masterId: masterId,
+          masterId: targetMaster,
           parentId: raw['parentId'] as String?,
           sortOrder: (raw['sortOrder'] as num?)?.toInt() ?? 0,
           title: title.trim(),
@@ -536,14 +637,122 @@ class OwnSourcesRepository {
           cUpd++;
         }
       }
+      for (final raw in notes) {
+        if (raw is! Map) continue;
+        final type = raw['targetType'];
+        final targetId = raw['targetId'];
+        if (type is! String ||
+            targetId is! String ||
+            (type != NoteTargets.chapter && type != NoteTargets.technique)) {
+          nSkip++;
+          continue;
+        }
+        final updatedAt = _parseDate(raw['updatedAt']) ?? _clock();
+        final body = (raw['body'] as String?) ?? '';
+        final existing = await (db.select(db.localNotes)
+              ..where(
+                (t) => t.targetType.equals(type) & t.targetId.equals(targetId),
+              ))
+            .getSingleOrNull();
+        final existingImages = await (db.select(db.localNoteImages)
+              ..where(
+                (t) => t.targetType.equals(type) & t.targetId.equals(targetId),
+              ))
+            .get();
+        final hasLocal =
+            (existing != null && existing.body.trim().isNotEmpty) ||
+            existingImages.isNotEmpty;
+        if (hasLocal &&
+            (existing?.body.trim() == body.trim() ||
+                (existing != null &&
+                    !updatedAt.isAfter(existing.updatedAt)))) {
+          // Same text, or our note is newer: keep ours.
+          nSkip++;
+          continue;
+        }
+        await db.into(db.localNotes).insertOnConflictUpdate(
+          LocalNotesCompanion.insert(
+            targetType: type,
+            targetId: targetId,
+            body: Value(body),
+            updatedAt: updatedAt,
+          ),
+        );
+        final images = (raw['images'] as List?) ?? const [];
+        if (images.isNotEmpty || hasLocal) {
+          await (db.delete(db.localNoteImages)..where(
+                (t) => t.targetType.equals(type) & t.targetId.equals(targetId),
+              ))
+              .go();
+        }
+        var order = 0;
+        for (final img in images) {
+          if (img is! Map || img['data'] is! String) continue;
+          final Uint8List bytes;
+          try {
+            bytes = base64Decode(img['data'] as String);
+          } on FormatException {
+            continue;
+          }
+          await db.into(db.localNoteImages).insertOnConflictUpdate(
+            LocalNoteImagesCompanion.insert(
+              id: (img['id'] as String?) ?? _uuid.v4(),
+              targetType: type,
+              targetId: targetId,
+              bytes: bytes,
+              mimeType: Value((img['mimeType'] as String?) ?? 'image/jpeg'),
+              sortOrder: Value((img['sortOrder'] as num?)?.toInt() ?? order),
+              createdAt: _parseDate(img['createdAt']) ?? updatedAt,
+            ),
+          );
+          order++;
+        }
+        if (hasLocal) {
+          nUpd++;
+        } else {
+          nAdd++;
+        }
+      }
+      // Search index follows the import (incremental, no full rebuild).
+      for (final id in touchedMasters) {
+        await db.reindexOwnMaster(id);
+      }
+      for (final id in touchedChapters) {
+        await db.reindexOwnChapter(id);
+      }
     });
     return OwnImportResult(
+      notesAdded: nAdd,
+      notesUpdated: nUpd,
+      notesSkipped: nSkip,
       mastersAdded: mAdd,
       mastersUpdated: mUpd,
       mastersSkipped: mSkip,
       chaptersAdded: cAdd,
       chaptersUpdated: cUpd,
       chaptersSkipped: cSkip,
+    );
+  }
+
+  Future<UserMaster?> _masterByName(String name) async {
+    final all = await listMasters();
+    final key = name.trim().toLowerCase();
+    for (final m in all) {
+      if (m.name.trim().toLowerCase() == key) return m;
+    }
+    return null;
+  }
+
+  Future<bool> _hasChapterTwin({
+    required String masterId,
+    required String title,
+    String? transcription,
+  }) async {
+    final rows = await listChapters(masterId: masterId);
+    return rows.any(
+      (c) =>
+          c.title.trim().toLowerCase() == title.toLowerCase() &&
+          (c.transcription ?? '').trim() == (transcription ?? '').trim(),
     );
   }
 

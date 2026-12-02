@@ -162,6 +162,8 @@ class HemaDatabase extends _$HemaDatabase {
           if (from < 9) {
             // Favourites (additive; notes, own sources and catalog untouched).
             await m.createTable(localFavorites);
+            // Own masters/chapters become searchable (DL-16).
+            await rebuildOwnIndex();
           }
         },
       );
@@ -221,6 +223,61 @@ class HemaDatabase extends _$HemaDatabase {
         Variable.withString(historicalText.indexDocument(text)),
       ],
     );
+  }
+
+  // ---------- own sources in the unified search (DL-16) ----------
+
+  /// FTS kinds for user-created content. Catalog rebuilds keep these rows.
+  static const ownMasterKind = 'own_master';
+  static const ownChapterKind = 'own_chapter';
+
+  Future<void> _deleteCatalogDoc(String kind, String id) {
+    return customStatement(
+      'DELETE FROM catalog_fts WHERE kind = ? AND item_id = ?',
+      [kind, id],
+    );
+  }
+
+  /// Re-indexes one own master (or removes it when it no longer exists).
+  Future<void> reindexOwnMaster(String id) async {
+    await _createFts();
+    await _deleteCatalogDoc(ownMasterKind, id);
+    final m = await (select(userMasters)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (m == null) return;
+    await _indexCatalog(ownMasterKind, m.id, '${m.name} ${m.bio ?? ''}');
+  }
+
+  /// Re-indexes one own chapter: title, original text, transcription and
+  /// modern translation (or removes it when it no longer exists).
+  Future<void> reindexOwnChapter(String id) async {
+    await _createFts();
+    await _deleteCatalogDoc(ownChapterKind, id);
+    final c = await (select(userChapters)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (c == null) return;
+    await _indexCatalog(
+      ownChapterKind,
+      c.id,
+      [c.title, c.originalText, c.transcription, c.translation]
+          .whereType<String>()
+          .join('\n'),
+    );
+  }
+
+  /// Full own-source index (used once by the schema 9 migration).
+  Future<void> rebuildOwnIndex() async {
+    await _createFts();
+    await customStatement(
+      'DELETE FROM catalog_fts WHERE kind IN (?, ?)',
+      [ownMasterKind, ownChapterKind],
+    );
+    for (final m in await select(userMasters).get()) {
+      await reindexOwnMaster(m.id);
+    }
+    for (final c in await select(userChapters).get()) {
+      await reindexOwnChapter(c.id);
+    }
   }
 
   /// Rebuilds all FTS indexes in one transaction. Translations are loaded
@@ -339,7 +396,7 @@ class HemaDatabase extends _$HemaDatabase {
       await customStatement('DELETE FROM passages_fts;');
       await customStatement('DELETE FROM techniques_fts;');
       await customStatement(
-        "DELETE FROM catalog_fts WHERE kind NOT LIKE 'own_%';",
+        "DELETE FROM catalog_fts WHERE kind NOT IN ('own_master', 'own_chapter');",
       );
       await _insertRows('passages_fts', const ['passage_id', 'text'], passageDocs);
       await _insertRows(
@@ -415,7 +472,15 @@ class HemaDatabase extends _$HemaDatabase {
   }) async {
     final match = historicalText.ftsQuery(query);
     if (match == '""') return const [];
-    const kinds = <String>['master', 'work', 'chapter', 'technique', 'passage'];
+    const kinds = <String>[
+      'master',
+      'work',
+      'chapter',
+      'technique',
+      'passage',
+      ownMasterKind,
+      ownChapterKind,
+    ];
     final hits = <({String kind, String id})>[];
     for (final kind in kinds) {
       final rows = await customSelect(
@@ -425,7 +490,15 @@ class HemaDatabase extends _$HemaDatabase {
           Variable.withString(kind),
           Variable.withInt(limit),
         ],
-        readsFrom: {masters, manuscripts, chapters, textPassages, techniques},
+        readsFrom: {
+          masters,
+          manuscripts,
+          chapters,
+          textPassages,
+          techniques,
+          userMasters,
+          userChapters,
+        },
       ).get();
       hits.addAll(
         rows.map(

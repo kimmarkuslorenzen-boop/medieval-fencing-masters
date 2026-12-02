@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hema_app/ui/widgets/own_source_badge.dart';
 import 'package:hema_app/ui/masters/masters_list_screen.dart' show openSearchHit;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
@@ -147,7 +148,16 @@ class _HitCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Card(
       child: ListTile(
-        title: Text(hit.title),
+        title: hit.isOwn
+            ? Row(
+                key: Key('own-search-hit-${hit.id}'),
+                children: [
+                  Flexible(child: Text(hit.title)),
+                  const SizedBox(width: 8),
+                  const OwnSourceBadge(compact: true),
+                ],
+              )
+            : Text(hit.title),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

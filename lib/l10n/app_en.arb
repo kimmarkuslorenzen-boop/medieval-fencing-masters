@@ -327,7 +327,7 @@
   "exportOwnSources": "Export own chapters (JSON)",
   "shareOwnSources": "Share own chapters (JSON)",
   "importOwnSources": "Import own chapters (JSON)",
-  "nothingToExport": "No own chapters or masters yet.",
+  "nothingToExport": "No own masters, chapters or notes yet.",
   "exportDone": "Export created: {masters} masters, {chapters} chapters",
   "@exportDone": {
     "placeholders": {
@@ -378,5 +378,26 @@
   },
   "favoriteAdd": "Mark as favourite",
   "favoriteRemove": "Remove favourite",
-  "favoritesSection": "Favourites"
+  "favoritesSection": "Favourites",
+  "importExportTitle": "Import / export",
+  "importAction": "Import (JSON)",
+  "importActionHint": "Load own masters, chapters and notes from a file. Duplicates are detected and skipped.",
+  "exportAction": "Export (JSON)",
+  "exportActionHint": "Save own masters, chapters and chapter/technique notes to a file.",
+  "shareAction": "Share (JSON)",
+  "dataSection": "Data",
+  "exportDoneNotes": "Export created: {masters} masters, {chapters} chapters, {notes} notes",
+  "@exportDoneNotes": {
+    "placeholders": {
+      "masters": {
+        "type": "int"
+      },
+      "chapters": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -17,7 +17,7 @@ class TrainingListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.trainingTitle),
-        actions: const [LocaleToggleButton(), SearchButton()],
+        actions: const [LocaleToggleButton(), SearchButton(), AccountButton()],
       ),
       body: sessions.when(
         loading: () => const Center(child: CircularProgressIndicator()),

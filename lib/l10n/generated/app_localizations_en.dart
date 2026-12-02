@@ -620,7 +620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importOwnSources => 'Import own chapters (JSON)';
 
   @override
-  String get nothingToExport => 'No own chapters or masters yet.';
+  String get nothingToExport => 'No own masters, chapters or notes yet.';
 
   @override
   String exportDone(int masters, int chapters) {
@@ -663,4 +663,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get favoritesSection => 'Favourites';
+
+  @override
+  String get importExportTitle => 'Import / export';
+
+  @override
+  String get importAction => 'Import (JSON)';
+
+  @override
+  String get importActionHint =>
+      'Load own masters, chapters and notes from a file. Duplicates are detected and skipped.';
+
+  @override
+  String get exportAction => 'Export (JSON)';
+
+  @override
+  String get exportActionHint =>
+      'Save own masters, chapters and chapter/technique notes to a file.';
+
+  @override
+  String get shareAction => 'Share (JSON)';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String exportDoneNotes(int masters, int chapters, int notes) {
+    return 'Export created: $masters masters, $chapters chapters, $notes notes';
+  }
 }

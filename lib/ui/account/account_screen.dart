@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/auth/auth_service.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/ui/own/own_sources_io.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AccountScreen extends ConsumerStatefulWidget {
@@ -223,6 +224,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             l10n.authOfflineHint,
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          const SizedBox(height: 24),
+          const Divider(),
+          Text(
+            '${l10n.dataSection} · ${l10n.importExportTitle}',
+            key: const Key('account-data-section'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          const Card(child: ImportExportTiles()),
         ],
       ),
     );

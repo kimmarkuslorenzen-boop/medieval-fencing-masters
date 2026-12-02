@@ -324,7 +324,7 @@
   "exportOwnSources": "Eigene Kapitel exportieren (JSON)",
   "shareOwnSources": "Eigene Kapitel teilen (JSON)",
   "importOwnSources": "Eigene Kapitel importieren (JSON)",
-  "nothingToExport": "Noch keine eigenen Kapitel oder Meister vorhanden.",
+  "nothingToExport": "Noch keine eigenen Meister, Kapitel oder Notizen vorhanden.",
   "exportDone": "Export erstellt: {masters} Meister, {chapters} Kapitel",
   "importDone": "Import: {added} neu, {updated} aktualisiert, {skipped} übersprungen",
   "importFailed": "Import fehlgeschlagen: {error}",
@@ -335,5 +335,13 @@
   "catalogLoadingHint": "Beim ersten Start werden Meister, Bücher und Texte auf dieses Gerät geladen. Danach funktioniert die App auch offline.",
   "favoriteAdd": "Als Favorit markieren",
   "favoriteRemove": "Favorit entfernen",
-  "favoritesSection": "Favoriten"
+  "favoritesSection": "Favoriten",
+  "importExportTitle": "Importieren / Exportieren",
+  "importAction": "Importieren (JSON)",
+  "importActionHint": "Eigene Meister, Kapitel und Notizen aus einer Datei übernehmen. Doppelte Einträge werden erkannt und übersprungen.",
+  "exportAction": "Exportieren (JSON)",
+  "exportActionHint": "Eigene Meister, Kapitel sowie Kapitel- und Techniknotizen als Datei sichern.",
+  "shareAction": "Teilen (JSON)",
+  "dataSection": "Daten",
+  "exportDoneNotes": "Export erstellt: {masters} Meister, {chapters} Kapitel, {notes} Notizen"
 }

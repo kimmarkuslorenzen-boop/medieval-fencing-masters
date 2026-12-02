@@ -29,7 +29,8 @@ Future<void> exportOwnSources(
   try {
     final masters = await repo.listMasters();
     final chapters = await repo.listChapters();
-    if (masters.isEmpty && chapters.isEmpty) {
+    final notes = await repo.countNotes();
+    if (masters.isEmpty && chapters.isEmpty && notes == 0) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.nothingToExport)));
       return;
     }
@@ -58,7 +59,11 @@ Future<void> exportOwnSources(
       if (saved == null && !kIsWeb) return;
     }
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.exportDone(masters.length, chapters.length))),
+      SnackBar(
+        content: Text(
+          l10n.exportDoneNotes(masters.length, chapters.length, notes),
+        ),
+      ),
     );
   } catch (e) {
     messenger.showSnackBar(SnackBar(content: Text(e.toString())));
@@ -90,4 +95,83 @@ Future<void> importOwnSources(BuildContext context, WidgetRef ref) async {
       SnackBar(content: Text(l10n.importFailed(e.toString()))),
     );
   }
+}
+
+/// Import/export entries, used in the Books bar sheet and in the account
+/// area ("Daten").
+class ImportExportTiles extends ConsumerWidget {
+  const ImportExportTiles({super.key, this.onDone});
+
+  /// Called before an action starts (e.g. to close a bottom sheet).
+  final VoidCallback? onDone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    void run(Future<void> Function(BuildContext) action) {
+      // Keep a context that outlives the sheet for the snack bars.
+      final root = Navigator.of(context, rootNavigator: true).context;
+      onDone?.call();
+      action(root);
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          key: const Key('import-own-sources'),
+          leading: const Icon(Icons.upload_file_outlined),
+          title: Text(l10n.importAction),
+          subtitle: Text(l10n.importActionHint),
+          onTap: () => run((c) => importOwnSources(c, ref)),
+        ),
+        ListTile(
+          key: const Key('export-own-sources'),
+          leading: const Icon(Icons.download_outlined),
+          title: Text(l10n.exportAction),
+          subtitle: Text(l10n.exportActionHint),
+          onTap: () => run((c) => exportOwnSources(c, ref)),
+        ),
+        if (!kIsWeb)
+          ListTile(
+            key: const Key('share-own-sources'),
+            leading: const Icon(Icons.share_outlined),
+            title: Text(l10n.shareAction),
+            onTap: () =>
+                run((c) => exportOwnSources(c, ref, mode: OwnExportMode.share)),
+          ),
+      ],
+    );
+  }
+}
+
+Future<void> showImportExportSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) {
+      final l10n = AppLocalizations.of(ctx);
+      return SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            key: const Key('import-export-sheet'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  l10n.importExportTitle,
+                  style: Theme.of(ctx).textTheme.titleLarge,
+                ),
+              ),
+              ImportExportTiles(onDone: () => Navigator.of(ctx).pop()),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }

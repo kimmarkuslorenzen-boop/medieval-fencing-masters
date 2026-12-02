@@ -64,43 +64,11 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
           const LocaleToggleButton(),
           const SearchButton(),
           const SyncActionButton(),
-          PopupMenuButton<String>(
-            key: const Key('own-sources-menu'),
-            tooltip: l10n.moreActions,
-            onSelected: (value) {
-              switch (value) {
-                case 'export':
-                  exportOwnSources(context, ref);
-                case 'share':
-                  exportOwnSources(context, ref, mode: OwnExportMode.share);
-                case 'import':
-                  importOwnSources(context, ref);
-              }
-            },
-            itemBuilder: (ctx) => [
-              PopupMenuItem(
-                value: 'export',
-                child: ListTile(
-                  leading: const Icon(Icons.download_outlined),
-                  title: Text(l10n.exportOwnSources),
-                ),
-              ),
-              if (!kIsWeb)
-                PopupMenuItem(
-                  value: 'share',
-                  child: ListTile(
-                    leading: const Icon(Icons.share_outlined),
-                    title: Text(l10n.shareOwnSources),
-                  ),
-                ),
-              PopupMenuItem(
-                value: 'import',
-                child: ListTile(
-                  leading: const Icon(Icons.upload_file_outlined),
-                  title: Text(l10n.importOwnSources),
-                ),
-              ),
-            ],
+          IconButton(
+            key: const Key('import-export-button'),
+            tooltip: l10n.importExportTitle,
+            icon: const Icon(Icons.import_export),
+            onPressed: () => showImportExportSheet(context),
           ),
         ],
       ),
@@ -317,7 +285,16 @@ class _SearchHitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        title: Text(hit.title),
+        title: hit.isOwn
+            ? Row(
+                key: Key('own-search-hit-${hit.id}'),
+                children: [
+                  Flexible(child: Text(hit.title)),
+                  const SizedBox(width: 8),
+                  const OwnSourceBadge(compact: true),
+                ],
+              )
+            : Text(hit.title),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

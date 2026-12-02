@@ -1194,7 +1194,7 @@ abstract class AppLocalizations {
   /// No description provided for @nothingToExport.
   ///
   /// In en, this message translates to:
-  /// **'No own chapters or masters yet.'**
+  /// **'No own masters, chapters or notes yet.'**
   String get nothingToExport;
 
   /// No description provided for @exportDone.
@@ -1262,6 +1262,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favourites'**
   String get favoritesSection;
+
+  /// No description provided for @importExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import / export'**
+  String get importExportTitle;
+
+  /// No description provided for @importAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import (JSON)'**
+  String get importAction;
+
+  /// No description provided for @importActionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Load own masters, chapters and notes from a file. Duplicates are detected and skipped.'**
+  String get importActionHint;
+
+  /// No description provided for @exportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export (JSON)'**
+  String get exportAction;
+
+  /// No description provided for @exportActionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save own masters, chapters and chapter/technique notes to a file.'**
+  String get exportActionHint;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share (JSON)'**
+  String get shareAction;
+
+  /// No description provided for @dataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get dataSection;
+
+  /// No description provided for @exportDoneNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export created: {masters} masters, {chapters} chapters, {notes} notes'**
+  String exportDoneNotes(int masters, int chapters, int notes);
 }
 
 class _AppLocalizationsDelegate
