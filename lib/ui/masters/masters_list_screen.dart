@@ -12,7 +12,9 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:hema_app/data/local/favorites_repository.dart';
 import 'package:hema_app/ui/widgets/catalog_loading.dart';
+import 'package:hema_app/ui/widgets/favorite_star.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
 class MastersListScreen extends ConsumerStatefulWidget {
@@ -231,13 +233,25 @@ class _MastersList extends ConsumerWidget {
         if (items.isEmpty && (ownMasters.isEmpty || catalogLoading)) {
           return CatalogEmptyOrLoading(emptyMessage: l10n.emptyMasters);
         }
+        // Starred masters (catalog and own) first; both groups keep the
+        // usual order (catalog by name, then own masters).
+        final favIds =
+            ref.watch(favoriteIdsProvider(FavoriteTargets.master)).asData?.value ??
+            const <String>{};
+        final entries = favoritesFirst<Object>(
+          [...items, ...ownMasters],
+          favIds,
+          (e) => e is UserMaster ? e.id : (e as MasterListItem).id,
+        );
         return ListView.separated(
+          key: const Key('masters-list'),
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-          itemCount: items.length + ownMasters.length,
+          itemCount: entries.length,
           separatorBuilder: (_, _) => const SizedBox(height: 8),
           itemBuilder: (context, index) {
-            if (index >= items.length) {
-              final own = ownMasters[index - items.length];
+            final entry = entries[index];
+            if (entry is UserMaster) {
+              final own = entry;
               return Card(
                 key: ValueKey('own-master-${own.id}'),
                 child: ListTile(
@@ -249,12 +263,17 @@ class _MastersList extends ConsumerWidget {
                     ],
                   ),
                   subtitle: const OwnSourceAttribution(),
+                  trailing: FavoriteStar(
+                    targetType: FavoriteTargets.master,
+                    targetId: own.id,
+                  ),
                   onTap: () => context.push('/masters/${own.id}'),
                 ),
               );
             }
-            final m = items[index];
+            final m = entry as MasterListItem;
             return Card(
+              key: ValueKey('master-${m.id}'),
               child: ListTile(
                 title: Text(m.name),
                 subtitle: Column(
@@ -275,6 +294,10 @@ class _MastersList extends ConsumerWidget {
                   ],
                 ),
                 isThreeLine: true,
+                trailing: FavoriteStar(
+                  targetType: FavoriteTargets.master,
+                  targetId: m.id,
+                ),
                 onTap: () => context.push('/masters/${m.id}'),
               ),
             );

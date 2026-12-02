@@ -501,3 +501,22 @@ class UserChapterImages extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// Local favourites (star toggle) for masters and techniques. Offline-first
+/// and sync-ready: un-starring keeps the row with `isFavorite = false` and a
+/// fresh `updatedAt` (tombstone for last-write-wins), `pendingRemoteSync`
+/// marks rows a future account sync still has to upload. Official content
+/// tables are never touched.
+@DataClassName('LocalFavorite')
+class LocalFavorites extends Table {
+  /// `master` (catalog or own master) or `technique`.
+  TextColumn get targetType => text()();
+  TextColumn get targetId => text()();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get updatedAt => dateTime()();
+  BoolColumn get pendingRemoteSync =>
+      boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {targetType, targetId};
+}

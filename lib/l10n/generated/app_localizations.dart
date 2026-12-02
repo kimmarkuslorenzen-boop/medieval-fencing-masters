@@ -1244,6 +1244,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On first start, masters, books and texts are downloaded to this device. Afterwards the app also works offline.'**
   String get catalogLoadingHint;
+
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as favourite'**
+  String get favoriteAdd;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove favourite'**
+  String get favoriteRemove;
+
+  /// No description provided for @favoritesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get favoritesSection;
 }
 
 class _AppLocalizationsDelegate

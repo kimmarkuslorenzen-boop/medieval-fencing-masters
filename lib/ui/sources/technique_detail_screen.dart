@@ -9,7 +9,9 @@ import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
 import 'package:hema_app/ui/widgets/catalog_loading.dart';
+import 'package:hema_app/data/local/favorites_repository.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
+import 'package:hema_app/ui/widgets/favorite_star.dart';
 import 'package:hema_app/ui/widgets/passage_image_widget.dart';
 
 class TechniqueDetailScreen extends ConsumerWidget {
@@ -22,7 +24,16 @@ class TechniqueDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(techniqueDetailProvider(techniqueId));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.techniqueDetailTitle), actions: const [LocaleToggleButton()]),
+      appBar: AppBar(
+        title: Text(l10n.techniqueDetailTitle),
+        actions: [
+          FavoriteStar(
+            targetType: FavoriteTargets.technique,
+            targetId: techniqueId,
+          ),
+          const LocaleToggleButton(),
+        ],
+      ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(message: e.toString()),

@@ -375,5 +375,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "favoriteAdd": "Mark as favourite",
+  "favoriteRemove": "Remove favourite",
+  "favoritesSection": "Favourites"
 }

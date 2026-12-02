@@ -332,5 +332,8 @@
   "emptyOwnChapter": "Noch kein Text erfasst.",
   "catalogLoading": "Katalog wird geladen …",
   "catalogLoadingProgress": "Katalog wird geladen … {done}/{total}",
-  "catalogLoadingHint": "Beim ersten Start werden Meister, Bücher und Texte auf dieses Gerät geladen. Danach funktioniert die App auch offline."
+  "catalogLoadingHint": "Beim ersten Start werden Meister, Bücher und Texte auf dieses Gerät geladen. Danach funktioniert die App auch offline.",
+  "favoriteAdd": "Als Favorit markieren",
+  "favoriteRemove": "Favorit entfernen",
+  "favoritesSection": "Favoriten"
 }

@@ -37,6 +37,7 @@ part 'database.g.dart';
     UserMasters,
     UserChapters,
     UserChapterImages,
+    LocalFavorites,
   ],
 )
 class HemaDatabase extends _$HemaDatabase {
@@ -47,7 +48,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -157,6 +158,10 @@ class HemaDatabase extends _$HemaDatabase {
             if (cols.isNotEmpty && !has) {
               await m.addColumn(passageImages, passageImages.reviewStatus);
             }
+          }
+          if (from < 9) {
+            // Favourites (additive; notes, own sources and catalog untouched).
+            await m.createTable(localFavorites);
           }
         },
       );

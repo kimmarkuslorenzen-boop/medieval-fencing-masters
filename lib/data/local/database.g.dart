@@ -18307,6 +18307,391 @@ class UserChapterImagesCompanion extends UpdateCompanion<UserChapterImage> {
   }
 }
 
+class $LocalFavoritesTable extends LocalFavorites
+    with TableInfo<$LocalFavoritesTable, LocalFavorite> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalFavoritesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _targetTypeMeta = const VerificationMeta(
+    'targetType',
+  );
+  @override
+  late final GeneratedColumn<String> targetType = GeneratedColumn<String>(
+    'target_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
+    'isFavorite',
+  );
+  @override
+  late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
+    'is_favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pendingRemoteSyncMeta = const VerificationMeta(
+    'pendingRemoteSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingRemoteSync = GeneratedColumn<bool>(
+    'pending_remote_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    targetType,
+    targetId,
+    isFavorite,
+    updatedAt,
+    pendingRemoteSync,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_favorites';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalFavorite> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('target_type')) {
+      context.handle(
+        _targetTypeMeta,
+        targetType.isAcceptableOrUnknown(data['target_type']!, _targetTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetTypeMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
+    }
+    if (data.containsKey('is_favorite')) {
+      context.handle(
+        _isFavoriteMeta,
+        isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('pending_remote_sync')) {
+      context.handle(
+        _pendingRemoteSyncMeta,
+        pendingRemoteSync.isAcceptableOrUnknown(
+          data['pending_remote_sync']!,
+          _pendingRemoteSyncMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {targetType, targetId};
+  @override
+  LocalFavorite map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalFavorite(
+      targetType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_type'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      )!,
+      isFavorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_favorite'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      pendingRemoteSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_sync'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalFavoritesTable createAlias(String alias) {
+    return $LocalFavoritesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalFavorite extends DataClass implements Insertable<LocalFavorite> {
+  /// `master` (catalog or own master) or `technique`.
+  final String targetType;
+  final String targetId;
+  final bool isFavorite;
+  final DateTime updatedAt;
+  final bool pendingRemoteSync;
+  const LocalFavorite({
+    required this.targetType,
+    required this.targetId,
+    required this.isFavorite,
+    required this.updatedAt,
+    required this.pendingRemoteSync,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['target_type'] = Variable<String>(targetType);
+    map['target_id'] = Variable<String>(targetId);
+    map['is_favorite'] = Variable<bool>(isFavorite);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync);
+    return map;
+  }
+
+  LocalFavoritesCompanion toCompanion(bool nullToAbsent) {
+    return LocalFavoritesCompanion(
+      targetType: Value(targetType),
+      targetId: Value(targetId),
+      isFavorite: Value(isFavorite),
+      updatedAt: Value(updatedAt),
+      pendingRemoteSync: Value(pendingRemoteSync),
+    );
+  }
+
+  factory LocalFavorite.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalFavorite(
+      targetType: serializer.fromJson<String>(json['targetType']),
+      targetId: serializer.fromJson<String>(json['targetId']),
+      isFavorite: serializer.fromJson<bool>(json['isFavorite']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      pendingRemoteSync: serializer.fromJson<bool>(json['pendingRemoteSync']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'targetType': serializer.toJson<String>(targetType),
+      'targetId': serializer.toJson<String>(targetId),
+      'isFavorite': serializer.toJson<bool>(isFavorite),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'pendingRemoteSync': serializer.toJson<bool>(pendingRemoteSync),
+    };
+  }
+
+  LocalFavorite copyWith({
+    String? targetType,
+    String? targetId,
+    bool? isFavorite,
+    DateTime? updatedAt,
+    bool? pendingRemoteSync,
+  }) => LocalFavorite(
+    targetType: targetType ?? this.targetType,
+    targetId: targetId ?? this.targetId,
+    isFavorite: isFavorite ?? this.isFavorite,
+    updatedAt: updatedAt ?? this.updatedAt,
+    pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+  );
+  LocalFavorite copyWithCompanion(LocalFavoritesCompanion data) {
+    return LocalFavorite(
+      targetType: data.targetType.present
+          ? data.targetType.value
+          : this.targetType,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      isFavorite: data.isFavorite.present
+          ? data.isFavorite.value
+          : this.isFavorite,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      pendingRemoteSync: data.pendingRemoteSync.present
+          ? data.pendingRemoteSync.value
+          : this.pendingRemoteSync,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalFavorite(')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    targetType,
+    targetId,
+    isFavorite,
+    updatedAt,
+    pendingRemoteSync,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalFavorite &&
+          other.targetType == this.targetType &&
+          other.targetId == this.targetId &&
+          other.isFavorite == this.isFavorite &&
+          other.updatedAt == this.updatedAt &&
+          other.pendingRemoteSync == this.pendingRemoteSync);
+}
+
+class LocalFavoritesCompanion extends UpdateCompanion<LocalFavorite> {
+  final Value<String> targetType;
+  final Value<String> targetId;
+  final Value<bool> isFavorite;
+  final Value<DateTime> updatedAt;
+  final Value<bool> pendingRemoteSync;
+  final Value<int> rowid;
+  const LocalFavoritesCompanion({
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.isFavorite = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalFavoritesCompanion.insert({
+    required String targetType,
+    required String targetId,
+    this.isFavorite = const Value.absent(),
+    required DateTime updatedAt,
+    this.pendingRemoteSync = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : targetType = Value(targetType),
+       targetId = Value(targetId),
+       updatedAt = Value(updatedAt);
+  static Insertable<LocalFavorite> custom({
+    Expression<String>? targetType,
+    Expression<String>? targetId,
+    Expression<bool>? isFavorite,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? pendingRemoteSync,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (targetType != null) 'target_type': targetType,
+      if (targetId != null) 'target_id': targetId,
+      if (isFavorite != null) 'is_favorite': isFavorite,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (pendingRemoteSync != null) 'pending_remote_sync': pendingRemoteSync,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalFavoritesCompanion copyWith({
+    Value<String>? targetType,
+    Value<String>? targetId,
+    Value<bool>? isFavorite,
+    Value<DateTime>? updatedAt,
+    Value<bool>? pendingRemoteSync,
+    Value<int>? rowid,
+  }) {
+    return LocalFavoritesCompanion(
+      targetType: targetType ?? this.targetType,
+      targetId: targetId ?? this.targetId,
+      isFavorite: isFavorite ?? this.isFavorite,
+      updatedAt: updatedAt ?? this.updatedAt,
+      pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (targetType.present) {
+      map['target_type'] = Variable<String>(targetType.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (isFavorite.present) {
+      map['is_favorite'] = Variable<bool>(isFavorite.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (pendingRemoteSync.present) {
+      map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalFavoritesCompanion(')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HemaDatabase extends GeneratedDatabase {
   _$HemaDatabase(QueryExecutor e) : super(e);
   $HemaDatabaseManager get managers => $HemaDatabaseManager(this);
@@ -18357,6 +18742,7 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
   late final $UserChaptersTable userChapters = $UserChaptersTable(this);
   late final $UserChapterImagesTable userChapterImages =
       $UserChapterImagesTable(this);
+  late final $LocalFavoritesTable localFavorites = $LocalFavoritesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -18392,6 +18778,7 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
     userMasters,
     userChapters,
     userChapterImages,
+    localFavorites,
   ];
 }
 
@@ -27697,6 +28084,223 @@ typedef $$UserChapterImagesTableProcessedTableManager =
       UserChapterImage,
       PrefetchHooks Function()
     >;
+typedef $$LocalFavoritesTableCreateCompanionBuilder =
+    LocalFavoritesCompanion Function({
+      required String targetType,
+      required String targetId,
+      Value<bool> isFavorite,
+      required DateTime updatedAt,
+      Value<bool> pendingRemoteSync,
+      Value<int> rowid,
+    });
+typedef $$LocalFavoritesTableUpdateCompanionBuilder =
+    LocalFavoritesCompanion Function({
+      Value<String> targetType,
+      Value<String> targetId,
+      Value<bool> isFavorite,
+      Value<DateTime> updatedAt,
+      Value<bool> pendingRemoteSync,
+      Value<int> rowid,
+    });
+
+class $$LocalFavoritesTableFilterComposer
+    extends Composer<_$HemaDatabase, $LocalFavoritesTable> {
+  $$LocalFavoritesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalFavoritesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $LocalFavoritesTable> {
+  $$LocalFavoritesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalFavoritesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $LocalFavoritesTable> {
+  $$LocalFavoritesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => column,
+  );
+}
+
+class $$LocalFavoritesTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $LocalFavoritesTable,
+          LocalFavorite,
+          $$LocalFavoritesTableFilterComposer,
+          $$LocalFavoritesTableOrderingComposer,
+          $$LocalFavoritesTableAnnotationComposer,
+          $$LocalFavoritesTableCreateCompanionBuilder,
+          $$LocalFavoritesTableUpdateCompanionBuilder,
+          (
+            LocalFavorite,
+            BaseReferences<_$HemaDatabase, $LocalFavoritesTable, LocalFavorite>,
+          ),
+          LocalFavorite,
+          PrefetchHooks Function()
+        > {
+  $$LocalFavoritesTableTableManager(
+    _$HemaDatabase db,
+    $LocalFavoritesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalFavoritesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalFavoritesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalFavoritesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> targetType = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalFavoritesCompanion(
+                targetType: targetType,
+                targetId: targetId,
+                isFavorite: isFavorite,
+                updatedAt: updatedAt,
+                pendingRemoteSync: pendingRemoteSync,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String targetType,
+                required String targetId,
+                Value<bool> isFavorite = const Value.absent(),
+                required DateTime updatedAt,
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalFavoritesCompanion.insert(
+                targetType: targetType,
+                targetId: targetId,
+                isFavorite: isFavorite,
+                updatedAt: updatedAt,
+                pendingRemoteSync: pendingRemoteSync,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalFavoritesTable, LocalFavorite>(table),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $LocalFavoritesTable,
+                    LocalFavorite
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalFavoritesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $LocalFavoritesTable,
+      LocalFavorite,
+      $$LocalFavoritesTableFilterComposer,
+      $$LocalFavoritesTableOrderingComposer,
+      $$LocalFavoritesTableAnnotationComposer,
+      $$LocalFavoritesTableCreateCompanionBuilder,
+      $$LocalFavoritesTableUpdateCompanionBuilder,
+      (
+        LocalFavorite,
+        BaseReferences<_$HemaDatabase, $LocalFavoritesTable, LocalFavorite>,
+      ),
+      LocalFavorite,
+      PrefetchHooks Function()
+    >;
 
 class $HemaDatabaseManager {
   final _$HemaDatabase _db;
@@ -27764,4 +28368,6 @@ class $HemaDatabaseManager {
       $$UserChaptersTableTableManager(_db, _db.userChapters);
   $$UserChapterImagesTableTableManager get userChapterImages =>
       $$UserChapterImagesTableTableManager(_db, _db.userChapterImages);
+  $$LocalFavoritesTableTableManager get localFavorites =>
+      $$LocalFavoritesTableTableManager(_db, _db.localFavorites);
 }

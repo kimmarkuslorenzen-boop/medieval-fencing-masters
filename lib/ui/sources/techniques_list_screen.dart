@@ -7,7 +7,10 @@ import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/category_labels.dart';
 import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/catalog_loading.dart';
+import 'package:hema_app/data/local/favorites_repository.dart';
+import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
+import 'package:hema_app/ui/widgets/favorite_star.dart';
 
 class TechniquesListScreen extends ConsumerWidget {
   const TechniquesListScreen({super.key, this.isRootTab = false});
@@ -114,21 +117,53 @@ class TechniquesListScreen extends ConsumerWidget {
                     emptyMessage: l10n.emptyTechniques,
                   );
                 }
+                final favIds = ref
+                        .watch(favoriteIdsProvider(FavoriteTargets.technique))
+                        .asData
+                        ?.value ??
+                    const <String>{};
                 final children = <Widget>[];
-                for (final category in kTechniqueCategories) {
-                  final bucket = items
-                      .where((t) => t.category == category)
-                      .toList();
+                Widget header(String text, {Key? key}) => Padding(
+                  key: key,
+                  padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+                  child: Text(
+                    text,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                );
+                // Starred techniques first (usual category order inside),
+                // then the regular category groups without them.
+                final ordered = [
+                  for (final category in kTechniqueCategories)
+                    ...items.where((t) => t.category == category),
+                ];
+                final favorites =
+                    ordered.where((t) => favIds.contains(t.id)).toList();
+                final groups = <(String, List<TechniqueListItem>)>[
+                  if (favorites.isNotEmpty)
+                    ('★ ${l10n.favoritesSection}', favorites),
+                  for (final category in kTechniqueCategories)
+                    (
+                      categoryLabel(l10n, category),
+                      items
+                          .where(
+                            (t) =>
+                                t.category == category &&
+                                !favIds.contains(t.id),
+                          )
+                          .toList(),
+                    ),
+                ];
+                for (final (label, bucket) in groups) {
                   if (bucket.isEmpty) continue;
                   children.add(
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-                      child: Text(
-                        categoryLabel(l10n, category),
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                    header(
+                      label,
+                      key: identical(bucket, favorites)
+                          ? const Key('technique-favorites-header')
+                          : null,
                     ),
                   );
                   for (final t in bucket) {
@@ -156,6 +191,10 @@ class TechniquesListScreen extends ConsumerWidget {
                               ],
                             ),
                             isThreeLine: true,
+                            trailing: FavoriteStar(
+                              targetType: FavoriteTargets.technique,
+                              targetId: t.id,
+                            ),
                             onTap: () =>
                                 context.push('/sources/techniques/${t.id}'),
                           ),

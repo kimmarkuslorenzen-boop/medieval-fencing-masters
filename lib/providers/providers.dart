@@ -12,6 +12,7 @@ import 'package:hema_app/data/sync/training_sync_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hema_app/data/local/local_notes_repository.dart';
 import 'package:hema_app/data/local/own_sources_repository.dart';
+import 'package:hema_app/data/local/favorites_repository.dart';
 
 final appConfigProvider = Provider<AppConfig>((ref) {
   return AppConfig.fromEnvironment();
@@ -386,4 +387,14 @@ final allOwnChaptersProvider = StreamProvider<List<UserChapter>>((ref) {
 final ownChapterProvider =
     StreamProvider.family<OwnChapterBundle?, String>((ref, id) {
   return ref.watch(ownSourcesRepositoryProvider).watchChapter(id);
+});
+
+final favoritesRepositoryProvider = Provider<FavoritesRepository>((ref) {
+  return FavoritesRepository(ref.watch(hemaDatabaseProvider));
+});
+
+/// Starred ids for `master` or `technique` (live).
+final favoriteIdsProvider =
+    StreamProvider.family<Set<String>, String>((ref, targetType) {
+  return ref.watch(favoritesRepositoryProvider).watchIds(targetType);
 });

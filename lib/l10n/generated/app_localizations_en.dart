@@ -654,4 +654,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get catalogLoadingHint =>
       'On first start, masters, books and texts are downloaded to this device. Afterwards the app also works offline.';
+
+  @override
+  String get favoriteAdd => 'Mark as favourite';
+
+  @override
+  String get favoriteRemove => 'Remove favourite';
+
+  @override
+  String get favoritesSection => 'Favourites';
 }

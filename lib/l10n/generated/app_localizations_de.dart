@@ -657,4 +657,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get catalogLoadingHint =>
       'Beim ersten Start werden Meister, Bücher und Texte auf dieses Gerät geladen. Danach funktioniert die App auch offline.';
+
+  @override
+  String get favoriteAdd => 'Als Favorit markieren';
+
+  @override
+  String get favoriteRemove => 'Favorit entfernen';
+
+  @override
+  String get favoritesSection => 'Favoriten';
 }

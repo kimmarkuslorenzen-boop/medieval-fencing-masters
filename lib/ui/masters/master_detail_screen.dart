@@ -9,7 +9,9 @@ import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
+import 'package:hema_app/data/local/favorites_repository.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
+import 'package:hema_app/ui/widgets/favorite_star.dart';
 
 class MasterDetailScreen extends ConsumerWidget {
   const MasterDetailScreen({
@@ -31,7 +33,10 @@ class MasterDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.masterDetailTitle),
-        actions: const [LocaleToggleButton()],
+        actions: [
+          FavoriteStar(targetType: FavoriteTargets.master, targetId: masterId),
+          const LocaleToggleButton(),
+        ],
       ),
       body: master.when(
         loading: () => const Center(child: CircularProgressIndicator()),
