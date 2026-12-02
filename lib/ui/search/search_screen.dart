@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hema_app/ui/masters/masters_list_screen.dart' show openSearchHit;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
@@ -175,26 +175,7 @@ class _HitCard extends StatelessWidget {
           ],
         ),
         isThreeLine: true,
-        onTap: () {
-          switch (hit.kind) {
-            case SearchHitKind.master:
-              context.push('/masters/${hit.id}');
-            case SearchHitKind.work:
-              context.push('/sources/works/${hit.id}');
-            case SearchHitKind.chapter:
-              if (hit.workId != null) {
-                context.push('/sources/works/${hit.workId}/chapters/${hit.id}');
-              }
-            case SearchHitKind.technique:
-              context.push('/sources/techniques/${hit.id}');
-            case SearchHitKind.passage:
-              if (hit.workId != null && hit.chapterId != null) {
-                context.push('/sources/works/${hit.workId}/chapters/${hit.chapterId}');
-              } else if (hit.workId != null) {
-                context.push('/sources/works/${hit.workId}');
-              }
-          }
-        },
+        onTap: () => openSearchHit(context, hit),
       ),
     );
   }

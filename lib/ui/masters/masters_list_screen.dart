@@ -325,7 +325,10 @@ void openSearchHit(BuildContext context, SearchHit hit) {
       context.push('/sources/techniques/${hit.id}');
     case SearchHitKind.passage:
       if (hit.workId != null && hit.chapterId != null) {
-        context.push('/sources/works/${hit.workId}/chapters/${hit.chapterId}');
+        context.push(
+          '/sources/works/${hit.workId}/chapters/${hit.chapterId}'
+          '?passage=${Uri.encodeQueryComponent(hit.id)}',
+        );
       } else if (hit.workId != null) {
         context.push('/sources/works/${hit.workId}');
       }

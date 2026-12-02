@@ -13,9 +13,12 @@ import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WorkDetailScreen extends ConsumerWidget {
-  const WorkDetailScreen({super.key, required this.workId});
+  const WorkDetailScreen({super.key, required this.workId, this.focusChapterId});
 
   final String workId;
+
+  /// Optional chapter to reveal: only the path to it is expanded.
+  final String? focusChapterId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,7 +69,11 @@ class WorkDetailScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               if (data.chapters.isEmpty) Text(l10n.emptyChapters),
               for (final chapter in data.chapters)
-                ChapterTreeTile(workId: workId, chapter: chapter),
+                ChapterTreeTile(
+                  workId: workId,
+                  chapter: chapter,
+                  expandedIds: chapterPathTo(data.chapters, focusChapterId),
+                ),
             ],
           );
         },
@@ -119,17 +126,42 @@ class ArchiveLinkTile extends StatelessWidget {
   }
 }
 
+/// Ids of [focusId] and all its ancestors inside [roots] (empty when the
+/// chapter is not part of this tree). Used to expand only the path to a
+/// chapter the user navigated to.
+Set<String> chapterPathTo(List<ChapterListItem> roots, String? focusId) {
+  if (focusId == null) return const {};
+  List<String>? walk(ChapterListItem node) {
+    if (node.id == focusId) return [node.id];
+    for (final child in node.children) {
+      final sub = walk(child);
+      if (sub != null) return [node.id, ...sub];
+    }
+    return null;
+  }
+
+  for (final root in roots) {
+    final path = walk(root);
+    if (path != null) return path.toSet();
+  }
+  return const {};
+}
+
+/// One chapter in a tree. Chapters are collapsed by default; only ids in
+/// [expandedIds] (the path to a focused chapter) start expanded.
 class ChapterTreeTile extends StatelessWidget {
   const ChapterTreeTile({
     super.key,
     required this.workId,
     required this.chapter,
     this.depth = 0,
+    this.expandedIds = const {},
   });
 
   final String workId;
   final ChapterListItem chapter;
   final int depth;
+  final Set<String> expandedIds;
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +207,8 @@ class ChapterTreeTile extends StatelessWidget {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          initiallyExpanded: depth == 0,
+          key: PageStorageKey('chapter-tile-${chapter.id}'),
+          initiallyExpanded: expandedIds.contains(chapter.id),
           title: titleRow,
           subtitle: subtitle.isEmpty ? null : Text(subtitle),
           children: [
@@ -191,6 +224,7 @@ class ChapterTreeTile extends StatelessWidget {
                 workId: workId,
                 chapter: child,
                 depth: depth + 1,
+                expandedIds: expandedIds,
               ),
           ],
         ),

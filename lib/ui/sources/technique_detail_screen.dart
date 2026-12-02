@@ -124,7 +124,8 @@ class TechniqueDetailScreen extends ConsumerWidget {
                         if (s.workId != null && s.chapterId != null)
                           TextButton.icon(
                             onPressed: () => context.push(
-                              '/sources/works/${s.workId}/chapters/${s.chapterId}',
+                              '/sources/works/${s.workId}/chapters/${s.chapterId}'
+                              '${s.passage == null ? '' : '?passage=${Uri.encodeQueryComponent(s.passage!.id)}'}',
                             ),
                             icon: const Icon(Icons.menu_book_outlined, size: 18),
                             label: Text(l10n.openChapter),

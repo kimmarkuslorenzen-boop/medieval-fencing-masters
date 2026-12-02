@@ -20,10 +20,15 @@ class ChapterDetailScreen extends ConsumerWidget {
     super.key,
     required this.workId,
     required this.chapterId,
+    this.focusPassageId,
   });
 
   final String workId;
   final String chapterId;
+
+  /// Passage opened from a search hit or a technique source: scrolled into
+  /// view and marked.
+  final String? focusPassageId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,9 +50,7 @@ class ChapterDetailScreen extends ConsumerWidget {
             return EmptyState(message: l10n.emptyChapters);
           }
           final chapter = data.chapter;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            children: [
+          final children = <Widget>[
               Text(
                 chapter.title,
                 style: Theme.of(context).textTheme.headlineSmall,
@@ -95,15 +98,71 @@ class ChapterDetailScreen extends ConsumerWidget {
                 Text(l10n.emptyPassages)
               else
                 for (final p in data.passages) ...[
-                  PassageCard(passage: p),
+                  if (p.id == focusPassageId)
+                    _FocusedPassage(
+                      key: Key('focused-passage-${p.id}'),
+                      child: PassageCard(passage: p),
+                    )
+                  else
+                    PassageCard(passage: p),
                   for (final img in p.images) PassageImageCard(image: img),
                 ],
               const SizedBox(height: 24),
               ChapterNotesPanel(chapterId: chapterId),
-            ],
-          );
+          ];
+          const padding = EdgeInsets.fromLTRB(16, 16, 16, 96);
+          final hasFocus = focusPassageId != null &&
+              data.passages.any((p) => p.id == focusPassageId);
+          if (hasFocus) {
+            // Build every card so the focused one can be scrolled to.
+            return SingleChildScrollView(
+              padding: padding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            );
+          }
+          return ListView(padding: padding, children: children);
         },
       ),
+    );
+  }
+}
+
+/// Marks a passage the user navigated to and scrolls it into view once.
+class _FocusedPassage extends StatefulWidget {
+  const _FocusedPassage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FocusedPassage> createState() => _FocusedPassageState();
+}
+
+class _FocusedPassageState extends State<_FocusedPassage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.05,
+        duration: const Duration(milliseconds: 250),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color, width: 2),
+      ),
+      child: widget.child,
     );
   }
 }

@@ -12,9 +12,16 @@ import 'package:hema_app/ui/sources/work_detail_screen.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
 class MasterDetailScreen extends ConsumerWidget {
-  const MasterDetailScreen({super.key, required this.masterId});
+  const MasterDetailScreen({
+    super.key,
+    required this.masterId,
+    this.focusChapterId,
+  });
 
   final String masterId;
+
+  /// Optional chapter to reveal: only the path to it is expanded.
+  final String? focusChapterId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,6 +109,10 @@ class MasterDetailScreen extends ConsumerWidget {
                           ChapterTreeTile(
                             workId: detail.work.id,
                             chapter: chapter,
+                            expandedIds: chapterPathTo(
+                              detail.chapters,
+                              focusChapterId,
+                            ),
                           ),
                         const SizedBox(height: 16),
                       ],

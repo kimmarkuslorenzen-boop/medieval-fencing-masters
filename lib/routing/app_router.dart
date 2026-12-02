@@ -63,6 +63,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'master-detail',
                     builder: (context, state) => MasterDetailScreen(
                       masterId: state.pathParameters['id']!,
+                      focusChapterId: state.uri.queryParameters['chapter'],
                     ),
                   ),
                 ],
@@ -83,6 +84,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     name: 'work-detail',
                     builder: (context, state) => WorkDetailScreen(
                       workId: state.pathParameters['id']!,
+                      focusChapterId: state.uri.queryParameters['chapter'],
                     ),
                     routes: [
                       GoRoute(
@@ -91,6 +93,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) => ChapterDetailScreen(
                           workId: state.pathParameters['id']!,
                           chapterId: state.pathParameters['chapterId']!,
+                          focusPassageId: state.uri.queryParameters['passage'],
                         ),
                       ),
                     ],
