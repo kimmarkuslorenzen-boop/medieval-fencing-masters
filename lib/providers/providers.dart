@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/auth/auth_service.dart';
 import 'package:hema_app/config/app_config.dart';
@@ -64,6 +65,8 @@ class SyncController extends Notifier<AsyncValue<SyncReport?>> {
   @override
   AsyncValue<SyncReport?> build() => const AsyncValue.data(null);
 
+  bool _running = false;
+
   Future<void> sync({bool force = false}) async {
     final service = ref.read(contentSyncServiceProvider);
     if (service == null) {
@@ -73,17 +76,49 @@ class SyncController extends Notifier<AsyncValue<SyncReport?>> {
       );
       return;
     }
+    if (_running) return;
+    _running = true;
+    var catalogRefreshed = false;
+    final progress = ref.read(syncProgressProvider.notifier);
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => service.sync(force: force));
-    // Trigger UI rebuilds from the local DB.
-    ref.invalidate(mastersProvider);
-    ref.invalidate(worksProvider);
-    ref.invalidate(techniquesProvider);
-    ref.invalidate(weaponsProvider);
+    try {
+      state = await AsyncValue.guard(
+        () => service.sync(
+          force: force,
+          onProgress: (p) {
+            progress.set(p);
+            // Masters, books, chapters and techniques are stored: show them
+            // now while texts, translations and images keep loading.
+            if (p.catalogReady && !catalogRefreshed) {
+              catalogRefreshed = true;
+              _invalidateCatalog();
+            }
+          },
+        ),
+      );
+    } finally {
+      _running = false;
+      progress.set(null);
+    }
+    if (service.lastTimings.isNotEmpty) {
+      debugPrint('[hema-sync] ${service.lastTimings}');
+    }
+    _invalidateCatalog();
+    ref.invalidate(syncMetaProvider);
     ref.invalidate(workDetailProvider);
     ref.invalidate(chapterDetailProvider);
-    ref.invalidate(worksWithChaptersForMasterProvider);
+    ref.invalidate(techniqueDetailProvider);
     ref.invalidate(searchResultsProvider);
+  }
+
+  void _invalidateCatalog() {
+    ref.invalidate(mastersProvider);
+    ref.invalidate(masterDetailProvider);
+    ref.invalidate(worksProvider);
+    ref.invalidate(worksForMasterProvider);
+    ref.invalidate(techniquesProvider);
+    ref.invalidate(weaponsProvider);
+    ref.invalidate(worksWithChaptersForMasterProvider);
   }
 }
 
@@ -91,6 +126,74 @@ final syncControllerProvider =
     NotifierProvider<SyncController, AsyncValue<SyncReport?>>(
   SyncController.new,
 );
+
+class SyncProgressController extends Notifier<SyncProgress?> {
+  @override
+  SyncProgress? build() => null;
+
+  void set(SyncProgress? value) => state = value;
+}
+
+/// Live progress of the running content sync (null when idle).
+final syncProgressProvider =
+    NotifierProvider<SyncProgressController, SyncProgress?>(
+  SyncProgressController.new,
+);
+
+final syncMetaProvider = FutureProvider<LocalSyncMetaData>((ref) {
+  return ref.watch(hemaDatabaseProvider).readSyncMeta();
+});
+
+enum CatalogLoad { loading, failed, ready }
+
+class CatalogStatus {
+  const CatalogStatus(this.load, {this.progress, this.error});
+
+  final CatalogLoad load;
+  final SyncProgress? progress;
+  final String? error;
+
+  bool get isLoading => load == CatalogLoad.loading;
+}
+
+/// Whether the catalog screens may show their "nothing here" empty state.
+///
+/// While the device has never finished a sync, or a running sync has not
+/// stored the catalog tables yet, screens show a spinner with progress
+/// instead. A failed first sync is reported as an error, not as "empty".
+final catalogStatusProvider = Provider<CatalogStatus>((ref) {
+  if (ref.watch(contentSyncServiceProvider) == null) {
+    return const CatalogStatus(CatalogLoad.ready);
+  }
+  final sync = ref.watch(syncControllerProvider);
+  final progress = ref.watch(syncProgressProvider);
+  final meta = ref.watch(syncMetaProvider).asData?.value;
+  final hasCatalog = (meta?.lastContentVersion ?? 0) > 0;
+  if (sync.isLoading) {
+    if (progress?.catalogReady ?? false) {
+      return const CatalogStatus(CatalogLoad.ready);
+    }
+    return CatalogStatus(CatalogLoad.loading, progress: progress);
+  }
+  if (sync.hasError) {
+    return hasCatalog
+        ? const CatalogStatus(CatalogLoad.ready)
+        : CatalogStatus(CatalogLoad.failed, error: sync.error.toString());
+  }
+  final report = sync.asData?.value;
+  if (report != null) {
+    if (report.error != null && !hasCatalog) {
+      return CatalogStatus(CatalogLoad.failed, error: report.error);
+    }
+    return const CatalogStatus(CatalogLoad.ready);
+  }
+  // No sync finished in this session yet; the app starts one right after
+  // the first frame, so a device without a catalog is still loading.
+  if (meta == null || !hasCatalog) {
+    return const CatalogStatus(CatalogLoad.loading);
+  }
+  return const CatalogStatus(CatalogLoad.ready);
+});
 
 final mastersProvider = FutureProvider<List<MasterListItem>>((ref) {
   final lang = ref.watch(localeLangProvider);

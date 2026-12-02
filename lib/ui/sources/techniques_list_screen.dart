@@ -6,6 +6,7 @@ import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/category_labels.dart';
 import 'package:hema_app/ui/widgets/ai_generated_label.dart';
+import 'package:hema_app/ui/widgets/catalog_loading.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
 class TechniquesListScreen extends ConsumerWidget {
@@ -105,11 +106,13 @@ class TechniquesListScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Expanded(
             child: techniques.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const CatalogLoadingView(),
               error: (e, _) => EmptyState(message: e.toString()),
               data: (items) {
                 if (items.isEmpty) {
-                  return EmptyState(message: l10n.emptyTechniques);
+                  return CatalogEmptyOrLoading(
+                    emptyMessage: l10n.emptyTechniques,
+                  );
                 }
                 final children = <Widget>[];
                 for (final category in kTechniqueCategories) {

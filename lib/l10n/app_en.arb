@@ -362,5 +362,18 @@
     }
   },
   "moreActions": "More actions",
-  "emptyOwnChapter": "No text entered yet."
+  "emptyOwnChapter": "No text entered yet.",
+  "catalogLoading": "Loading catalogue …",
+  "catalogLoadingProgress": "Loading catalogue … {done}/{total}",
+  "catalogLoadingHint": "On first start, masters, books and texts are downloaded to this device. Afterwards the app also works offline.",
+  "@catalogLoadingProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

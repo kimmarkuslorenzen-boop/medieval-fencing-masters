@@ -329,5 +329,8 @@
   "importDone": "Import: {added} neu, {updated} aktualisiert, {skipped} übersprungen",
   "importFailed": "Import fehlgeschlagen: {error}",
   "moreActions": "Weitere Aktionen",
-  "emptyOwnChapter": "Noch kein Text erfasst."
+  "emptyOwnChapter": "Noch kein Text erfasst.",
+  "catalogLoading": "Katalog wird geladen …",
+  "catalogLoadingProgress": "Katalog wird geladen … {done}/{total}",
+  "catalogLoadingHint": "Beim ersten Start werden Meister, Bücher und Texte auf dieses Gerät geladen. Danach funktioniert die App auch offline."
 }

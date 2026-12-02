@@ -64,6 +64,9 @@ class MasterDetailScreen extends ConsumerWidget {
                 error: (e, _) => Text(e.toString()),
                 data: (items) {
                   if (items.isEmpty) {
+                    if (ref.watch(catalogStatusProvider).isLoading) {
+                      return const LinearProgressIndicator();
+                    }
                     return Text(l10n.emptyChapters);
                   }
                   return Column(

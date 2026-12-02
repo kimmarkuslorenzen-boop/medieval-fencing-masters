@@ -12,6 +12,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:hema_app/ui/widgets/catalog_loading.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
 class MastersListScreen extends ConsumerStatefulWidget {
@@ -213,21 +214,22 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
   }
 }
 
-class _MastersList extends StatelessWidget {
+class _MastersList extends ConsumerWidget {
   const _MastersList({required this.masters, this.ownMasters = const []});
 
   final AsyncValue<List<MasterListItem>> masters;
   final List<UserMaster> ownMasters;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final catalogLoading = ref.watch(catalogStatusProvider).isLoading;
     return masters.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const CatalogLoadingView(),
       error: (e, _) => EmptyState(message: e.toString()),
       data: (items) {
-        if (items.isEmpty && ownMasters.isEmpty) {
-          return EmptyState(message: l10n.emptyMasters);
+        if (items.isEmpty && (ownMasters.isEmpty || catalogLoading)) {
+          return CatalogEmptyOrLoading(emptyMessage: l10n.emptyMasters);
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),

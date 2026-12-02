@@ -123,7 +123,8 @@ void main() {
       final meta = await db.readSyncMeta();
       expect(meta.lastContentVersion, report.remoteVersion);
 
-      expect(report.counts['content_deletions'] ?? 0, greaterThan(0));
+      // DL-12: a first sync on an empty device skips tombstones entirely.
+      expect(report.counts['content_deletions'] ?? 0, 0);
 
       // Stale local rows for already-deleted figure links must be dropped.
       const deletedFigureId = '00819a3b-34bc-54f7-a907-41640a3b7bcc';
@@ -145,6 +146,8 @@ void main() {
       );
       final afterDelete = await service.sync(force: true);
       expect(afterDelete.error, isNull, reason: afterDelete.error);
+      // A forced sync is a repair pass and applies all tombstones.
+      expect(afterDelete.counts['content_deletions'] ?? 0, greaterThan(0));
       expect(
         (await (db.select(db.passageImages)
               ..where((t) => t.id.equals(deletedFigureId)))

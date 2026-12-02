@@ -642,4 +642,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyOwnChapter => 'No text entered yet.';
+
+  @override
+  String get catalogLoading => 'Loading catalogue …';
+
+  @override
+  String catalogLoadingProgress(int done, int total) {
+    return 'Loading catalogue … $done/$total';
+  }
+
+  @override
+  String get catalogLoadingHint =>
+      'On first start, masters, books and texts are downloaded to this device. Afterwards the app also works offline.';
 }

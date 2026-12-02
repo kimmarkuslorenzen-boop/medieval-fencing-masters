@@ -8,6 +8,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:hema_app/ui/widgets/catalog_loading.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -29,7 +30,9 @@ class WorkDetailScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(message: e.toString()),
         data: (data) {
-          if (data == null) return EmptyState(message: l10n.emptyWorks);
+          if (data == null) {
+            return CatalogEmptyOrLoading(emptyMessage: l10n.emptyWorks);
+          }
           final w = data.work;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),

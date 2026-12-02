@@ -218,38 +218,58 @@ class HemaDatabase extends _$HemaDatabase {
     );
   }
 
+  /// Rebuilds all FTS indexes in one transaction. Translations are loaded
+  /// once and grouped in memory (no per-row lookups), and rows are written
+  /// with one multi-row INSERT per chunk instead of one statement per row.
   Future<void> rebuildFts() async {
     await _createFts();
-    await customStatement('DELETE FROM passages_fts;');
-    await customStatement('DELETE FROM techniques_fts;');
-    await customStatement('DELETE FROM catalog_fts;');
-
     final passages = await select(textPassages).get();
+    final techs = await select(techniques).get();
+    final techTrans = _groupBy(
+      await select(techniqueTranslations).get(),
+      (t) => t.techniqueId,
+    );
+    final masterRows = await select(masters).get();
+    final masterTrans = _groupBy(
+      await select(masterTranslations).get(),
+      (t) => t.masterId,
+    );
+    final masterNames = {for (final m in masterRows) m.id: m.name};
+    final works = await select(manuscripts).get();
+    final workTrans = _groupBy(
+      await select(manuscriptTranslations).get(),
+      (t) => t.manuscriptId,
+    );
+    final chapterRows = await select(chapters).get();
+    final chapterTrans = _groupBy(
+      await select(chapterTranslations).get(),
+      (t) => t.chapterId,
+    );
+
+    final passageDocs = <List<String>>[];
+    final techniqueDocs = <List<String>>[];
+    final catalogDocs = <List<String>>[];
+    void catalog(String kind, String id, String raw) {
+      final text = raw.trim();
+      if (text.isEmpty) return;
+      catalogDocs.add([kind, id, historicalText.indexDocument(text)]);
+    }
+
     for (final p in passages) {
       final raw = (p.transcription ?? p.originalText ?? '').trim();
       if (raw.isEmpty) continue;
-      await customInsert(
-        'INSERT INTO passages_fts(passage_id, text) VALUES (?, ?)',
-        variables: [
-          Variable.withString(p.id),
-          Variable.withString(historicalText.indexDocument(raw)),
-        ],
-      );
-      await _indexCatalog('passage', p.id, raw);
+      final doc = historicalText.indexDocument(raw);
+      passageDocs.add([p.id, doc]);
+      catalogDocs.add(['passage', p.id, doc]);
     }
-
-    final techs = await select(techniques).get();
     for (final t in techs) {
-      final trans = await (select(techniqueTranslations)
-            ..where((x) => x.techniqueId.equals(t.id)))
-          .get();
       final buf = StringBuffer()
         ..write(t.originalName ?? '')
         ..write(' ')
         ..write(t.nameVariants ?? '')
         ..write(' ')
         ..write(t.slug);
-      for (final tr in trans) {
+      for (final tr in techTrans[t.id] ?? const <TechniqueTranslation>[]) {
         buf
           ..write(' ')
           ..write(tr.name)
@@ -257,21 +277,11 @@ class HemaDatabase extends _$HemaDatabase {
           ..write(tr.description ?? '');
       }
       final raw = buf.toString();
-      await customInsert(
-        'INSERT INTO techniques_fts(technique_id, text) VALUES (?, ?)',
-        variables: [
-          Variable.withString(t.id),
-          Variable.withString(historicalText.indexDocument(raw)),
-        ],
-      );
-      await _indexCatalog('technique', t.id, raw);
+      final doc = historicalText.indexDocument(raw);
+      techniqueDocs.add([t.id, doc]);
+      if (raw.trim().isNotEmpty) catalogDocs.add(['technique', t.id, doc]);
     }
-
-    final masterRows = await select(masters).get();
     for (final m in masterRows) {
-      final trans = await (select(masterTranslations)
-            ..where((x) => x.masterId.equals(m.id)))
-          .get();
       final buf = StringBuffer()
         ..write(m.name)
         ..write(' ')
@@ -280,61 +290,95 @@ class HemaDatabase extends _$HemaDatabase {
         ..write(m.birth ?? '')
         ..write(' ')
         ..write(m.death ?? '');
-      for (final tr in trans) {
+      for (final tr in masterTrans[m.id] ?? const <MasterTranslation>[]) {
         buf
           ..write(' ')
           ..write(tr.bio ?? '');
       }
-      await _indexCatalog('master', m.id, buf.toString());
+      catalog('master', m.id, buf.toString());
     }
-
-    final works = await select(manuscripts).get();
     for (final w in works) {
-      final trans = await (select(manuscriptTranslations)
-            ..where((x) => x.manuscriptId.equals(w.id)))
-          .get();
-      String masterName = '';
-      if (w.masterId != null) {
-        final master = await (select(masters)
-              ..where((t) => t.id.equals(w.masterId!)))
-            .getSingleOrNull();
-        masterName = master?.name ?? '';
-      }
       final buf = StringBuffer()
         ..write(w.title)
         ..write(' ')
-        ..write(masterName)
+        ..write(w.masterId == null ? '' : (masterNames[w.masterId] ?? ''))
         ..write(' ')
         ..write(w.shelfmark ?? '')
         ..write(' ')
         ..write(w.dating ?? '');
-      for (final tr in trans) {
+      for (final tr in workTrans[w.id] ?? const <ManuscriptTranslation>[]) {
         buf
           ..write(' ')
           ..write(tr.title ?? '')
           ..write(' ')
           ..write(tr.description ?? '');
       }
-      await _indexCatalog('work', w.id, buf.toString());
+      catalog('work', w.id, buf.toString());
     }
-
-    final chapterRows = await select(chapters).get();
     for (final c in chapterRows) {
-      final trans = await (select(chapterTranslations)
-            ..where((x) => x.chapterId.equals(c.id)))
-          .get();
       final buf = StringBuffer()
         ..write(c.slug)
         ..write(' ')
         ..write(c.titleSource ?? '')
         ..write(' ')
         ..write(c.origin);
-      for (final tr in trans) {
+      for (final tr in chapterTrans[c.id] ?? const <ChapterTranslation>[]) {
         buf
           ..write(' ')
           ..write(tr.title);
       }
-      await _indexCatalog('chapter', c.id, buf.toString());
+      catalog('chapter', c.id, buf.toString());
+    }
+
+    await transaction(() async {
+      await customStatement('DELETE FROM passages_fts;');
+      await customStatement('DELETE FROM techniques_fts;');
+      await customStatement(
+        "DELETE FROM catalog_fts WHERE kind NOT LIKE 'own_%';",
+      );
+      await _insertRows('passages_fts', const ['passage_id', 'text'], passageDocs);
+      await _insertRows(
+        'techniques_fts',
+        const ['technique_id', 'text'],
+        techniqueDocs,
+      );
+      await _insertRows(
+        'catalog_fts',
+        const ['kind', 'item_id', 'text'],
+        catalogDocs,
+      );
+    });
+  }
+
+  static Map<String, List<T>> _groupBy<T>(
+    List<T> rows,
+    String Function(T) key,
+  ) {
+    final out = <String, List<T>>{};
+    for (final r in rows) {
+      out.putIfAbsent(key(r), () => <T>[]).add(r);
+    }
+    return out;
+  }
+
+  /// Multi-row INSERT in chunks (SQLite's default variable limit is 32766).
+  Future<void> _insertRows(
+    String table,
+    List<String> columns,
+    List<List<String>> rows,
+  ) async {
+    if (rows.isEmpty) return;
+    final perRow = columns.length;
+    final chunk = 200;
+    final rowSql = '(${List.filled(perRow, '?').join(', ')})';
+    for (var i = 0; i < rows.length; i += chunk) {
+      final end = i + chunk > rows.length ? rows.length : i + chunk;
+      final slice = rows.sublist(i, end);
+      await customStatement(
+        'INSERT INTO $table(${columns.join(', ')}) VALUES '
+        '${List.filled(slice.length, rowSql).join(', ')}',
+        [for (final r in slice) ...r],
+      );
     }
   }
 

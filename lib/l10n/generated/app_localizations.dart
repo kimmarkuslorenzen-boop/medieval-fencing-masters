@@ -1226,6 +1226,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No text entered yet.'**
   String get emptyOwnChapter;
+
+  /// No description provided for @catalogLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading catalogue …'**
+  String get catalogLoading;
+
+  /// No description provided for @catalogLoadingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading catalogue … {done}/{total}'**
+  String catalogLoadingProgress(int done, int total);
+
+  /// No description provided for @catalogLoadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On first start, masters, books and texts are downloaded to this device. Afterwards the app also works offline.'**
+  String get catalogLoadingHint;
 }
 
 class _AppLocalizationsDelegate

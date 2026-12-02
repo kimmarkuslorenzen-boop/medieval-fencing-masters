@@ -8,6 +8,7 @@ import 'package:hema_app/ui/sources/category_labels.dart';
 import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
+import 'package:hema_app/ui/widgets/catalog_loading.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:hema_app/ui/widgets/passage_image_widget.dart';
 
@@ -27,7 +28,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
         error: (e, _) => EmptyState(message: e.toString()),
         data: (data) {
           if (data == null) {
-            return EmptyState(message: l10n.emptyTechniques);
+            return CatalogEmptyOrLoading(emptyMessage: l10n.emptyTechniques);
           }
           final t = data.item;
           return ListView(
