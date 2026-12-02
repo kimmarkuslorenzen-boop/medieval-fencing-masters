@@ -199,7 +199,10 @@ class _MastersList extends ConsumerWidget {
       error: (e, _) => EmptyState(message: e.toString()),
       data: (items) {
         if (items.isEmpty && (ownMasters.isEmpty || catalogLoading)) {
-          return CatalogEmptyOrLoading(emptyMessage: l10n.emptyMasters);
+          return CatalogEmptyOrLoading(
+            emptyMessage: l10n.emptyMasters,
+            refreshing: masters.isLoading,
+          );
         }
         // Starred masters (catalog and own) first; both groups keep the
         // usual order (catalog by name, then own masters).

@@ -34,7 +34,10 @@ class WorkPassagesScreen extends ConsumerWidget {
         error: (e, _) => EmptyState(message: e.toString()),
         data: (items) {
           if (items.isEmpty) {
-            return CatalogEmptyOrLoading(emptyMessage: l10n.emptyPassages);
+            return CatalogEmptyOrLoading(
+              emptyMessage: l10n.emptyPassages,
+              refreshing: passages.isLoading,
+            );
           }
           final focusIndex = items.indexWhere((p) => p.id == focusPassageId);
           final children = <Widget>[

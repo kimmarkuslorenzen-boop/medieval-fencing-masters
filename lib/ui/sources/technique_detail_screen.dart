@@ -39,7 +39,10 @@ class TechniqueDetailScreen extends ConsumerWidget {
         error: (e, _) => EmptyState(message: e.toString()),
         data: (data) {
           if (data == null) {
-            return CatalogEmptyOrLoading(emptyMessage: l10n.emptyTechniques);
+            return CatalogEmptyOrLoading(
+              emptyMessage: l10n.emptyTechniques,
+              refreshing: detail.isLoading,
+            );
           }
           final t = data.item;
           return ListView(

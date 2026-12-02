@@ -116,6 +116,7 @@ class TechniquesListScreen extends ConsumerWidget {
                 if (items.isEmpty) {
                   return CatalogEmptyOrLoading(
                     emptyMessage: l10n.emptyTechniques,
+                    refreshing: techniques.isLoading,
                   );
                 }
                 final favIds =

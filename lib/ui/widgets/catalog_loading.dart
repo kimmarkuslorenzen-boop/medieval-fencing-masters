@@ -70,15 +70,23 @@ class CatalogEmptyOrLoading extends ConsumerWidget {
     super.key,
     required this.emptyMessage,
     this.icon,
+    this.refreshing = false,
   });
 
   final String emptyMessage;
   final IconData? icon;
 
+  /// The list provider is re-querying (e.g. right after the catalog tables
+  /// landed). Its stale empty value must not flash the empty state.
+  final bool refreshing;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final status = ref.watch(catalogStatusProvider);
+    if (refreshing && status.load == CatalogLoad.ready) {
+      return const CatalogLoadingView();
+    }
     switch (status.load) {
       case CatalogLoad.loading:
         return const CatalogLoadingView();

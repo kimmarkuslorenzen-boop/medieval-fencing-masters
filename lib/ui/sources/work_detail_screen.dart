@@ -38,7 +38,10 @@ class WorkDetailScreen extends ConsumerWidget {
         error: (e, _) => EmptyState(message: e.toString()),
         data: (data) {
           if (data == null) {
-            return CatalogEmptyOrLoading(emptyMessage: l10n.emptyWorks);
+            return CatalogEmptyOrLoading(
+              emptyMessage: l10n.emptyWorks,
+              refreshing: detail.isLoading,
+            );
           }
           final w = data.work;
           return ListView(
