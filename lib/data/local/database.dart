@@ -38,6 +38,10 @@ part 'database.g.dart';
     UserChapters,
     UserChapterImages,
     LocalFavorites,
+    LocalTrainingFolders,
+    LocalTrainingBlocks,
+    LocalTrainingBlockImages,
+    LocalTechniqueProgress,
   ],
 )
 class HemaDatabase extends _$HemaDatabase {
@@ -49,7 +53,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -162,8 +166,31 @@ class HemaDatabase extends _$HemaDatabase {
         // Own masters/chapters become searchable (DL-16).
         await rebuildOwnIndex();
       }
+      if (from < 10) {
+        // Training folders, blocks, block photos, technique progress and the
+        // session -> folder link (additive; sessions and entries untouched).
+        await m.createTable(localTrainingFolders);
+        await m.createTable(localTrainingBlocks);
+        await m.createTable(localTrainingBlockImages);
+        await m.createTable(localTechniqueProgress);
+        // Tables created earlier in this same upgrade already have them.
+        if (!await _hasColumn('local_training_sessions', 'folder_id')) {
+          await m.addColumn(
+            localTrainingSessions,
+            localTrainingSessions.folderId,
+          );
+        }
+        if (!await _hasColumn('local_session_entries', 'block_id')) {
+          await m.addColumn(localSessionEntries, localSessionEntries.blockId);
+        }
+      }
     },
   );
+
+  Future<bool> _hasColumn(String table, String column) async {
+    final cols = await customSelect("PRAGMA table_info('$table')").get();
+    return cols.any((r) => r.read<String>('name') == column);
+  }
 
   Future<void> _createFts() async {
     await customStatement(

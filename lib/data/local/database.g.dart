@@ -14909,6 +14909,17 @@ class $LocalTrainingSessionsTable extends LocalTrainingSessions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<String> folderId = GeneratedColumn<String>(
+    'folder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -14921,6 +14932,7 @@ class $LocalTrainingSessionsTable extends LocalTrainingSessions
     pendingRemoteDelete,
     createdAt,
     updatedAt,
+    folderId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -15007,6 +15019,12 @@ class $LocalTrainingSessionsTable extends LocalTrainingSessions
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
+    }
     return context;
   }
 
@@ -15056,6 +15074,10 @@ class $LocalTrainingSessionsTable extends LocalTrainingSessions
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folder_id'],
+      ),
     );
   }
 
@@ -15077,6 +15099,10 @@ class LocalTrainingSession extends DataClass
   final bool pendingRemoteDelete;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Folder this session was started from (schema v10). A session is one run
+  /// of a folder; older sessions have none.
+  final String? folderId;
   const LocalTrainingSession({
     required this.id,
     required this.title,
@@ -15088,6 +15114,7 @@ class LocalTrainingSession extends DataClass
     required this.pendingRemoteDelete,
     required this.createdAt,
     required this.updatedAt,
+    this.folderId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -15108,6 +15135,9 @@ class LocalTrainingSession extends DataClass
     map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || folderId != null) {
+      map['folder_id'] = Variable<String>(folderId);
+    }
     return map;
   }
 
@@ -15129,6 +15159,9 @@ class LocalTrainingSession extends DataClass
       pendingRemoteDelete: Value(pendingRemoteDelete),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      folderId: folderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folderId),
     );
   }
 
@@ -15150,6 +15183,7 @@ class LocalTrainingSession extends DataClass
       ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      folderId: serializer.fromJson<String?>(json['folderId']),
     );
   }
   @override
@@ -15166,6 +15200,7 @@ class LocalTrainingSession extends DataClass
       'pendingRemoteDelete': serializer.toJson<bool>(pendingRemoteDelete),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'folderId': serializer.toJson<String?>(folderId),
     };
   }
 
@@ -15180,6 +15215,7 @@ class LocalTrainingSession extends DataClass
     bool? pendingRemoteDelete,
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<String?> folderId = const Value.absent(),
   }) => LocalTrainingSession(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -15191,6 +15227,7 @@ class LocalTrainingSession extends DataClass
     pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    folderId: folderId.present ? folderId.value : this.folderId,
   );
   LocalTrainingSession copyWithCompanion(LocalTrainingSessionsCompanion data) {
     return LocalTrainingSession(
@@ -15208,6 +15245,7 @@ class LocalTrainingSession extends DataClass
           : this.pendingRemoteDelete,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
     );
   }
 
@@ -15223,7 +15261,8 @@ class LocalTrainingSession extends DataClass
           ..write('pendingRemoteSync: $pendingRemoteSync, ')
           ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('folderId: $folderId')
           ..write(')'))
         .toString();
   }
@@ -15240,6 +15279,7 @@ class LocalTrainingSession extends DataClass
     pendingRemoteDelete,
     createdAt,
     updatedAt,
+    folderId,
   );
   @override
   bool operator ==(Object other) =>
@@ -15254,7 +15294,8 @@ class LocalTrainingSession extends DataClass
           other.pendingRemoteSync == this.pendingRemoteSync &&
           other.pendingRemoteDelete == this.pendingRemoteDelete &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.folderId == this.folderId);
 }
 
 class LocalTrainingSessionsCompanion
@@ -15269,6 +15310,7 @@ class LocalTrainingSessionsCompanion
   final Value<bool> pendingRemoteDelete;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<String?> folderId;
   final Value<int> rowid;
   const LocalTrainingSessionsCompanion({
     this.id = const Value.absent(),
@@ -15281,6 +15323,7 @@ class LocalTrainingSessionsCompanion
     this.pendingRemoteDelete = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.folderId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalTrainingSessionsCompanion.insert({
@@ -15294,6 +15337,7 @@ class LocalTrainingSessionsCompanion
     this.pendingRemoteDelete = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
+    this.folderId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -15311,6 +15355,7 @@ class LocalTrainingSessionsCompanion
     Expression<bool>? pendingRemoteDelete,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<String>? folderId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -15325,6 +15370,7 @@ class LocalTrainingSessionsCompanion
         'pending_remote_delete': pendingRemoteDelete,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (folderId != null) 'folder_id': folderId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -15340,6 +15386,7 @@ class LocalTrainingSessionsCompanion
     Value<bool>? pendingRemoteDelete,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<String?>? folderId,
     Value<int>? rowid,
   }) {
     return LocalTrainingSessionsCompanion(
@@ -15353,6 +15400,7 @@ class LocalTrainingSessionsCompanion
       pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      folderId: folderId ?? this.folderId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -15390,6 +15438,9 @@ class LocalTrainingSessionsCompanion
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (folderId.present) {
+      map['folder_id'] = Variable<String>(folderId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -15409,6 +15460,7 @@ class LocalTrainingSessionsCompanion
           ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('folderId: $folderId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15440,6 +15492,17 @@ class $LocalSessionEntriesTable extends LocalSessionEntries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _blockIdMeta = const VerificationMeta(
+    'blockId',
+  );
+  @override
+  late final GeneratedColumn<String> blockId = GeneratedColumn<String>(
+    'block_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _drillIdMeta = const VerificationMeta(
     'drillId',
@@ -15550,6 +15613,7 @@ class $LocalSessionEntriesTable extends LocalSessionEntries
   List<GeneratedColumn> get $columns => [
     id,
     sessionId,
+    blockId,
     drillId,
     techniqueId,
     durationSeconds,
@@ -15584,6 +15648,12 @@ class $LocalSessionEntriesTable extends LocalSessionEntries
       );
     } else if (isInserting) {
       context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('block_id')) {
+      context.handle(
+        _blockIdMeta,
+        blockId.isAcceptableOrUnknown(data['block_id']!, _blockIdMeta),
+      );
     }
     if (data.containsKey('drill_id')) {
       context.handle(
@@ -15672,6 +15742,10 @@ class $LocalSessionEntriesTable extends LocalSessionEntries
         DriftSqlType.string,
         data['${effectivePrefix}session_id'],
       )!,
+      blockId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}block_id'],
+      ),
       drillId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}drill_id'],
@@ -15721,6 +15795,9 @@ class LocalSessionEntry extends DataClass
     implements Insertable<LocalSessionEntry> {
   final String id;
   final String sessionId;
+
+  /// Folder block this entry was created from (schema v10, optional).
+  final String? blockId;
   final String? drillId;
   final String? techniqueId;
   final int? durationSeconds;
@@ -15733,6 +15810,7 @@ class LocalSessionEntry extends DataClass
   const LocalSessionEntry({
     required this.id,
     required this.sessionId,
+    this.blockId,
     this.drillId,
     this.techniqueId,
     this.durationSeconds,
@@ -15748,6 +15826,9 @@ class LocalSessionEntry extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['session_id'] = Variable<String>(sessionId);
+    if (!nullToAbsent || blockId != null) {
+      map['block_id'] = Variable<String>(blockId);
+    }
     if (!nullToAbsent || drillId != null) {
       map['drill_id'] = Variable<String>(drillId);
     }
@@ -15772,6 +15853,9 @@ class LocalSessionEntry extends DataClass
     return LocalSessionEntriesCompanion(
       id: Value(id),
       sessionId: Value(sessionId),
+      blockId: blockId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(blockId),
       drillId: drillId == null && nullToAbsent
           ? const Value.absent()
           : Value(drillId),
@@ -15800,6 +15884,7 @@ class LocalSessionEntry extends DataClass
     return LocalSessionEntry(
       id: serializer.fromJson<String>(json['id']),
       sessionId: serializer.fromJson<String>(json['sessionId']),
+      blockId: serializer.fromJson<String?>(json['blockId']),
       drillId: serializer.fromJson<String?>(json['drillId']),
       techniqueId: serializer.fromJson<String?>(json['techniqueId']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
@@ -15819,6 +15904,7 @@ class LocalSessionEntry extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'sessionId': serializer.toJson<String>(sessionId),
+      'blockId': serializer.toJson<String?>(blockId),
       'drillId': serializer.toJson<String?>(drillId),
       'techniqueId': serializer.toJson<String?>(techniqueId),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
@@ -15834,6 +15920,7 @@ class LocalSessionEntry extends DataClass
   LocalSessionEntry copyWith({
     String? id,
     String? sessionId,
+    Value<String?> blockId = const Value.absent(),
     Value<String?> drillId = const Value.absent(),
     Value<String?> techniqueId = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
@@ -15846,6 +15933,7 @@ class LocalSessionEntry extends DataClass
   }) => LocalSessionEntry(
     id: id ?? this.id,
     sessionId: sessionId ?? this.sessionId,
+    blockId: blockId.present ? blockId.value : this.blockId,
     drillId: drillId.present ? drillId.value : this.drillId,
     techniqueId: techniqueId.present ? techniqueId.value : this.techniqueId,
     durationSeconds: durationSeconds.present
@@ -15862,6 +15950,7 @@ class LocalSessionEntry extends DataClass
     return LocalSessionEntry(
       id: data.id.present ? data.id.value : this.id,
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      blockId: data.blockId.present ? data.blockId.value : this.blockId,
       drillId: data.drillId.present ? data.drillId.value : this.drillId,
       techniqueId: data.techniqueId.present
           ? data.techniqueId.value
@@ -15887,6 +15976,7 @@ class LocalSessionEntry extends DataClass
     return (StringBuffer('LocalSessionEntry(')
           ..write('id: $id, ')
           ..write('sessionId: $sessionId, ')
+          ..write('blockId: $blockId, ')
           ..write('drillId: $drillId, ')
           ..write('techniqueId: $techniqueId, ')
           ..write('durationSeconds: $durationSeconds, ')
@@ -15904,6 +15994,7 @@ class LocalSessionEntry extends DataClass
   int get hashCode => Object.hash(
     id,
     sessionId,
+    blockId,
     drillId,
     techniqueId,
     durationSeconds,
@@ -15920,6 +16011,7 @@ class LocalSessionEntry extends DataClass
       (other is LocalSessionEntry &&
           other.id == this.id &&
           other.sessionId == this.sessionId &&
+          other.blockId == this.blockId &&
           other.drillId == this.drillId &&
           other.techniqueId == this.techniqueId &&
           other.durationSeconds == this.durationSeconds &&
@@ -15934,6 +16026,7 @@ class LocalSessionEntry extends DataClass
 class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
   final Value<String> id;
   final Value<String> sessionId;
+  final Value<String?> blockId;
   final Value<String?> drillId;
   final Value<String?> techniqueId;
   final Value<int?> durationSeconds;
@@ -15947,6 +16040,7 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
   const LocalSessionEntriesCompanion({
     this.id = const Value.absent(),
     this.sessionId = const Value.absent(),
+    this.blockId = const Value.absent(),
     this.drillId = const Value.absent(),
     this.techniqueId = const Value.absent(),
     this.durationSeconds = const Value.absent(),
@@ -15961,6 +16055,7 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
   LocalSessionEntriesCompanion.insert({
     required String id,
     required String sessionId,
+    this.blockId = const Value.absent(),
     this.drillId = const Value.absent(),
     this.techniqueId = const Value.absent(),
     this.durationSeconds = const Value.absent(),
@@ -15978,6 +16073,7 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
   static Insertable<LocalSessionEntry> custom({
     Expression<String>? id,
     Expression<String>? sessionId,
+    Expression<String>? blockId,
     Expression<String>? drillId,
     Expression<String>? techniqueId,
     Expression<int>? durationSeconds,
@@ -15992,6 +16088,7 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (sessionId != null) 'session_id': sessionId,
+      if (blockId != null) 'block_id': blockId,
       if (drillId != null) 'drill_id': drillId,
       if (techniqueId != null) 'technique_id': techniqueId,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
@@ -16009,6 +16106,7 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
   LocalSessionEntriesCompanion copyWith({
     Value<String>? id,
     Value<String>? sessionId,
+    Value<String?>? blockId,
     Value<String?>? drillId,
     Value<String?>? techniqueId,
     Value<int?>? durationSeconds,
@@ -16023,6 +16121,7 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
     return LocalSessionEntriesCompanion(
       id: id ?? this.id,
       sessionId: sessionId ?? this.sessionId,
+      blockId: blockId ?? this.blockId,
       drillId: drillId ?? this.drillId,
       techniqueId: techniqueId ?? this.techniqueId,
       durationSeconds: durationSeconds ?? this.durationSeconds,
@@ -16044,6 +16143,9 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
     }
     if (sessionId.present) {
       map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (blockId.present) {
+      map['block_id'] = Variable<String>(blockId.value);
     }
     if (drillId.present) {
       map['drill_id'] = Variable<String>(drillId.value);
@@ -16083,6 +16185,7 @@ class LocalSessionEntriesCompanion extends UpdateCompanion<LocalSessionEntry> {
     return (StringBuffer('LocalSessionEntriesCompanion(')
           ..write('id: $id, ')
           ..write('sessionId: $sessionId, ')
+          ..write('blockId: $blockId, ')
           ..write('drillId: $drillId, ')
           ..write('techniqueId: $techniqueId, ')
           ..write('durationSeconds: $durationSeconds, ')
@@ -18692,6 +18795,3214 @@ class LocalFavoritesCompanion extends UpdateCompanion<LocalFavorite> {
   }
 }
 
+class $LocalTrainingFoldersTable extends LocalTrainingFolders
+    with TableInfo<$LocalTrainingFoldersTable, TrainingFolder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTrainingFoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('own'),
+  );
+  static const VerificationMeta _importedFromMeta = const VerificationMeta(
+    'importedFrom',
+  );
+  @override
+  late final GeneratedColumn<String> importedFrom = GeneratedColumn<String>(
+    'imported_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta(
+    'importedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> importedAt = GeneratedColumn<DateTime>(
+    'imported_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastUsedAtMeta = const VerificationMeta(
+    'lastUsedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastUsedAt = GeneratedColumn<DateTime>(
+    'last_used_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pendingRemoteSyncMeta = const VerificationMeta(
+    'pendingRemoteSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingRemoteSync = GeneratedColumn<bool>(
+    'pending_remote_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _pendingRemoteDeleteMeta =
+      const VerificationMeta('pendingRemoteDelete');
+  @override
+  late final GeneratedColumn<bool> pendingRemoteDelete = GeneratedColumn<bool>(
+    'pending_remote_delete',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_delete" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    notes,
+    origin,
+    importedFrom,
+    importedAt,
+    lastUsedAt,
+    remoteId,
+    pendingRemoteSync,
+    pendingRemoteDelete,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_training_folders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrainingFolder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
+    if (data.containsKey('imported_from')) {
+      context.handle(
+        _importedFromMeta,
+        importedFrom.isAcceptableOrUnknown(
+          data['imported_from']!,
+          _importedFromMeta,
+        ),
+      );
+    }
+    if (data.containsKey('imported_at')) {
+      context.handle(
+        _importedAtMeta,
+        importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta),
+      );
+    }
+    if (data.containsKey('last_used_at')) {
+      context.handle(
+        _lastUsedAtMeta,
+        lastUsedAt.isAcceptableOrUnknown(
+          data['last_used_at']!,
+          _lastUsedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('pending_remote_sync')) {
+      context.handle(
+        _pendingRemoteSyncMeta,
+        pendingRemoteSync.isAcceptableOrUnknown(
+          data['pending_remote_sync']!,
+          _pendingRemoteSyncMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pending_remote_delete')) {
+      context.handle(
+        _pendingRemoteDeleteMeta,
+        pendingRemoteDelete.isAcceptableOrUnknown(
+          data['pending_remote_delete']!,
+          _pendingRemoteDeleteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrainingFolder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrainingFolder(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      importedFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}imported_from'],
+      ),
+      importedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}imported_at'],
+      ),
+      lastUsedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_used_at'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      pendingRemoteSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_sync'],
+      )!,
+      pendingRemoteDelete: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_delete'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalTrainingFoldersTable createAlias(String alias) {
+    return $LocalTrainingFoldersTable(attachedDatabase, alias);
+  }
+}
+
+class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
+  final String id;
+  final String name;
+  final String? notes;
+  final String origin;
+  final String? importedFrom;
+  final DateTime? importedAt;
+  final DateTime? lastUsedAt;
+  final String? remoteId;
+  final bool pendingRemoteSync;
+  final bool pendingRemoteDelete;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const TrainingFolder({
+    required this.id,
+    required this.name,
+    this.notes,
+    required this.origin,
+    this.importedFrom,
+    this.importedAt,
+    this.lastUsedAt,
+    this.remoteId,
+    required this.pendingRemoteSync,
+    required this.pendingRemoteDelete,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['origin'] = Variable<String>(origin);
+    if (!nullToAbsent || importedFrom != null) {
+      map['imported_from'] = Variable<String>(importedFrom);
+    }
+    if (!nullToAbsent || importedAt != null) {
+      map['imported_at'] = Variable<DateTime>(importedAt);
+    }
+    if (!nullToAbsent || lastUsedAt != null) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync);
+    map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LocalTrainingFoldersCompanion toCompanion(bool nullToAbsent) {
+    return LocalTrainingFoldersCompanion(
+      id: Value(id),
+      name: Value(name),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      origin: Value(origin),
+      importedFrom: importedFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(importedFrom),
+      importedAt: importedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(importedAt),
+      lastUsedAt: lastUsedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastUsedAt),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      pendingRemoteSync: Value(pendingRemoteSync),
+      pendingRemoteDelete: Value(pendingRemoteDelete),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TrainingFolder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrainingFolder(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      origin: serializer.fromJson<String>(json['origin']),
+      importedFrom: serializer.fromJson<String?>(json['importedFrom']),
+      importedAt: serializer.fromJson<DateTime?>(json['importedAt']),
+      lastUsedAt: serializer.fromJson<DateTime?>(json['lastUsedAt']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      pendingRemoteSync: serializer.fromJson<bool>(json['pendingRemoteSync']),
+      pendingRemoteDelete: serializer.fromJson<bool>(
+        json['pendingRemoteDelete'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'notes': serializer.toJson<String?>(notes),
+      'origin': serializer.toJson<String>(origin),
+      'importedFrom': serializer.toJson<String?>(importedFrom),
+      'importedAt': serializer.toJson<DateTime?>(importedAt),
+      'lastUsedAt': serializer.toJson<DateTime?>(lastUsedAt),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'pendingRemoteSync': serializer.toJson<bool>(pendingRemoteSync),
+      'pendingRemoteDelete': serializer.toJson<bool>(pendingRemoteDelete),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  TrainingFolder copyWith({
+    String? id,
+    String? name,
+    Value<String?> notes = const Value.absent(),
+    String? origin,
+    Value<String?> importedFrom = const Value.absent(),
+    Value<DateTime?> importedAt = const Value.absent(),
+    Value<DateTime?> lastUsedAt = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    bool? pendingRemoteSync,
+    bool? pendingRemoteDelete,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => TrainingFolder(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    notes: notes.present ? notes.value : this.notes,
+    origin: origin ?? this.origin,
+    importedFrom: importedFrom.present ? importedFrom.value : this.importedFrom,
+    importedAt: importedAt.present ? importedAt.value : this.importedAt,
+    lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+    pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TrainingFolder copyWithCompanion(LocalTrainingFoldersCompanion data) {
+    return TrainingFolder(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      importedFrom: data.importedFrom.present
+          ? data.importedFrom.value
+          : this.importedFrom,
+      importedAt: data.importedAt.present
+          ? data.importedAt.value
+          : this.importedAt,
+      lastUsedAt: data.lastUsedAt.present
+          ? data.lastUsedAt.value
+          : this.lastUsedAt,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      pendingRemoteSync: data.pendingRemoteSync.present
+          ? data.pendingRemoteSync.value
+          : this.pendingRemoteSync,
+      pendingRemoteDelete: data.pendingRemoteDelete.present
+          ? data.pendingRemoteDelete.value
+          : this.pendingRemoteDelete,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingFolder(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('notes: $notes, ')
+          ..write('origin: $origin, ')
+          ..write('importedFrom: $importedFrom, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('lastUsedAt: $lastUsedAt, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    notes,
+    origin,
+    importedFrom,
+    importedAt,
+    lastUsedAt,
+    remoteId,
+    pendingRemoteSync,
+    pendingRemoteDelete,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrainingFolder &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.notes == this.notes &&
+          other.origin == this.origin &&
+          other.importedFrom == this.importedFrom &&
+          other.importedAt == this.importedAt &&
+          other.lastUsedAt == this.lastUsedAt &&
+          other.remoteId == this.remoteId &&
+          other.pendingRemoteSync == this.pendingRemoteSync &&
+          other.pendingRemoteDelete == this.pendingRemoteDelete &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> notes;
+  final Value<String> origin;
+  final Value<String?> importedFrom;
+  final Value<DateTime?> importedAt;
+  final Value<DateTime?> lastUsedAt;
+  final Value<String?> remoteId;
+  final Value<bool> pendingRemoteSync;
+  final Value<bool> pendingRemoteDelete;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const LocalTrainingFoldersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.importedFrom = const Value.absent(),
+    this.importedAt = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalTrainingFoldersCompanion.insert({
+    required String id,
+    required String name,
+    this.notes = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.importedFrom = const Value.absent(),
+    this.importedAt = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TrainingFolder> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? notes,
+    Expression<String>? origin,
+    Expression<String>? importedFrom,
+    Expression<DateTime>? importedAt,
+    Expression<DateTime>? lastUsedAt,
+    Expression<String>? remoteId,
+    Expression<bool>? pendingRemoteSync,
+    Expression<bool>? pendingRemoteDelete,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (notes != null) 'notes': notes,
+      if (origin != null) 'origin': origin,
+      if (importedFrom != null) 'imported_from': importedFrom,
+      if (importedAt != null) 'imported_at': importedAt,
+      if (lastUsedAt != null) 'last_used_at': lastUsedAt,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (pendingRemoteSync != null) 'pending_remote_sync': pendingRemoteSync,
+      if (pendingRemoteDelete != null)
+        'pending_remote_delete': pendingRemoteDelete,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalTrainingFoldersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? notes,
+    Value<String>? origin,
+    Value<String?>? importedFrom,
+    Value<DateTime?>? importedAt,
+    Value<DateTime?>? lastUsedAt,
+    Value<String?>? remoteId,
+    Value<bool>? pendingRemoteSync,
+    Value<bool>? pendingRemoteDelete,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LocalTrainingFoldersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      notes: notes ?? this.notes,
+      origin: origin ?? this.origin,
+      importedFrom: importedFrom ?? this.importedFrom,
+      importedAt: importedAt ?? this.importedAt,
+      lastUsedAt: lastUsedAt ?? this.lastUsedAt,
+      remoteId: remoteId ?? this.remoteId,
+      pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+      pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (importedFrom.present) {
+      map['imported_from'] = Variable<String>(importedFrom.value);
+    }
+    if (importedAt.present) {
+      map['imported_at'] = Variable<DateTime>(importedAt.value);
+    }
+    if (lastUsedAt.present) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (pendingRemoteSync.present) {
+      map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync.value);
+    }
+    if (pendingRemoteDelete.present) {
+      map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTrainingFoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('notes: $notes, ')
+          ..write('origin: $origin, ')
+          ..write('importedFrom: $importedFrom, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('lastUsedAt: $lastUsedAt, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalTrainingBlocksTable extends LocalTrainingBlocks
+    with TableInfo<$LocalTrainingBlocksTable, TrainingBlock> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTrainingBlocksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<String> folderId = GeneratedColumn<String>(
+    'folder_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _techniqueIdMeta = const VerificationMeta(
+    'techniqueId',
+  );
+  @override
+  late final GeneratedColumn<String> techniqueId = GeneratedColumn<String>(
+    'technique_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _techniqueOriginMeta = const VerificationMeta(
+    'techniqueOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> techniqueOrigin = GeneratedColumn<String>(
+    'technique_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('none'),
+  );
+  static const VerificationMeta _techniqueSlugMeta = const VerificationMeta(
+    'techniqueSlug',
+  );
+  @override
+  late final GeneratedColumn<String> techniqueSlug = GeneratedColumn<String>(
+    'technique_slug',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _techniqueNameMeta = const VerificationMeta(
+    'techniqueName',
+  );
+  @override
+  late final GeneratedColumn<String> techniqueName = GeneratedColumn<String>(
+    'technique_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _techniqueOriginalNameMeta =
+      const VerificationMeta('techniqueOriginalName');
+  @override
+  late final GeneratedColumn<String> techniqueOriginalName =
+      GeneratedColumn<String>(
+        'technique_original_name',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _masterNameMeta = const VerificationMeta(
+    'masterName',
+  );
+  @override
+  late final GeneratedColumn<String> masterName = GeneratedColumn<String>(
+    'master_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chapterTitleMeta = const VerificationMeta(
+    'chapterTitle',
+  );
+  @override
+  late final GeneratedColumn<String> chapterTitle = GeneratedColumn<String>(
+    'chapter_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _workTitleMeta = const VerificationMeta(
+    'workTitle',
+  );
+  @override
+  late final GeneratedColumn<String> workTitle = GeneratedColumn<String>(
+    'work_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _folioMeta = const VerificationMeta('folio');
+  @override
+  late final GeneratedColumn<String> folio = GeneratedColumn<String>(
+    'folio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceNameMeta = const VerificationMeta(
+    'sourceName',
+  );
+  @override
+  late final GeneratedColumn<String> sourceName = GeneratedColumn<String>(
+    'source_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta(
+    'sourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceAuthorMeta = const VerificationMeta(
+    'sourceAuthor',
+  );
+  @override
+  late final GeneratedColumn<String> sourceAuthor = GeneratedColumn<String>(
+    'source_author',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseCodeMeta = const VerificationMeta(
+    'licenseCode',
+  );
+  @override
+  late final GeneratedColumn<String> licenseCode = GeneratedColumn<String>(
+    'license_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseUrlMeta = const VerificationMeta(
+    'licenseUrl',
+  );
+  @override
+  late final GeneratedColumn<String> licenseUrl = GeneratedColumn<String>(
+    'license_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _langMeta = const VerificationMeta('lang');
+  @override
+  late final GeneratedColumn<String> lang = GeneratedColumn<String>(
+    'lang',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isAiGeneratedMeta = const VerificationMeta(
+    'isAiGenerated',
+  );
+  @override
+  late final GeneratedColumn<bool> isAiGenerated = GeneratedColumn<bool>(
+    'is_ai_generated',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_ai_generated" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pendingRemoteSyncMeta = const VerificationMeta(
+    'pendingRemoteSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingRemoteSync = GeneratedColumn<bool>(
+    'pending_remote_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _pendingRemoteDeleteMeta =
+      const VerificationMeta('pendingRemoteDelete');
+  @override
+  late final GeneratedColumn<bool> pendingRemoteDelete = GeneratedColumn<bool>(
+    'pending_remote_delete',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_delete" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    folderId,
+    position,
+    techniqueId,
+    techniqueOrigin,
+    techniqueSlug,
+    techniqueName,
+    techniqueOriginalName,
+    masterName,
+    chapterTitle,
+    workTitle,
+    folio,
+    sourceName,
+    sourceUrl,
+    sourceAuthor,
+    licenseCode,
+    licenseUrl,
+    lang,
+    isAiGenerated,
+    note,
+    remoteId,
+    pendingRemoteSync,
+    pendingRemoteDelete,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_training_blocks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrainingBlock> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_folderIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('technique_id')) {
+      context.handle(
+        _techniqueIdMeta,
+        techniqueId.isAcceptableOrUnknown(
+          data['technique_id']!,
+          _techniqueIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('technique_origin')) {
+      context.handle(
+        _techniqueOriginMeta,
+        techniqueOrigin.isAcceptableOrUnknown(
+          data['technique_origin']!,
+          _techniqueOriginMeta,
+        ),
+      );
+    }
+    if (data.containsKey('technique_slug')) {
+      context.handle(
+        _techniqueSlugMeta,
+        techniqueSlug.isAcceptableOrUnknown(
+          data['technique_slug']!,
+          _techniqueSlugMeta,
+        ),
+      );
+    }
+    if (data.containsKey('technique_name')) {
+      context.handle(
+        _techniqueNameMeta,
+        techniqueName.isAcceptableOrUnknown(
+          data['technique_name']!,
+          _techniqueNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('technique_original_name')) {
+      context.handle(
+        _techniqueOriginalNameMeta,
+        techniqueOriginalName.isAcceptableOrUnknown(
+          data['technique_original_name']!,
+          _techniqueOriginalNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('master_name')) {
+      context.handle(
+        _masterNameMeta,
+        masterName.isAcceptableOrUnknown(data['master_name']!, _masterNameMeta),
+      );
+    }
+    if (data.containsKey('chapter_title')) {
+      context.handle(
+        _chapterTitleMeta,
+        chapterTitle.isAcceptableOrUnknown(
+          data['chapter_title']!,
+          _chapterTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('work_title')) {
+      context.handle(
+        _workTitleMeta,
+        workTitle.isAcceptableOrUnknown(data['work_title']!, _workTitleMeta),
+      );
+    }
+    if (data.containsKey('folio')) {
+      context.handle(
+        _folioMeta,
+        folio.isAcceptableOrUnknown(data['folio']!, _folioMeta),
+      );
+    }
+    if (data.containsKey('source_name')) {
+      context.handle(
+        _sourceNameMeta,
+        sourceName.isAcceptableOrUnknown(data['source_name']!, _sourceNameMeta),
+      );
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(
+        _sourceUrlMeta,
+        sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
+      );
+    }
+    if (data.containsKey('source_author')) {
+      context.handle(
+        _sourceAuthorMeta,
+        sourceAuthor.isAcceptableOrUnknown(
+          data['source_author']!,
+          _sourceAuthorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('license_code')) {
+      context.handle(
+        _licenseCodeMeta,
+        licenseCode.isAcceptableOrUnknown(
+          data['license_code']!,
+          _licenseCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('license_url')) {
+      context.handle(
+        _licenseUrlMeta,
+        licenseUrl.isAcceptableOrUnknown(data['license_url']!, _licenseUrlMeta),
+      );
+    }
+    if (data.containsKey('lang')) {
+      context.handle(
+        _langMeta,
+        lang.isAcceptableOrUnknown(data['lang']!, _langMeta),
+      );
+    }
+    if (data.containsKey('is_ai_generated')) {
+      context.handle(
+        _isAiGeneratedMeta,
+        isAiGenerated.isAcceptableOrUnknown(
+          data['is_ai_generated']!,
+          _isAiGeneratedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('pending_remote_sync')) {
+      context.handle(
+        _pendingRemoteSyncMeta,
+        pendingRemoteSync.isAcceptableOrUnknown(
+          data['pending_remote_sync']!,
+          _pendingRemoteSyncMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pending_remote_delete')) {
+      context.handle(
+        _pendingRemoteDeleteMeta,
+        pendingRemoteDelete.isAcceptableOrUnknown(
+          data['pending_remote_delete']!,
+          _pendingRemoteDeleteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrainingBlock map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrainingBlock(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folder_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      techniqueId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}technique_id'],
+      ),
+      techniqueOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}technique_origin'],
+      )!,
+      techniqueSlug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}technique_slug'],
+      ),
+      techniqueName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}technique_name'],
+      ),
+      techniqueOriginalName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}technique_original_name'],
+      ),
+      masterName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}master_name'],
+      ),
+      chapterTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_title'],
+      ),
+      workTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work_title'],
+      ),
+      folio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folio'],
+      ),
+      sourceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_name'],
+      ),
+      sourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_url'],
+      ),
+      sourceAuthor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_author'],
+      ),
+      licenseCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license_code'],
+      ),
+      licenseUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license_url'],
+      ),
+      lang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lang'],
+      ),
+      isAiGenerated: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_ai_generated'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      pendingRemoteSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_sync'],
+      )!,
+      pendingRemoteDelete: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_delete'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalTrainingBlocksTable createAlias(String alias) {
+    return $LocalTrainingBlocksTable(attachedDatabase, alias);
+  }
+}
+
+class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
+  final String id;
+  final String folderId;
+  final int position;
+  final String? techniqueId;
+  final String techniqueOrigin;
+  final String? techniqueSlug;
+  final String? techniqueName;
+  final String? techniqueOriginalName;
+  final String? masterName;
+  final String? chapterTitle;
+  final String? workTitle;
+  final String? folio;
+  final String? sourceName;
+  final String? sourceUrl;
+  final String? sourceAuthor;
+  final String? licenseCode;
+  final String? licenseUrl;
+  final String? lang;
+  final bool isAiGenerated;
+  final String? note;
+  final String? remoteId;
+  final bool pendingRemoteSync;
+  final bool pendingRemoteDelete;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const TrainingBlock({
+    required this.id,
+    required this.folderId,
+    required this.position,
+    this.techniqueId,
+    required this.techniqueOrigin,
+    this.techniqueSlug,
+    this.techniqueName,
+    this.techniqueOriginalName,
+    this.masterName,
+    this.chapterTitle,
+    this.workTitle,
+    this.folio,
+    this.sourceName,
+    this.sourceUrl,
+    this.sourceAuthor,
+    this.licenseCode,
+    this.licenseUrl,
+    this.lang,
+    required this.isAiGenerated,
+    this.note,
+    this.remoteId,
+    required this.pendingRemoteSync,
+    required this.pendingRemoteDelete,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['folder_id'] = Variable<String>(folderId);
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || techniqueId != null) {
+      map['technique_id'] = Variable<String>(techniqueId);
+    }
+    map['technique_origin'] = Variable<String>(techniqueOrigin);
+    if (!nullToAbsent || techniqueSlug != null) {
+      map['technique_slug'] = Variable<String>(techniqueSlug);
+    }
+    if (!nullToAbsent || techniqueName != null) {
+      map['technique_name'] = Variable<String>(techniqueName);
+    }
+    if (!nullToAbsent || techniqueOriginalName != null) {
+      map['technique_original_name'] = Variable<String>(techniqueOriginalName);
+    }
+    if (!nullToAbsent || masterName != null) {
+      map['master_name'] = Variable<String>(masterName);
+    }
+    if (!nullToAbsent || chapterTitle != null) {
+      map['chapter_title'] = Variable<String>(chapterTitle);
+    }
+    if (!nullToAbsent || workTitle != null) {
+      map['work_title'] = Variable<String>(workTitle);
+    }
+    if (!nullToAbsent || folio != null) {
+      map['folio'] = Variable<String>(folio);
+    }
+    if (!nullToAbsent || sourceName != null) {
+      map['source_name'] = Variable<String>(sourceName);
+    }
+    if (!nullToAbsent || sourceUrl != null) {
+      map['source_url'] = Variable<String>(sourceUrl);
+    }
+    if (!nullToAbsent || sourceAuthor != null) {
+      map['source_author'] = Variable<String>(sourceAuthor);
+    }
+    if (!nullToAbsent || licenseCode != null) {
+      map['license_code'] = Variable<String>(licenseCode);
+    }
+    if (!nullToAbsent || licenseUrl != null) {
+      map['license_url'] = Variable<String>(licenseUrl);
+    }
+    if (!nullToAbsent || lang != null) {
+      map['lang'] = Variable<String>(lang);
+    }
+    map['is_ai_generated'] = Variable<bool>(isAiGenerated);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync);
+    map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LocalTrainingBlocksCompanion toCompanion(bool nullToAbsent) {
+    return LocalTrainingBlocksCompanion(
+      id: Value(id),
+      folderId: Value(folderId),
+      position: Value(position),
+      techniqueId: techniqueId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(techniqueId),
+      techniqueOrigin: Value(techniqueOrigin),
+      techniqueSlug: techniqueSlug == null && nullToAbsent
+          ? const Value.absent()
+          : Value(techniqueSlug),
+      techniqueName: techniqueName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(techniqueName),
+      techniqueOriginalName: techniqueOriginalName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(techniqueOriginalName),
+      masterName: masterName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(masterName),
+      chapterTitle: chapterTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterTitle),
+      workTitle: workTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workTitle),
+      folio: folio == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folio),
+      sourceName: sourceName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceName),
+      sourceUrl: sourceUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUrl),
+      sourceAuthor: sourceAuthor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceAuthor),
+      licenseCode: licenseCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(licenseCode),
+      licenseUrl: licenseUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(licenseUrl),
+      lang: lang == null && nullToAbsent ? const Value.absent() : Value(lang),
+      isAiGenerated: Value(isAiGenerated),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      pendingRemoteSync: Value(pendingRemoteSync),
+      pendingRemoteDelete: Value(pendingRemoteDelete),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TrainingBlock.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrainingBlock(
+      id: serializer.fromJson<String>(json['id']),
+      folderId: serializer.fromJson<String>(json['folderId']),
+      position: serializer.fromJson<int>(json['position']),
+      techniqueId: serializer.fromJson<String?>(json['techniqueId']),
+      techniqueOrigin: serializer.fromJson<String>(json['techniqueOrigin']),
+      techniqueSlug: serializer.fromJson<String?>(json['techniqueSlug']),
+      techniqueName: serializer.fromJson<String?>(json['techniqueName']),
+      techniqueOriginalName: serializer.fromJson<String?>(
+        json['techniqueOriginalName'],
+      ),
+      masterName: serializer.fromJson<String?>(json['masterName']),
+      chapterTitle: serializer.fromJson<String?>(json['chapterTitle']),
+      workTitle: serializer.fromJson<String?>(json['workTitle']),
+      folio: serializer.fromJson<String?>(json['folio']),
+      sourceName: serializer.fromJson<String?>(json['sourceName']),
+      sourceUrl: serializer.fromJson<String?>(json['sourceUrl']),
+      sourceAuthor: serializer.fromJson<String?>(json['sourceAuthor']),
+      licenseCode: serializer.fromJson<String?>(json['licenseCode']),
+      licenseUrl: serializer.fromJson<String?>(json['licenseUrl']),
+      lang: serializer.fromJson<String?>(json['lang']),
+      isAiGenerated: serializer.fromJson<bool>(json['isAiGenerated']),
+      note: serializer.fromJson<String?>(json['note']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      pendingRemoteSync: serializer.fromJson<bool>(json['pendingRemoteSync']),
+      pendingRemoteDelete: serializer.fromJson<bool>(
+        json['pendingRemoteDelete'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'folderId': serializer.toJson<String>(folderId),
+      'position': serializer.toJson<int>(position),
+      'techniqueId': serializer.toJson<String?>(techniqueId),
+      'techniqueOrigin': serializer.toJson<String>(techniqueOrigin),
+      'techniqueSlug': serializer.toJson<String?>(techniqueSlug),
+      'techniqueName': serializer.toJson<String?>(techniqueName),
+      'techniqueOriginalName': serializer.toJson<String?>(
+        techniqueOriginalName,
+      ),
+      'masterName': serializer.toJson<String?>(masterName),
+      'chapterTitle': serializer.toJson<String?>(chapterTitle),
+      'workTitle': serializer.toJson<String?>(workTitle),
+      'folio': serializer.toJson<String?>(folio),
+      'sourceName': serializer.toJson<String?>(sourceName),
+      'sourceUrl': serializer.toJson<String?>(sourceUrl),
+      'sourceAuthor': serializer.toJson<String?>(sourceAuthor),
+      'licenseCode': serializer.toJson<String?>(licenseCode),
+      'licenseUrl': serializer.toJson<String?>(licenseUrl),
+      'lang': serializer.toJson<String?>(lang),
+      'isAiGenerated': serializer.toJson<bool>(isAiGenerated),
+      'note': serializer.toJson<String?>(note),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'pendingRemoteSync': serializer.toJson<bool>(pendingRemoteSync),
+      'pendingRemoteDelete': serializer.toJson<bool>(pendingRemoteDelete),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  TrainingBlock copyWith({
+    String? id,
+    String? folderId,
+    int? position,
+    Value<String?> techniqueId = const Value.absent(),
+    String? techniqueOrigin,
+    Value<String?> techniqueSlug = const Value.absent(),
+    Value<String?> techniqueName = const Value.absent(),
+    Value<String?> techniqueOriginalName = const Value.absent(),
+    Value<String?> masterName = const Value.absent(),
+    Value<String?> chapterTitle = const Value.absent(),
+    Value<String?> workTitle = const Value.absent(),
+    Value<String?> folio = const Value.absent(),
+    Value<String?> sourceName = const Value.absent(),
+    Value<String?> sourceUrl = const Value.absent(),
+    Value<String?> sourceAuthor = const Value.absent(),
+    Value<String?> licenseCode = const Value.absent(),
+    Value<String?> licenseUrl = const Value.absent(),
+    Value<String?> lang = const Value.absent(),
+    bool? isAiGenerated,
+    Value<String?> note = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    bool? pendingRemoteSync,
+    bool? pendingRemoteDelete,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => TrainingBlock(
+    id: id ?? this.id,
+    folderId: folderId ?? this.folderId,
+    position: position ?? this.position,
+    techniqueId: techniqueId.present ? techniqueId.value : this.techniqueId,
+    techniqueOrigin: techniqueOrigin ?? this.techniqueOrigin,
+    techniqueSlug: techniqueSlug.present
+        ? techniqueSlug.value
+        : this.techniqueSlug,
+    techniqueName: techniqueName.present
+        ? techniqueName.value
+        : this.techniqueName,
+    techniqueOriginalName: techniqueOriginalName.present
+        ? techniqueOriginalName.value
+        : this.techniqueOriginalName,
+    masterName: masterName.present ? masterName.value : this.masterName,
+    chapterTitle: chapterTitle.present ? chapterTitle.value : this.chapterTitle,
+    workTitle: workTitle.present ? workTitle.value : this.workTitle,
+    folio: folio.present ? folio.value : this.folio,
+    sourceName: sourceName.present ? sourceName.value : this.sourceName,
+    sourceUrl: sourceUrl.present ? sourceUrl.value : this.sourceUrl,
+    sourceAuthor: sourceAuthor.present ? sourceAuthor.value : this.sourceAuthor,
+    licenseCode: licenseCode.present ? licenseCode.value : this.licenseCode,
+    licenseUrl: licenseUrl.present ? licenseUrl.value : this.licenseUrl,
+    lang: lang.present ? lang.value : this.lang,
+    isAiGenerated: isAiGenerated ?? this.isAiGenerated,
+    note: note.present ? note.value : this.note,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+    pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TrainingBlock copyWithCompanion(LocalTrainingBlocksCompanion data) {
+    return TrainingBlock(
+      id: data.id.present ? data.id.value : this.id,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
+      position: data.position.present ? data.position.value : this.position,
+      techniqueId: data.techniqueId.present
+          ? data.techniqueId.value
+          : this.techniqueId,
+      techniqueOrigin: data.techniqueOrigin.present
+          ? data.techniqueOrigin.value
+          : this.techniqueOrigin,
+      techniqueSlug: data.techniqueSlug.present
+          ? data.techniqueSlug.value
+          : this.techniqueSlug,
+      techniqueName: data.techniqueName.present
+          ? data.techniqueName.value
+          : this.techniqueName,
+      techniqueOriginalName: data.techniqueOriginalName.present
+          ? data.techniqueOriginalName.value
+          : this.techniqueOriginalName,
+      masterName: data.masterName.present
+          ? data.masterName.value
+          : this.masterName,
+      chapterTitle: data.chapterTitle.present
+          ? data.chapterTitle.value
+          : this.chapterTitle,
+      workTitle: data.workTitle.present ? data.workTitle.value : this.workTitle,
+      folio: data.folio.present ? data.folio.value : this.folio,
+      sourceName: data.sourceName.present
+          ? data.sourceName.value
+          : this.sourceName,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+      sourceAuthor: data.sourceAuthor.present
+          ? data.sourceAuthor.value
+          : this.sourceAuthor,
+      licenseCode: data.licenseCode.present
+          ? data.licenseCode.value
+          : this.licenseCode,
+      licenseUrl: data.licenseUrl.present
+          ? data.licenseUrl.value
+          : this.licenseUrl,
+      lang: data.lang.present ? data.lang.value : this.lang,
+      isAiGenerated: data.isAiGenerated.present
+          ? data.isAiGenerated.value
+          : this.isAiGenerated,
+      note: data.note.present ? data.note.value : this.note,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      pendingRemoteSync: data.pendingRemoteSync.present
+          ? data.pendingRemoteSync.value
+          : this.pendingRemoteSync,
+      pendingRemoteDelete: data.pendingRemoteDelete.present
+          ? data.pendingRemoteDelete.value
+          : this.pendingRemoteDelete,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingBlock(')
+          ..write('id: $id, ')
+          ..write('folderId: $folderId, ')
+          ..write('position: $position, ')
+          ..write('techniqueId: $techniqueId, ')
+          ..write('techniqueOrigin: $techniqueOrigin, ')
+          ..write('techniqueSlug: $techniqueSlug, ')
+          ..write('techniqueName: $techniqueName, ')
+          ..write('techniqueOriginalName: $techniqueOriginalName, ')
+          ..write('masterName: $masterName, ')
+          ..write('chapterTitle: $chapterTitle, ')
+          ..write('workTitle: $workTitle, ')
+          ..write('folio: $folio, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('sourceAuthor: $sourceAuthor, ')
+          ..write('licenseCode: $licenseCode, ')
+          ..write('licenseUrl: $licenseUrl, ')
+          ..write('lang: $lang, ')
+          ..write('isAiGenerated: $isAiGenerated, ')
+          ..write('note: $note, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    folderId,
+    position,
+    techniqueId,
+    techniqueOrigin,
+    techniqueSlug,
+    techniqueName,
+    techniqueOriginalName,
+    masterName,
+    chapterTitle,
+    workTitle,
+    folio,
+    sourceName,
+    sourceUrl,
+    sourceAuthor,
+    licenseCode,
+    licenseUrl,
+    lang,
+    isAiGenerated,
+    note,
+    remoteId,
+    pendingRemoteSync,
+    pendingRemoteDelete,
+    createdAt,
+    updatedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrainingBlock &&
+          other.id == this.id &&
+          other.folderId == this.folderId &&
+          other.position == this.position &&
+          other.techniqueId == this.techniqueId &&
+          other.techniqueOrigin == this.techniqueOrigin &&
+          other.techniqueSlug == this.techniqueSlug &&
+          other.techniqueName == this.techniqueName &&
+          other.techniqueOriginalName == this.techniqueOriginalName &&
+          other.masterName == this.masterName &&
+          other.chapterTitle == this.chapterTitle &&
+          other.workTitle == this.workTitle &&
+          other.folio == this.folio &&
+          other.sourceName == this.sourceName &&
+          other.sourceUrl == this.sourceUrl &&
+          other.sourceAuthor == this.sourceAuthor &&
+          other.licenseCode == this.licenseCode &&
+          other.licenseUrl == this.licenseUrl &&
+          other.lang == this.lang &&
+          other.isAiGenerated == this.isAiGenerated &&
+          other.note == this.note &&
+          other.remoteId == this.remoteId &&
+          other.pendingRemoteSync == this.pendingRemoteSync &&
+          other.pendingRemoteDelete == this.pendingRemoteDelete &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
+  final Value<String> id;
+  final Value<String> folderId;
+  final Value<int> position;
+  final Value<String?> techniqueId;
+  final Value<String> techniqueOrigin;
+  final Value<String?> techniqueSlug;
+  final Value<String?> techniqueName;
+  final Value<String?> techniqueOriginalName;
+  final Value<String?> masterName;
+  final Value<String?> chapterTitle;
+  final Value<String?> workTitle;
+  final Value<String?> folio;
+  final Value<String?> sourceName;
+  final Value<String?> sourceUrl;
+  final Value<String?> sourceAuthor;
+  final Value<String?> licenseCode;
+  final Value<String?> licenseUrl;
+  final Value<String?> lang;
+  final Value<bool> isAiGenerated;
+  final Value<String?> note;
+  final Value<String?> remoteId;
+  final Value<bool> pendingRemoteSync;
+  final Value<bool> pendingRemoteDelete;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const LocalTrainingBlocksCompanion({
+    this.id = const Value.absent(),
+    this.folderId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.techniqueId = const Value.absent(),
+    this.techniqueOrigin = const Value.absent(),
+    this.techniqueSlug = const Value.absent(),
+    this.techniqueName = const Value.absent(),
+    this.techniqueOriginalName = const Value.absent(),
+    this.masterName = const Value.absent(),
+    this.chapterTitle = const Value.absent(),
+    this.workTitle = const Value.absent(),
+    this.folio = const Value.absent(),
+    this.sourceName = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.sourceAuthor = const Value.absent(),
+    this.licenseCode = const Value.absent(),
+    this.licenseUrl = const Value.absent(),
+    this.lang = const Value.absent(),
+    this.isAiGenerated = const Value.absent(),
+    this.note = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalTrainingBlocksCompanion.insert({
+    required String id,
+    required String folderId,
+    this.position = const Value.absent(),
+    this.techniqueId = const Value.absent(),
+    this.techniqueOrigin = const Value.absent(),
+    this.techniqueSlug = const Value.absent(),
+    this.techniqueName = const Value.absent(),
+    this.techniqueOriginalName = const Value.absent(),
+    this.masterName = const Value.absent(),
+    this.chapterTitle = const Value.absent(),
+    this.workTitle = const Value.absent(),
+    this.folio = const Value.absent(),
+    this.sourceName = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.sourceAuthor = const Value.absent(),
+    this.licenseCode = const Value.absent(),
+    this.licenseUrl = const Value.absent(),
+    this.lang = const Value.absent(),
+    this.isAiGenerated = const Value.absent(),
+    this.note = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       folderId = Value(folderId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TrainingBlock> custom({
+    Expression<String>? id,
+    Expression<String>? folderId,
+    Expression<int>? position,
+    Expression<String>? techniqueId,
+    Expression<String>? techniqueOrigin,
+    Expression<String>? techniqueSlug,
+    Expression<String>? techniqueName,
+    Expression<String>? techniqueOriginalName,
+    Expression<String>? masterName,
+    Expression<String>? chapterTitle,
+    Expression<String>? workTitle,
+    Expression<String>? folio,
+    Expression<String>? sourceName,
+    Expression<String>? sourceUrl,
+    Expression<String>? sourceAuthor,
+    Expression<String>? licenseCode,
+    Expression<String>? licenseUrl,
+    Expression<String>? lang,
+    Expression<bool>? isAiGenerated,
+    Expression<String>? note,
+    Expression<String>? remoteId,
+    Expression<bool>? pendingRemoteSync,
+    Expression<bool>? pendingRemoteDelete,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (folderId != null) 'folder_id': folderId,
+      if (position != null) 'position': position,
+      if (techniqueId != null) 'technique_id': techniqueId,
+      if (techniqueOrigin != null) 'technique_origin': techniqueOrigin,
+      if (techniqueSlug != null) 'technique_slug': techniqueSlug,
+      if (techniqueName != null) 'technique_name': techniqueName,
+      if (techniqueOriginalName != null)
+        'technique_original_name': techniqueOriginalName,
+      if (masterName != null) 'master_name': masterName,
+      if (chapterTitle != null) 'chapter_title': chapterTitle,
+      if (workTitle != null) 'work_title': workTitle,
+      if (folio != null) 'folio': folio,
+      if (sourceName != null) 'source_name': sourceName,
+      if (sourceUrl != null) 'source_url': sourceUrl,
+      if (sourceAuthor != null) 'source_author': sourceAuthor,
+      if (licenseCode != null) 'license_code': licenseCode,
+      if (licenseUrl != null) 'license_url': licenseUrl,
+      if (lang != null) 'lang': lang,
+      if (isAiGenerated != null) 'is_ai_generated': isAiGenerated,
+      if (note != null) 'note': note,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (pendingRemoteSync != null) 'pending_remote_sync': pendingRemoteSync,
+      if (pendingRemoteDelete != null)
+        'pending_remote_delete': pendingRemoteDelete,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalTrainingBlocksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? folderId,
+    Value<int>? position,
+    Value<String?>? techniqueId,
+    Value<String>? techniqueOrigin,
+    Value<String?>? techniqueSlug,
+    Value<String?>? techniqueName,
+    Value<String?>? techniqueOriginalName,
+    Value<String?>? masterName,
+    Value<String?>? chapterTitle,
+    Value<String?>? workTitle,
+    Value<String?>? folio,
+    Value<String?>? sourceName,
+    Value<String?>? sourceUrl,
+    Value<String?>? sourceAuthor,
+    Value<String?>? licenseCode,
+    Value<String?>? licenseUrl,
+    Value<String?>? lang,
+    Value<bool>? isAiGenerated,
+    Value<String?>? note,
+    Value<String?>? remoteId,
+    Value<bool>? pendingRemoteSync,
+    Value<bool>? pendingRemoteDelete,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LocalTrainingBlocksCompanion(
+      id: id ?? this.id,
+      folderId: folderId ?? this.folderId,
+      position: position ?? this.position,
+      techniqueId: techniqueId ?? this.techniqueId,
+      techniqueOrigin: techniqueOrigin ?? this.techniqueOrigin,
+      techniqueSlug: techniqueSlug ?? this.techniqueSlug,
+      techniqueName: techniqueName ?? this.techniqueName,
+      techniqueOriginalName:
+          techniqueOriginalName ?? this.techniqueOriginalName,
+      masterName: masterName ?? this.masterName,
+      chapterTitle: chapterTitle ?? this.chapterTitle,
+      workTitle: workTitle ?? this.workTitle,
+      folio: folio ?? this.folio,
+      sourceName: sourceName ?? this.sourceName,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      sourceAuthor: sourceAuthor ?? this.sourceAuthor,
+      licenseCode: licenseCode ?? this.licenseCode,
+      licenseUrl: licenseUrl ?? this.licenseUrl,
+      lang: lang ?? this.lang,
+      isAiGenerated: isAiGenerated ?? this.isAiGenerated,
+      note: note ?? this.note,
+      remoteId: remoteId ?? this.remoteId,
+      pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+      pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (folderId.present) {
+      map['folder_id'] = Variable<String>(folderId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (techniqueId.present) {
+      map['technique_id'] = Variable<String>(techniqueId.value);
+    }
+    if (techniqueOrigin.present) {
+      map['technique_origin'] = Variable<String>(techniqueOrigin.value);
+    }
+    if (techniqueSlug.present) {
+      map['technique_slug'] = Variable<String>(techniqueSlug.value);
+    }
+    if (techniqueName.present) {
+      map['technique_name'] = Variable<String>(techniqueName.value);
+    }
+    if (techniqueOriginalName.present) {
+      map['technique_original_name'] = Variable<String>(
+        techniqueOriginalName.value,
+      );
+    }
+    if (masterName.present) {
+      map['master_name'] = Variable<String>(masterName.value);
+    }
+    if (chapterTitle.present) {
+      map['chapter_title'] = Variable<String>(chapterTitle.value);
+    }
+    if (workTitle.present) {
+      map['work_title'] = Variable<String>(workTitle.value);
+    }
+    if (folio.present) {
+      map['folio'] = Variable<String>(folio.value);
+    }
+    if (sourceName.present) {
+      map['source_name'] = Variable<String>(sourceName.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
+    }
+    if (sourceAuthor.present) {
+      map['source_author'] = Variable<String>(sourceAuthor.value);
+    }
+    if (licenseCode.present) {
+      map['license_code'] = Variable<String>(licenseCode.value);
+    }
+    if (licenseUrl.present) {
+      map['license_url'] = Variable<String>(licenseUrl.value);
+    }
+    if (lang.present) {
+      map['lang'] = Variable<String>(lang.value);
+    }
+    if (isAiGenerated.present) {
+      map['is_ai_generated'] = Variable<bool>(isAiGenerated.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (pendingRemoteSync.present) {
+      map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync.value);
+    }
+    if (pendingRemoteDelete.present) {
+      map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTrainingBlocksCompanion(')
+          ..write('id: $id, ')
+          ..write('folderId: $folderId, ')
+          ..write('position: $position, ')
+          ..write('techniqueId: $techniqueId, ')
+          ..write('techniqueOrigin: $techniqueOrigin, ')
+          ..write('techniqueSlug: $techniqueSlug, ')
+          ..write('techniqueName: $techniqueName, ')
+          ..write('techniqueOriginalName: $techniqueOriginalName, ')
+          ..write('masterName: $masterName, ')
+          ..write('chapterTitle: $chapterTitle, ')
+          ..write('workTitle: $workTitle, ')
+          ..write('folio: $folio, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('sourceAuthor: $sourceAuthor, ')
+          ..write('licenseCode: $licenseCode, ')
+          ..write('licenseUrl: $licenseUrl, ')
+          ..write('lang: $lang, ')
+          ..write('isAiGenerated: $isAiGenerated, ')
+          ..write('note: $note, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalTrainingBlockImagesTable extends LocalTrainingBlockImages
+    with TableInfo<$LocalTrainingBlockImagesTable, TrainingBlockImage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTrainingBlockImagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _blockIdMeta = const VerificationMeta(
+    'blockId',
+  );
+  @override
+  late final GeneratedColumn<String> blockId = GeneratedColumn<String>(
+    'block_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('image/jpeg'),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _storagePathMeta = const VerificationMeta(
+    'storagePath',
+  );
+  @override
+  late final GeneratedColumn<String> storagePath = GeneratedColumn<String>(
+    'storage_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pendingRemoteSyncMeta = const VerificationMeta(
+    'pendingRemoteSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingRemoteSync = GeneratedColumn<bool>(
+    'pending_remote_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _pendingRemoteDeleteMeta =
+      const VerificationMeta('pendingRemoteDelete');
+  @override
+  late final GeneratedColumn<bool> pendingRemoteDelete = GeneratedColumn<bool>(
+    'pending_remote_delete',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_delete" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    blockId,
+    bytes,
+    mimeType,
+    sortOrder,
+    storagePath,
+    remoteId,
+    pendingRemoteSync,
+    pendingRemoteDelete,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_training_block_images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrainingBlockImage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('block_id')) {
+      context.handle(
+        _blockIdMeta,
+        blockId.isAcceptableOrUnknown(data['block_id']!, _blockIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_blockIdMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('storage_path')) {
+      context.handle(
+        _storagePathMeta,
+        storagePath.isAcceptableOrUnknown(
+          data['storage_path']!,
+          _storagePathMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('pending_remote_sync')) {
+      context.handle(
+        _pendingRemoteSyncMeta,
+        pendingRemoteSync.isAcceptableOrUnknown(
+          data['pending_remote_sync']!,
+          _pendingRemoteSyncMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pending_remote_delete')) {
+      context.handle(
+        _pendingRemoteDeleteMeta,
+        pendingRemoteDelete.isAcceptableOrUnknown(
+          data['pending_remote_delete']!,
+          _pendingRemoteDeleteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrainingBlockImage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrainingBlockImage(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      blockId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}block_id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      storagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}storage_path'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      pendingRemoteSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_sync'],
+      )!,
+      pendingRemoteDelete: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_delete'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalTrainingBlockImagesTable createAlias(String alias) {
+    return $LocalTrainingBlockImagesTable(attachedDatabase, alias);
+  }
+}
+
+class TrainingBlockImage extends DataClass
+    implements Insertable<TrainingBlockImage> {
+  final String id;
+  final String blockId;
+  final Uint8List bytes;
+  final String mimeType;
+  final int sortOrder;
+  final String? storagePath;
+  final String? remoteId;
+  final bool pendingRemoteSync;
+  final bool pendingRemoteDelete;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const TrainingBlockImage({
+    required this.id,
+    required this.blockId,
+    required this.bytes,
+    required this.mimeType,
+    required this.sortOrder,
+    this.storagePath,
+    this.remoteId,
+    required this.pendingRemoteSync,
+    required this.pendingRemoteDelete,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['block_id'] = Variable<String>(blockId);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    map['mime_type'] = Variable<String>(mimeType);
+    map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || storagePath != null) {
+      map['storage_path'] = Variable<String>(storagePath);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync);
+    map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LocalTrainingBlockImagesCompanion toCompanion(bool nullToAbsent) {
+    return LocalTrainingBlockImagesCompanion(
+      id: Value(id),
+      blockId: Value(blockId),
+      bytes: Value(bytes),
+      mimeType: Value(mimeType),
+      sortOrder: Value(sortOrder),
+      storagePath: storagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(storagePath),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      pendingRemoteSync: Value(pendingRemoteSync),
+      pendingRemoteDelete: Value(pendingRemoteDelete),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TrainingBlockImage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrainingBlockImage(
+      id: serializer.fromJson<String>(json['id']),
+      blockId: serializer.fromJson<String>(json['blockId']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+      mimeType: serializer.fromJson<String>(json['mimeType']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      storagePath: serializer.fromJson<String?>(json['storagePath']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      pendingRemoteSync: serializer.fromJson<bool>(json['pendingRemoteSync']),
+      pendingRemoteDelete: serializer.fromJson<bool>(
+        json['pendingRemoteDelete'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'blockId': serializer.toJson<String>(blockId),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+      'mimeType': serializer.toJson<String>(mimeType),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'storagePath': serializer.toJson<String?>(storagePath),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'pendingRemoteSync': serializer.toJson<bool>(pendingRemoteSync),
+      'pendingRemoteDelete': serializer.toJson<bool>(pendingRemoteDelete),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  TrainingBlockImage copyWith({
+    String? id,
+    String? blockId,
+    Uint8List? bytes,
+    String? mimeType,
+    int? sortOrder,
+    Value<String?> storagePath = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    bool? pendingRemoteSync,
+    bool? pendingRemoteDelete,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => TrainingBlockImage(
+    id: id ?? this.id,
+    blockId: blockId ?? this.blockId,
+    bytes: bytes ?? this.bytes,
+    mimeType: mimeType ?? this.mimeType,
+    sortOrder: sortOrder ?? this.sortOrder,
+    storagePath: storagePath.present ? storagePath.value : this.storagePath,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+    pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TrainingBlockImage copyWithCompanion(LocalTrainingBlockImagesCompanion data) {
+    return TrainingBlockImage(
+      id: data.id.present ? data.id.value : this.id,
+      blockId: data.blockId.present ? data.blockId.value : this.blockId,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      storagePath: data.storagePath.present
+          ? data.storagePath.value
+          : this.storagePath,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      pendingRemoteSync: data.pendingRemoteSync.present
+          ? data.pendingRemoteSync.value
+          : this.pendingRemoteSync,
+      pendingRemoteDelete: data.pendingRemoteDelete.present
+          ? data.pendingRemoteDelete.value
+          : this.pendingRemoteDelete,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingBlockImage(')
+          ..write('id: $id, ')
+          ..write('blockId: $blockId, ')
+          ..write('bytes: $bytes, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('storagePath: $storagePath, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    blockId,
+    $driftBlobEquality.hash(bytes),
+    mimeType,
+    sortOrder,
+    storagePath,
+    remoteId,
+    pendingRemoteSync,
+    pendingRemoteDelete,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrainingBlockImage &&
+          other.id == this.id &&
+          other.blockId == this.blockId &&
+          $driftBlobEquality.equals(other.bytes, this.bytes) &&
+          other.mimeType == this.mimeType &&
+          other.sortOrder == this.sortOrder &&
+          other.storagePath == this.storagePath &&
+          other.remoteId == this.remoteId &&
+          other.pendingRemoteSync == this.pendingRemoteSync &&
+          other.pendingRemoteDelete == this.pendingRemoteDelete &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LocalTrainingBlockImagesCompanion
+    extends UpdateCompanion<TrainingBlockImage> {
+  final Value<String> id;
+  final Value<String> blockId;
+  final Value<Uint8List> bytes;
+  final Value<String> mimeType;
+  final Value<int> sortOrder;
+  final Value<String?> storagePath;
+  final Value<String?> remoteId;
+  final Value<bool> pendingRemoteSync;
+  final Value<bool> pendingRemoteDelete;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const LocalTrainingBlockImagesCompanion({
+    this.id = const Value.absent(),
+    this.blockId = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.storagePath = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalTrainingBlockImagesCompanion.insert({
+    required String id,
+    required String blockId,
+    required Uint8List bytes,
+    this.mimeType = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.storagePath = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.pendingRemoteDelete = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       blockId = Value(blockId),
+       bytes = Value(bytes),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TrainingBlockImage> custom({
+    Expression<String>? id,
+    Expression<String>? blockId,
+    Expression<Uint8List>? bytes,
+    Expression<String>? mimeType,
+    Expression<int>? sortOrder,
+    Expression<String>? storagePath,
+    Expression<String>? remoteId,
+    Expression<bool>? pendingRemoteSync,
+    Expression<bool>? pendingRemoteDelete,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (blockId != null) 'block_id': blockId,
+      if (bytes != null) 'bytes': bytes,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (storagePath != null) 'storage_path': storagePath,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (pendingRemoteSync != null) 'pending_remote_sync': pendingRemoteSync,
+      if (pendingRemoteDelete != null)
+        'pending_remote_delete': pendingRemoteDelete,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalTrainingBlockImagesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? blockId,
+    Value<Uint8List>? bytes,
+    Value<String>? mimeType,
+    Value<int>? sortOrder,
+    Value<String?>? storagePath,
+    Value<String?>? remoteId,
+    Value<bool>? pendingRemoteSync,
+    Value<bool>? pendingRemoteDelete,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LocalTrainingBlockImagesCompanion(
+      id: id ?? this.id,
+      blockId: blockId ?? this.blockId,
+      bytes: bytes ?? this.bytes,
+      mimeType: mimeType ?? this.mimeType,
+      sortOrder: sortOrder ?? this.sortOrder,
+      storagePath: storagePath ?? this.storagePath,
+      remoteId: remoteId ?? this.remoteId,
+      pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+      pendingRemoteDelete: pendingRemoteDelete ?? this.pendingRemoteDelete,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (blockId.present) {
+      map['block_id'] = Variable<String>(blockId.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (storagePath.present) {
+      map['storage_path'] = Variable<String>(storagePath.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (pendingRemoteSync.present) {
+      map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync.value);
+    }
+    if (pendingRemoteDelete.present) {
+      map['pending_remote_delete'] = Variable<bool>(pendingRemoteDelete.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTrainingBlockImagesCompanion(')
+          ..write('id: $id, ')
+          ..write('blockId: $blockId, ')
+          ..write('bytes: $bytes, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('storagePath: $storagePath, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('pendingRemoteDelete: $pendingRemoteDelete, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalTechniqueProgressTable extends LocalTechniqueProgress
+    with TableInfo<$LocalTechniqueProgressTable, TechniqueProgress> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTechniqueProgressTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _techniqueIdMeta = const VerificationMeta(
+    'techniqueId',
+  );
+  @override
+  late final GeneratedColumn<String> techniqueId = GeneratedColumn<String>(
+    'technique_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastTrainedAtMeta = const VerificationMeta(
+    'lastTrainedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastTrainedAt =
+      GeneratedColumn<DateTime>(
+        'last_trained_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _timesTrainedMeta = const VerificationMeta(
+    'timesTrained',
+  );
+  @override
+  late final GeneratedColumn<int> timesTrained = GeneratedColumn<int>(
+    'times_trained',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pendingRemoteSyncMeta = const VerificationMeta(
+    'pendingRemoteSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingRemoteSync = GeneratedColumn<bool>(
+    'pending_remote_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_remote_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    techniqueId,
+    lastTrainedAt,
+    timesTrained,
+    pendingRemoteSync,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_technique_progress';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TechniqueProgress> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('technique_id')) {
+      context.handle(
+        _techniqueIdMeta,
+        techniqueId.isAcceptableOrUnknown(
+          data['technique_id']!,
+          _techniqueIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_techniqueIdMeta);
+    }
+    if (data.containsKey('last_trained_at')) {
+      context.handle(
+        _lastTrainedAtMeta,
+        lastTrainedAt.isAcceptableOrUnknown(
+          data['last_trained_at']!,
+          _lastTrainedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('times_trained')) {
+      context.handle(
+        _timesTrainedMeta,
+        timesTrained.isAcceptableOrUnknown(
+          data['times_trained']!,
+          _timesTrainedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pending_remote_sync')) {
+      context.handle(
+        _pendingRemoteSyncMeta,
+        pendingRemoteSync.isAcceptableOrUnknown(
+          data['pending_remote_sync']!,
+          _pendingRemoteSyncMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {techniqueId};
+  @override
+  TechniqueProgress map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TechniqueProgress(
+      techniqueId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}technique_id'],
+      )!,
+      lastTrainedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_trained_at'],
+      ),
+      timesTrained: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}times_trained'],
+      )!,
+      pendingRemoteSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_remote_sync'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalTechniqueProgressTable createAlias(String alias) {
+    return $LocalTechniqueProgressTable(attachedDatabase, alias);
+  }
+}
+
+class TechniqueProgress extends DataClass
+    implements Insertable<TechniqueProgress> {
+  final String techniqueId;
+  final DateTime? lastTrainedAt;
+  final int timesTrained;
+  final bool pendingRemoteSync;
+  final DateTime updatedAt;
+  const TechniqueProgress({
+    required this.techniqueId,
+    this.lastTrainedAt,
+    required this.timesTrained,
+    required this.pendingRemoteSync,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['technique_id'] = Variable<String>(techniqueId);
+    if (!nullToAbsent || lastTrainedAt != null) {
+      map['last_trained_at'] = Variable<DateTime>(lastTrainedAt);
+    }
+    map['times_trained'] = Variable<int>(timesTrained);
+    map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LocalTechniqueProgressCompanion toCompanion(bool nullToAbsent) {
+    return LocalTechniqueProgressCompanion(
+      techniqueId: Value(techniqueId),
+      lastTrainedAt: lastTrainedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastTrainedAt),
+      timesTrained: Value(timesTrained),
+      pendingRemoteSync: Value(pendingRemoteSync),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TechniqueProgress.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TechniqueProgress(
+      techniqueId: serializer.fromJson<String>(json['techniqueId']),
+      lastTrainedAt: serializer.fromJson<DateTime?>(json['lastTrainedAt']),
+      timesTrained: serializer.fromJson<int>(json['timesTrained']),
+      pendingRemoteSync: serializer.fromJson<bool>(json['pendingRemoteSync']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'techniqueId': serializer.toJson<String>(techniqueId),
+      'lastTrainedAt': serializer.toJson<DateTime?>(lastTrainedAt),
+      'timesTrained': serializer.toJson<int>(timesTrained),
+      'pendingRemoteSync': serializer.toJson<bool>(pendingRemoteSync),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  TechniqueProgress copyWith({
+    String? techniqueId,
+    Value<DateTime?> lastTrainedAt = const Value.absent(),
+    int? timesTrained,
+    bool? pendingRemoteSync,
+    DateTime? updatedAt,
+  }) => TechniqueProgress(
+    techniqueId: techniqueId ?? this.techniqueId,
+    lastTrainedAt: lastTrainedAt.present
+        ? lastTrainedAt.value
+        : this.lastTrainedAt,
+    timesTrained: timesTrained ?? this.timesTrained,
+    pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TechniqueProgress copyWithCompanion(LocalTechniqueProgressCompanion data) {
+    return TechniqueProgress(
+      techniqueId: data.techniqueId.present
+          ? data.techniqueId.value
+          : this.techniqueId,
+      lastTrainedAt: data.lastTrainedAt.present
+          ? data.lastTrainedAt.value
+          : this.lastTrainedAt,
+      timesTrained: data.timesTrained.present
+          ? data.timesTrained.value
+          : this.timesTrained,
+      pendingRemoteSync: data.pendingRemoteSync.present
+          ? data.pendingRemoteSync.value
+          : this.pendingRemoteSync,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TechniqueProgress(')
+          ..write('techniqueId: $techniqueId, ')
+          ..write('lastTrainedAt: $lastTrainedAt, ')
+          ..write('timesTrained: $timesTrained, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    techniqueId,
+    lastTrainedAt,
+    timesTrained,
+    pendingRemoteSync,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TechniqueProgress &&
+          other.techniqueId == this.techniqueId &&
+          other.lastTrainedAt == this.lastTrainedAt &&
+          other.timesTrained == this.timesTrained &&
+          other.pendingRemoteSync == this.pendingRemoteSync &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LocalTechniqueProgressCompanion
+    extends UpdateCompanion<TechniqueProgress> {
+  final Value<String> techniqueId;
+  final Value<DateTime?> lastTrainedAt;
+  final Value<int> timesTrained;
+  final Value<bool> pendingRemoteSync;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const LocalTechniqueProgressCompanion({
+    this.techniqueId = const Value.absent(),
+    this.lastTrainedAt = const Value.absent(),
+    this.timesTrained = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalTechniqueProgressCompanion.insert({
+    required String techniqueId,
+    this.lastTrainedAt = const Value.absent(),
+    this.timesTrained = const Value.absent(),
+    this.pendingRemoteSync = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : techniqueId = Value(techniqueId),
+       updatedAt = Value(updatedAt);
+  static Insertable<TechniqueProgress> custom({
+    Expression<String>? techniqueId,
+    Expression<DateTime>? lastTrainedAt,
+    Expression<int>? timesTrained,
+    Expression<bool>? pendingRemoteSync,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (techniqueId != null) 'technique_id': techniqueId,
+      if (lastTrainedAt != null) 'last_trained_at': lastTrainedAt,
+      if (timesTrained != null) 'times_trained': timesTrained,
+      if (pendingRemoteSync != null) 'pending_remote_sync': pendingRemoteSync,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalTechniqueProgressCompanion copyWith({
+    Value<String>? techniqueId,
+    Value<DateTime?>? lastTrainedAt,
+    Value<int>? timesTrained,
+    Value<bool>? pendingRemoteSync,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LocalTechniqueProgressCompanion(
+      techniqueId: techniqueId ?? this.techniqueId,
+      lastTrainedAt: lastTrainedAt ?? this.lastTrainedAt,
+      timesTrained: timesTrained ?? this.timesTrained,
+      pendingRemoteSync: pendingRemoteSync ?? this.pendingRemoteSync,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (techniqueId.present) {
+      map['technique_id'] = Variable<String>(techniqueId.value);
+    }
+    if (lastTrainedAt.present) {
+      map['last_trained_at'] = Variable<DateTime>(lastTrainedAt.value);
+    }
+    if (timesTrained.present) {
+      map['times_trained'] = Variable<int>(timesTrained.value);
+    }
+    if (pendingRemoteSync.present) {
+      map['pending_remote_sync'] = Variable<bool>(pendingRemoteSync.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTechniqueProgressCompanion(')
+          ..write('techniqueId: $techniqueId, ')
+          ..write('lastTrainedAt: $lastTrainedAt, ')
+          ..write('timesTrained: $timesTrained, ')
+          ..write('pendingRemoteSync: $pendingRemoteSync, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HemaDatabase extends GeneratedDatabase {
   _$HemaDatabase(QueryExecutor e) : super(e);
   $HemaDatabaseManager get managers => $HemaDatabaseManager(this);
@@ -18743,6 +22054,14 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
   late final $UserChapterImagesTable userChapterImages =
       $UserChapterImagesTable(this);
   late final $LocalFavoritesTable localFavorites = $LocalFavoritesTable(this);
+  late final $LocalTrainingFoldersTable localTrainingFolders =
+      $LocalTrainingFoldersTable(this);
+  late final $LocalTrainingBlocksTable localTrainingBlocks =
+      $LocalTrainingBlocksTable(this);
+  late final $LocalTrainingBlockImagesTable localTrainingBlockImages =
+      $LocalTrainingBlockImagesTable(this);
+  late final $LocalTechniqueProgressTable localTechniqueProgress =
+      $LocalTechniqueProgressTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -18779,6 +22098,10 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
     userChapters,
     userChapterImages,
     localFavorites,
+    localTrainingFolders,
+    localTrainingBlocks,
+    localTrainingBlockImages,
+    localTechniqueProgress,
   ];
 }
 
@@ -26196,6 +29519,7 @@ typedef $$LocalTrainingSessionsTableCreateCompanionBuilder =
       Value<bool> pendingRemoteDelete,
       required DateTime createdAt,
       required DateTime updatedAt,
+      Value<String?> folderId,
       Value<int> rowid,
     });
 typedef $$LocalTrainingSessionsTableUpdateCompanionBuilder =
@@ -26210,6 +29534,7 @@ typedef $$LocalTrainingSessionsTableUpdateCompanionBuilder =
       Value<bool> pendingRemoteDelete,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<String?> folderId,
       Value<int> rowid,
     });
 
@@ -26269,6 +29594,11 @@ class $$LocalTrainingSessionsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folderId => $composableBuilder(
+    column: $table.folderId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -26331,6 +29661,11 @@ class $$LocalTrainingSessionsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get folderId => $composableBuilder(
+    column: $table.folderId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalTrainingSessionsTableAnnotationComposer
@@ -26375,6 +29710,9 @@ class $$LocalTrainingSessionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get folderId =>
+      $composableBuilder(column: $table.folderId, builder: (column) => column);
 }
 
 class $$LocalTrainingSessionsTableTableManager
@@ -26433,6 +29771,7 @@ class $$LocalTrainingSessionsTableTableManager
                 Value<bool> pendingRemoteDelete = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> folderId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalTrainingSessionsCompanion(
                 id: id,
@@ -26445,6 +29784,7 @@ class $$LocalTrainingSessionsTableTableManager
                 pendingRemoteDelete: pendingRemoteDelete,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                folderId: folderId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -26459,6 +29799,7 @@ class $$LocalTrainingSessionsTableTableManager
                 Value<bool> pendingRemoteDelete = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
+                Value<String?> folderId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalTrainingSessionsCompanion.insert(
                 id: id,
@@ -26471,6 +29812,7 @@ class $$LocalTrainingSessionsTableTableManager
                 pendingRemoteDelete: pendingRemoteDelete,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                folderId: folderId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -26518,6 +29860,7 @@ typedef $$LocalSessionEntriesTableCreateCompanionBuilder =
     LocalSessionEntriesCompanion Function({
       required String id,
       required String sessionId,
+      Value<String?> blockId,
       Value<String?> drillId,
       Value<String?> techniqueId,
       Value<int?> durationSeconds,
@@ -26533,6 +29876,7 @@ typedef $$LocalSessionEntriesTableUpdateCompanionBuilder =
     LocalSessionEntriesCompanion Function({
       Value<String> id,
       Value<String> sessionId,
+      Value<String?> blockId,
       Value<String?> drillId,
       Value<String?> techniqueId,
       Value<int?> durationSeconds,
@@ -26561,6 +29905,11 @@ class $$LocalSessionEntriesTableFilterComposer
 
   ColumnFilters<String> get sessionId => $composableBuilder(
     column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get blockId => $composableBuilder(
+    column: $table.blockId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -26629,6 +29978,11 @@ class $$LocalSessionEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get blockId => $composableBuilder(
+    column: $table.blockId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get drillId => $composableBuilder(
     column: $table.drillId,
     builder: (column) => ColumnOrderings(column),
@@ -26689,6 +30043,9 @@ class $$LocalSessionEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get sessionId =>
       $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get blockId =>
+      $composableBuilder(column: $table.blockId, builder: (column) => column);
 
   GeneratedColumn<String> get drillId =>
       $composableBuilder(column: $table.drillId, builder: (column) => column);
@@ -26771,6 +30128,7 @@ class $$LocalSessionEntriesTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> sessionId = const Value.absent(),
+                Value<String?> blockId = const Value.absent(),
                 Value<String?> drillId = const Value.absent(),
                 Value<String?> techniqueId = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
@@ -26784,6 +30142,7 @@ class $$LocalSessionEntriesTableTableManager
               }) => LocalSessionEntriesCompanion(
                 id: id,
                 sessionId: sessionId,
+                blockId: blockId,
                 drillId: drillId,
                 techniqueId: techniqueId,
                 durationSeconds: durationSeconds,
@@ -26799,6 +30158,7 @@ class $$LocalSessionEntriesTableTableManager
               ({
                 required String id,
                 required String sessionId,
+                Value<String?> blockId = const Value.absent(),
                 Value<String?> drillId = const Value.absent(),
                 Value<String?> techniqueId = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
@@ -26812,6 +30172,7 @@ class $$LocalSessionEntriesTableTableManager
               }) => LocalSessionEntriesCompanion.insert(
                 id: id,
                 sessionId: sessionId,
+                blockId: blockId,
                 drillId: drillId,
                 techniqueId: techniqueId,
                 durationSeconds: durationSeconds,
@@ -28301,6 +31662,1598 @@ typedef $$LocalFavoritesTableProcessedTableManager =
       LocalFavorite,
       PrefetchHooks Function()
     >;
+typedef $$LocalTrainingFoldersTableCreateCompanionBuilder =
+    LocalTrainingFoldersCompanion Function({
+      required String id,
+      required String name,
+      Value<String?> notes,
+      Value<String> origin,
+      Value<String?> importedFrom,
+      Value<DateTime?> importedAt,
+      Value<DateTime?> lastUsedAt,
+      Value<String?> remoteId,
+      Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LocalTrainingFoldersTableUpdateCompanionBuilder =
+    LocalTrainingFoldersCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String?> notes,
+      Value<String> origin,
+      Value<String?> importedFrom,
+      Value<DateTime?> importedAt,
+      Value<DateTime?> lastUsedAt,
+      Value<String?> remoteId,
+      Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$LocalTrainingFoldersTableFilterComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingFoldersTable> {
+  $$LocalTrainingFoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get importedFrom => $composableBuilder(
+    column: $table.importedFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalTrainingFoldersTableOrderingComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingFoldersTable> {
+  $$LocalTrainingFoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get importedFrom => $composableBuilder(
+    column: $table.importedFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalTrainingFoldersTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingFoldersTable> {
+  $$LocalTrainingFoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<String> get importedFrom => $composableBuilder(
+    column: $table.importedFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LocalTrainingFoldersTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $LocalTrainingFoldersTable,
+          TrainingFolder,
+          $$LocalTrainingFoldersTableFilterComposer,
+          $$LocalTrainingFoldersTableOrderingComposer,
+          $$LocalTrainingFoldersTableAnnotationComposer,
+          $$LocalTrainingFoldersTableCreateCompanionBuilder,
+          $$LocalTrainingFoldersTableUpdateCompanionBuilder,
+          (
+            TrainingFolder,
+            BaseReferences<
+              _$HemaDatabase,
+              $LocalTrainingFoldersTable,
+              TrainingFolder
+            >,
+          ),
+          TrainingFolder,
+          PrefetchHooks Function()
+        > {
+  $$LocalTrainingFoldersTableTableManager(
+    _$HemaDatabase db,
+    $LocalTrainingFoldersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalTrainingFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalTrainingFoldersTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$LocalTrainingFoldersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<String?> importedFrom = const Value.absent(),
+                Value<DateTime?> importedAt = const Value.absent(),
+                Value<DateTime?> lastUsedAt = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTrainingFoldersCompanion(
+                id: id,
+                name: name,
+                notes: notes,
+                origin: origin,
+                importedFrom: importedFrom,
+                importedAt: importedAt,
+                lastUsedAt: lastUsedAt,
+                remoteId: remoteId,
+                pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> notes = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<String?> importedFrom = const Value.absent(),
+                Value<DateTime?> importedAt = const Value.absent(),
+                Value<DateTime?> lastUsedAt = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTrainingFoldersCompanion.insert(
+                id: id,
+                name: name,
+                notes: notes,
+                origin: origin,
+                importedFrom: importedFrom,
+                importedAt: importedAt,
+                lastUsedAt: lastUsedAt,
+                remoteId: remoteId,
+                pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalTrainingFoldersTable, TrainingFolder>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $LocalTrainingFoldersTable,
+                    TrainingFolder
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalTrainingFoldersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $LocalTrainingFoldersTable,
+      TrainingFolder,
+      $$LocalTrainingFoldersTableFilterComposer,
+      $$LocalTrainingFoldersTableOrderingComposer,
+      $$LocalTrainingFoldersTableAnnotationComposer,
+      $$LocalTrainingFoldersTableCreateCompanionBuilder,
+      $$LocalTrainingFoldersTableUpdateCompanionBuilder,
+      (
+        TrainingFolder,
+        BaseReferences<
+          _$HemaDatabase,
+          $LocalTrainingFoldersTable,
+          TrainingFolder
+        >,
+      ),
+      TrainingFolder,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalTrainingBlocksTableCreateCompanionBuilder =
+    LocalTrainingBlocksCompanion Function({
+      required String id,
+      required String folderId,
+      Value<int> position,
+      Value<String?> techniqueId,
+      Value<String> techniqueOrigin,
+      Value<String?> techniqueSlug,
+      Value<String?> techniqueName,
+      Value<String?> techniqueOriginalName,
+      Value<String?> masterName,
+      Value<String?> chapterTitle,
+      Value<String?> workTitle,
+      Value<String?> folio,
+      Value<String?> sourceName,
+      Value<String?> sourceUrl,
+      Value<String?> sourceAuthor,
+      Value<String?> licenseCode,
+      Value<String?> licenseUrl,
+      Value<String?> lang,
+      Value<bool> isAiGenerated,
+      Value<String?> note,
+      Value<String?> remoteId,
+      Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LocalTrainingBlocksTableUpdateCompanionBuilder =
+    LocalTrainingBlocksCompanion Function({
+      Value<String> id,
+      Value<String> folderId,
+      Value<int> position,
+      Value<String?> techniqueId,
+      Value<String> techniqueOrigin,
+      Value<String?> techniqueSlug,
+      Value<String?> techniqueName,
+      Value<String?> techniqueOriginalName,
+      Value<String?> masterName,
+      Value<String?> chapterTitle,
+      Value<String?> workTitle,
+      Value<String?> folio,
+      Value<String?> sourceName,
+      Value<String?> sourceUrl,
+      Value<String?> sourceAuthor,
+      Value<String?> licenseCode,
+      Value<String?> licenseUrl,
+      Value<String?> lang,
+      Value<bool> isAiGenerated,
+      Value<String?> note,
+      Value<String?> remoteId,
+      Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$LocalTrainingBlocksTableFilterComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingBlocksTable> {
+  $$LocalTrainingBlocksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folderId => $composableBuilder(
+    column: $table.folderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get techniqueOrigin => $composableBuilder(
+    column: $table.techniqueOrigin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get techniqueSlug => $composableBuilder(
+    column: $table.techniqueSlug,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get techniqueName => $composableBuilder(
+    column: $table.techniqueName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get techniqueOriginalName => $composableBuilder(
+    column: $table.techniqueOriginalName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get masterName => $composableBuilder(
+    column: $table.masterName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterTitle => $composableBuilder(
+    column: $table.chapterTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workTitle => $composableBuilder(
+    column: $table.workTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folio => $composableBuilder(
+    column: $table.folio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceAuthor => $composableBuilder(
+    column: $table.sourceAuthor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get licenseCode => $composableBuilder(
+    column: $table.licenseCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isAiGenerated => $composableBuilder(
+    column: $table.isAiGenerated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalTrainingBlocksTableOrderingComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingBlocksTable> {
+  $$LocalTrainingBlocksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get folderId => $composableBuilder(
+    column: $table.folderId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get techniqueOrigin => $composableBuilder(
+    column: $table.techniqueOrigin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get techniqueSlug => $composableBuilder(
+    column: $table.techniqueSlug,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get techniqueName => $composableBuilder(
+    column: $table.techniqueName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get techniqueOriginalName => $composableBuilder(
+    column: $table.techniqueOriginalName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get masterName => $composableBuilder(
+    column: $table.masterName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chapterTitle => $composableBuilder(
+    column: $table.chapterTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workTitle => $composableBuilder(
+    column: $table.workTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get folio => $composableBuilder(
+    column: $table.folio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceAuthor => $composableBuilder(
+    column: $table.sourceAuthor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get licenseCode => $composableBuilder(
+    column: $table.licenseCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isAiGenerated => $composableBuilder(
+    column: $table.isAiGenerated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalTrainingBlocksTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingBlocksTable> {
+  $$LocalTrainingBlocksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get folderId =>
+      $composableBuilder(column: $table.folderId, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get techniqueOrigin => $composableBuilder(
+    column: $table.techniqueOrigin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get techniqueSlug => $composableBuilder(
+    column: $table.techniqueSlug,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get techniqueName => $composableBuilder(
+    column: $table.techniqueName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get techniqueOriginalName => $composableBuilder(
+    column: $table.techniqueOriginalName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get masterName => $composableBuilder(
+    column: $table.masterName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get chapterTitle => $composableBuilder(
+    column: $table.chapterTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get workTitle =>
+      $composableBuilder(column: $table.workTitle, builder: (column) => column);
+
+  GeneratedColumn<String> get folio =>
+      $composableBuilder(column: $table.folio, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceAuthor => $composableBuilder(
+    column: $table.sourceAuthor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get licenseCode => $composableBuilder(
+    column: $table.licenseCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get licenseUrl => $composableBuilder(
+    column: $table.licenseUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lang =>
+      $composableBuilder(column: $table.lang, builder: (column) => column);
+
+  GeneratedColumn<bool> get isAiGenerated => $composableBuilder(
+    column: $table.isAiGenerated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LocalTrainingBlocksTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $LocalTrainingBlocksTable,
+          TrainingBlock,
+          $$LocalTrainingBlocksTableFilterComposer,
+          $$LocalTrainingBlocksTableOrderingComposer,
+          $$LocalTrainingBlocksTableAnnotationComposer,
+          $$LocalTrainingBlocksTableCreateCompanionBuilder,
+          $$LocalTrainingBlocksTableUpdateCompanionBuilder,
+          (
+            TrainingBlock,
+            BaseReferences<
+              _$HemaDatabase,
+              $LocalTrainingBlocksTable,
+              TrainingBlock
+            >,
+          ),
+          TrainingBlock,
+          PrefetchHooks Function()
+        > {
+  $$LocalTrainingBlocksTableTableManager(
+    _$HemaDatabase db,
+    $LocalTrainingBlocksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalTrainingBlocksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalTrainingBlocksTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$LocalTrainingBlocksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> folderId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String?> techniqueId = const Value.absent(),
+                Value<String> techniqueOrigin = const Value.absent(),
+                Value<String?> techniqueSlug = const Value.absent(),
+                Value<String?> techniqueName = const Value.absent(),
+                Value<String?> techniqueOriginalName = const Value.absent(),
+                Value<String?> masterName = const Value.absent(),
+                Value<String?> chapterTitle = const Value.absent(),
+                Value<String?> workTitle = const Value.absent(),
+                Value<String?> folio = const Value.absent(),
+                Value<String?> sourceName = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<String?> sourceAuthor = const Value.absent(),
+                Value<String?> licenseCode = const Value.absent(),
+                Value<String?> licenseUrl = const Value.absent(),
+                Value<String?> lang = const Value.absent(),
+                Value<bool> isAiGenerated = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTrainingBlocksCompanion(
+                id: id,
+                folderId: folderId,
+                position: position,
+                techniqueId: techniqueId,
+                techniqueOrigin: techniqueOrigin,
+                techniqueSlug: techniqueSlug,
+                techniqueName: techniqueName,
+                techniqueOriginalName: techniqueOriginalName,
+                masterName: masterName,
+                chapterTitle: chapterTitle,
+                workTitle: workTitle,
+                folio: folio,
+                sourceName: sourceName,
+                sourceUrl: sourceUrl,
+                sourceAuthor: sourceAuthor,
+                licenseCode: licenseCode,
+                licenseUrl: licenseUrl,
+                lang: lang,
+                isAiGenerated: isAiGenerated,
+                note: note,
+                remoteId: remoteId,
+                pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String folderId,
+                Value<int> position = const Value.absent(),
+                Value<String?> techniqueId = const Value.absent(),
+                Value<String> techniqueOrigin = const Value.absent(),
+                Value<String?> techniqueSlug = const Value.absent(),
+                Value<String?> techniqueName = const Value.absent(),
+                Value<String?> techniqueOriginalName = const Value.absent(),
+                Value<String?> masterName = const Value.absent(),
+                Value<String?> chapterTitle = const Value.absent(),
+                Value<String?> workTitle = const Value.absent(),
+                Value<String?> folio = const Value.absent(),
+                Value<String?> sourceName = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<String?> sourceAuthor = const Value.absent(),
+                Value<String?> licenseCode = const Value.absent(),
+                Value<String?> licenseUrl = const Value.absent(),
+                Value<String?> lang = const Value.absent(),
+                Value<bool> isAiGenerated = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTrainingBlocksCompanion.insert(
+                id: id,
+                folderId: folderId,
+                position: position,
+                techniqueId: techniqueId,
+                techniqueOrigin: techniqueOrigin,
+                techniqueSlug: techniqueSlug,
+                techniqueName: techniqueName,
+                techniqueOriginalName: techniqueOriginalName,
+                masterName: masterName,
+                chapterTitle: chapterTitle,
+                workTitle: workTitle,
+                folio: folio,
+                sourceName: sourceName,
+                sourceUrl: sourceUrl,
+                sourceAuthor: sourceAuthor,
+                licenseCode: licenseCode,
+                licenseUrl: licenseUrl,
+                lang: lang,
+                isAiGenerated: isAiGenerated,
+                note: note,
+                remoteId: remoteId,
+                pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalTrainingBlocksTable, TrainingBlock>(table),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $LocalTrainingBlocksTable,
+                    TrainingBlock
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalTrainingBlocksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $LocalTrainingBlocksTable,
+      TrainingBlock,
+      $$LocalTrainingBlocksTableFilterComposer,
+      $$LocalTrainingBlocksTableOrderingComposer,
+      $$LocalTrainingBlocksTableAnnotationComposer,
+      $$LocalTrainingBlocksTableCreateCompanionBuilder,
+      $$LocalTrainingBlocksTableUpdateCompanionBuilder,
+      (
+        TrainingBlock,
+        BaseReferences<
+          _$HemaDatabase,
+          $LocalTrainingBlocksTable,
+          TrainingBlock
+        >,
+      ),
+      TrainingBlock,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalTrainingBlockImagesTableCreateCompanionBuilder =
+    LocalTrainingBlockImagesCompanion Function({
+      required String id,
+      required String blockId,
+      required Uint8List bytes,
+      Value<String> mimeType,
+      Value<int> sortOrder,
+      Value<String?> storagePath,
+      Value<String?> remoteId,
+      Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LocalTrainingBlockImagesTableUpdateCompanionBuilder =
+    LocalTrainingBlockImagesCompanion Function({
+      Value<String> id,
+      Value<String> blockId,
+      Value<Uint8List> bytes,
+      Value<String> mimeType,
+      Value<int> sortOrder,
+      Value<String?> storagePath,
+      Value<String?> remoteId,
+      Value<bool> pendingRemoteSync,
+      Value<bool> pendingRemoteDelete,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$LocalTrainingBlockImagesTableFilterComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingBlockImagesTable> {
+  $$LocalTrainingBlockImagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get blockId => $composableBuilder(
+    column: $table.blockId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get storagePath => $composableBuilder(
+    column: $table.storagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalTrainingBlockImagesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingBlockImagesTable> {
+  $$LocalTrainingBlockImagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get blockId => $composableBuilder(
+    column: $table.blockId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get storagePath => $composableBuilder(
+    column: $table.storagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalTrainingBlockImagesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $LocalTrainingBlockImagesTable> {
+  $$LocalTrainingBlockImagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get blockId =>
+      $composableBuilder(column: $table.blockId, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get storagePath => $composableBuilder(
+    column: $table.storagePath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingRemoteDelete => $composableBuilder(
+    column: $table.pendingRemoteDelete,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LocalTrainingBlockImagesTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $LocalTrainingBlockImagesTable,
+          TrainingBlockImage,
+          $$LocalTrainingBlockImagesTableFilterComposer,
+          $$LocalTrainingBlockImagesTableOrderingComposer,
+          $$LocalTrainingBlockImagesTableAnnotationComposer,
+          $$LocalTrainingBlockImagesTableCreateCompanionBuilder,
+          $$LocalTrainingBlockImagesTableUpdateCompanionBuilder,
+          (
+            TrainingBlockImage,
+            BaseReferences<
+              _$HemaDatabase,
+              $LocalTrainingBlockImagesTable,
+              TrainingBlockImage
+            >,
+          ),
+          TrainingBlockImage,
+          PrefetchHooks Function()
+        > {
+  $$LocalTrainingBlockImagesTableTableManager(
+    _$HemaDatabase db,
+    $LocalTrainingBlockImagesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalTrainingBlockImagesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$LocalTrainingBlockImagesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$LocalTrainingBlockImagesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> blockId = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<String> mimeType = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String?> storagePath = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTrainingBlockImagesCompanion(
+                id: id,
+                blockId: blockId,
+                bytes: bytes,
+                mimeType: mimeType,
+                sortOrder: sortOrder,
+                storagePath: storagePath,
+                remoteId: remoteId,
+                pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String blockId,
+                required Uint8List bytes,
+                Value<String> mimeType = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String?> storagePath = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<bool> pendingRemoteDelete = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTrainingBlockImagesCompanion.insert(
+                id: id,
+                blockId: blockId,
+                bytes: bytes,
+                mimeType: mimeType,
+                sortOrder: sortOrder,
+                storagePath: storagePath,
+                remoteId: remoteId,
+                pendingRemoteSync: pendingRemoteSync,
+                pendingRemoteDelete: pendingRemoteDelete,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $LocalTrainingBlockImagesTable,
+                    TrainingBlockImage
+                  >(table),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $LocalTrainingBlockImagesTable,
+                    TrainingBlockImage
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalTrainingBlockImagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $LocalTrainingBlockImagesTable,
+      TrainingBlockImage,
+      $$LocalTrainingBlockImagesTableFilterComposer,
+      $$LocalTrainingBlockImagesTableOrderingComposer,
+      $$LocalTrainingBlockImagesTableAnnotationComposer,
+      $$LocalTrainingBlockImagesTableCreateCompanionBuilder,
+      $$LocalTrainingBlockImagesTableUpdateCompanionBuilder,
+      (
+        TrainingBlockImage,
+        BaseReferences<
+          _$HemaDatabase,
+          $LocalTrainingBlockImagesTable,
+          TrainingBlockImage
+        >,
+      ),
+      TrainingBlockImage,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalTechniqueProgressTableCreateCompanionBuilder =
+    LocalTechniqueProgressCompanion Function({
+      required String techniqueId,
+      Value<DateTime?> lastTrainedAt,
+      Value<int> timesTrained,
+      Value<bool> pendingRemoteSync,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LocalTechniqueProgressTableUpdateCompanionBuilder =
+    LocalTechniqueProgressCompanion Function({
+      Value<String> techniqueId,
+      Value<DateTime?> lastTrainedAt,
+      Value<int> timesTrained,
+      Value<bool> pendingRemoteSync,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$LocalTechniqueProgressTableFilterComposer
+    extends Composer<_$HemaDatabase, $LocalTechniqueProgressTable> {
+  $$LocalTechniqueProgressTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastTrainedAt => $composableBuilder(
+    column: $table.lastTrainedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timesTrained => $composableBuilder(
+    column: $table.timesTrained,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalTechniqueProgressTableOrderingComposer
+    extends Composer<_$HemaDatabase, $LocalTechniqueProgressTable> {
+  $$LocalTechniqueProgressTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastTrainedAt => $composableBuilder(
+    column: $table.lastTrainedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timesTrained => $composableBuilder(
+    column: $table.timesTrained,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalTechniqueProgressTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $LocalTechniqueProgressTable> {
+  $$LocalTechniqueProgressTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get techniqueId => $composableBuilder(
+    column: $table.techniqueId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastTrainedAt => $composableBuilder(
+    column: $table.lastTrainedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get timesTrained => $composableBuilder(
+    column: $table.timesTrained,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingRemoteSync => $composableBuilder(
+    column: $table.pendingRemoteSync,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LocalTechniqueProgressTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $LocalTechniqueProgressTable,
+          TechniqueProgress,
+          $$LocalTechniqueProgressTableFilterComposer,
+          $$LocalTechniqueProgressTableOrderingComposer,
+          $$LocalTechniqueProgressTableAnnotationComposer,
+          $$LocalTechniqueProgressTableCreateCompanionBuilder,
+          $$LocalTechniqueProgressTableUpdateCompanionBuilder,
+          (
+            TechniqueProgress,
+            BaseReferences<
+              _$HemaDatabase,
+              $LocalTechniqueProgressTable,
+              TechniqueProgress
+            >,
+          ),
+          TechniqueProgress,
+          PrefetchHooks Function()
+        > {
+  $$LocalTechniqueProgressTableTableManager(
+    _$HemaDatabase db,
+    $LocalTechniqueProgressTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalTechniqueProgressTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$LocalTechniqueProgressTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$LocalTechniqueProgressTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> techniqueId = const Value.absent(),
+                Value<DateTime?> lastTrainedAt = const Value.absent(),
+                Value<int> timesTrained = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTechniqueProgressCompanion(
+                techniqueId: techniqueId,
+                lastTrainedAt: lastTrainedAt,
+                timesTrained: timesTrained,
+                pendingRemoteSync: pendingRemoteSync,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String techniqueId,
+                Value<DateTime?> lastTrainedAt = const Value.absent(),
+                Value<int> timesTrained = const Value.absent(),
+                Value<bool> pendingRemoteSync = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTechniqueProgressCompanion.insert(
+                techniqueId: techniqueId,
+                lastTrainedAt: lastTrainedAt,
+                timesTrained: timesTrained,
+                pendingRemoteSync: pendingRemoteSync,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalTechniqueProgressTable, TechniqueProgress>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $LocalTechniqueProgressTable,
+                    TechniqueProgress
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalTechniqueProgressTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $LocalTechniqueProgressTable,
+      TechniqueProgress,
+      $$LocalTechniqueProgressTableFilterComposer,
+      $$LocalTechniqueProgressTableOrderingComposer,
+      $$LocalTechniqueProgressTableAnnotationComposer,
+      $$LocalTechniqueProgressTableCreateCompanionBuilder,
+      $$LocalTechniqueProgressTableUpdateCompanionBuilder,
+      (
+        TechniqueProgress,
+        BaseReferences<
+          _$HemaDatabase,
+          $LocalTechniqueProgressTable,
+          TechniqueProgress
+        >,
+      ),
+      TechniqueProgress,
+      PrefetchHooks Function()
+    >;
 
 class $HemaDatabaseManager {
   final _$HemaDatabase _db;
@@ -28370,4 +33323,18 @@ class $HemaDatabaseManager {
       $$UserChapterImagesTableTableManager(_db, _db.userChapterImages);
   $$LocalFavoritesTableTableManager get localFavorites =>
       $$LocalFavoritesTableTableManager(_db, _db.localFavorites);
+  $$LocalTrainingFoldersTableTableManager get localTrainingFolders =>
+      $$LocalTrainingFoldersTableTableManager(_db, _db.localTrainingFolders);
+  $$LocalTrainingBlocksTableTableManager get localTrainingBlocks =>
+      $$LocalTrainingBlocksTableTableManager(_db, _db.localTrainingBlocks);
+  $$LocalTrainingBlockImagesTableTableManager get localTrainingBlockImages =>
+      $$LocalTrainingBlockImagesTableTableManager(
+        _db,
+        _db.localTrainingBlockImages,
+      );
+  $$LocalTechniqueProgressTableTableManager get localTechniqueProgress =>
+      $$LocalTechniqueProgressTableTableManager(
+        _db,
+        _db.localTechniqueProgress,
+      );
 }

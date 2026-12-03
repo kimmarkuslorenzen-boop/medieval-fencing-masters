@@ -356,14 +356,124 @@ class LocalTrainingSessions extends Table {
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
+  /// Folder this session was started from (schema v10). A session is one run
+  /// of a folder; older sessions have none.
+  TextColumn get folderId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Training folder ("Trainingsordner", also a training day in exports).
+/// User data: offline-first, synced last-write-wins after login.
+/// [origin] is `own` or `imported`; imported folders are a read-only view
+/// until the user adopts them as an own copy.
+@DataClassName('TrainingFolder')
+class LocalTrainingFolders extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get origin => text().withDefault(const Constant('own'))();
+  TextColumn get importedFrom => text().nullable()();
+  DateTimeColumn get importedAt => dateTime().nullable()();
+  DateTimeColumn get lastUsedAt => dateTime().nullable()();
+  TextColumn get remoteId => text().nullable()();
+  BoolColumn get pendingRemoteSync =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get pendingRemoteDelete =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One block in a folder. The same technique may appear in many blocks.
+/// [techniqueOrigin]: `catalog`, `user_master`, `missing` (placeholder from
+/// an import) or `none` (free block: note and optional image only).
+/// The snapshot columns keep name and attribution visible offline and for
+/// placeholders.
+@DataClassName('TrainingBlock')
+class LocalTrainingBlocks extends Table {
+  TextColumn get id => text()();
+  TextColumn get folderId => text()();
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  TextColumn get techniqueId => text().nullable()();
+  TextColumn get techniqueOrigin =>
+      text().withDefault(const Constant('none'))();
+  TextColumn get techniqueSlug => text().nullable()();
+  TextColumn get techniqueName => text().nullable()();
+  TextColumn get techniqueOriginalName => text().nullable()();
+  TextColumn get masterName => text().nullable()();
+  TextColumn get chapterTitle => text().nullable()();
+  TextColumn get workTitle => text().nullable()();
+  TextColumn get folio => text().nullable()();
+  TextColumn get sourceName => text().nullable()();
+  TextColumn get sourceUrl => text().nullable()();
+  TextColumn get sourceAuthor => text().nullable()();
+  TextColumn get licenseCode => text().nullable()();
+  TextColumn get licenseUrl => text().nullable()();
+  TextColumn get lang => text().nullable()();
+  BoolColumn get isAiGenerated =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get note => text().nullable()();
+  TextColumn get remoteId => text().nullable()();
+  BoolColumn get pendingRemoteSync =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get pendingRemoteDelete =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Private user photo on a block. Downscaled bytes live in SQLite (web,
+/// native, offline). After login the bytes go to the private Storage bucket
+/// `training-block-images`; never into the catalog `images` table.
+@DataClassName('TrainingBlockImage')
+class LocalTrainingBlockImages extends Table {
+  TextColumn get id => text()();
+  TextColumn get blockId => text()();
+  BlobColumn get bytes => blob()();
+  TextColumn get mimeType => text().withDefault(const Constant('image/jpeg'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  TextColumn get storagePath => text().nullable()();
+  TextColumn get remoteId => text().nullable()();
+  BoolColumn get pendingRemoteSync =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get pendingRemoteDelete =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Training progress lives on the technique, not on the block.
+@DataClassName('TechniqueProgress')
+class LocalTechniqueProgress extends Table {
+  TextColumn get techniqueId => text()();
+  DateTimeColumn get lastTrainedAt => dateTime().nullable()();
+  IntColumn get timesTrained => integer().withDefault(const Constant(0))();
+  BoolColumn get pendingRemoteSync =>
+      boolean().withDefault(const Constant(true))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {techniqueId};
 }
 
 /// Local copy of `session_entries`. Synced with the parent session.
 class LocalSessionEntries extends Table {
   TextColumn get id => text()();
   TextColumn get sessionId => text()();
+
+  /// Folder block this entry was created from (schema v10, optional).
+  TextColumn get blockId => text().nullable()();
   TextColumn get drillId => text().nullable()();
   TextColumn get techniqueId => text().nullable()();
   IntColumn get durationSeconds => integer().nullable()();

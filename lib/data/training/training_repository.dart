@@ -1,0 +1,944 @@
+import 'package:collection/collection.dart';
+import 'package:drift/drift.dart';
+import 'package:hema_app/data/local/database.dart';
+import 'package:uuid/uuid.dart';
+
+/// Where the technique of a block comes from.
+abstract final class TechniqueOrigin {
+  static const catalog = 'catalog';
+  static const userMaster = 'user_master';
+  static const missing = 'missing';
+  static const none = 'none';
+}
+
+abstract final class FolderOrigin {
+  static const own = 'own';
+  static const imported = 'imported';
+}
+
+/// Name, identification and attribution of a technique, copied onto a block
+/// so it stays visible offline, for placeholders and in exports.
+class TechniqueSnapshot {
+  const TechniqueSnapshot({
+    required this.id,
+    this.slug,
+    this.name,
+    this.originalName,
+    this.masterName,
+    this.chapterTitle,
+    this.workTitle,
+    this.folio,
+    this.sourceName,
+    this.sourceUrl,
+    this.sourceAuthor,
+    this.licenseCode,
+    this.licenseUrl,
+    this.lang,
+    this.isAiGenerated = false,
+  });
+
+  final String id;
+  final String? slug;
+  final String? name;
+  final String? originalName;
+  final String? masterName;
+  final String? chapterTitle;
+  final String? workTitle;
+  final String? folio;
+  final String? sourceName;
+  final String? sourceUrl;
+  final String? sourceAuthor;
+  final String? licenseCode;
+  final String? licenseUrl;
+  final String? lang;
+  final bool isAiGenerated;
+
+  factory TechniqueSnapshot.fromBlock(TrainingBlock b) => TechniqueSnapshot(
+    id: b.techniqueId ?? '',
+    slug: b.techniqueSlug,
+    name: b.techniqueName,
+    originalName: b.techniqueOriginalName,
+    masterName: b.masterName,
+    chapterTitle: b.chapterTitle,
+    workTitle: b.workTitle,
+    folio: b.folio,
+    sourceName: b.sourceName,
+    sourceUrl: b.sourceUrl,
+    sourceAuthor: b.sourceAuthor,
+    licenseCode: b.licenseCode,
+    licenseUrl: b.licenseUrl,
+    lang: b.lang,
+    isAiGenerated: b.isAiGenerated,
+  );
+
+  /// Required attribution fields for an export (Scope v0.7, F31). Returns
+  /// the names of the missing fields; empty when complete.
+  List<String> missingAttribution() {
+    bool blank(String? v) => v == null || v.trim().isEmpty;
+    return [
+      if (id.trim().isEmpty) 'id',
+      if (blank(slug)) 'stableId',
+      if (blank(name)) 'name',
+      if (blank(masterName)) 'master',
+      if (blank(chapterTitle)) 'chapter',
+      if (blank(sourceName)) 'source',
+      if (blank(licenseCode)) 'license',
+      if (blank(lang)) 'lang',
+    ];
+  }
+
+  LocalTrainingBlocksCompanion applyTo(LocalTrainingBlocksCompanion c) =>
+      c.copyWith(
+        techniqueId: Value(id.isEmpty ? null : id),
+        techniqueSlug: Value(slug),
+        techniqueName: Value(name),
+        techniqueOriginalName: Value(originalName),
+        masterName: Value(masterName),
+        chapterTitle: Value(chapterTitle),
+        workTitle: Value(workTitle),
+        folio: Value(folio),
+        sourceName: Value(sourceName),
+        sourceUrl: Value(sourceUrl),
+        sourceAuthor: Value(sourceAuthor),
+        licenseCode: Value(licenseCode),
+        licenseUrl: Value(licenseUrl),
+        lang: Value(lang),
+        isAiGenerated: Value(isAiGenerated),
+      );
+}
+
+class FolderSummary {
+  const FolderSummary({required this.folder, required this.blockCount});
+
+  final TrainingFolder folder;
+  final int blockCount;
+
+  bool get isImported => folder.origin == FolderOrigin.imported;
+}
+
+class BlockWithImages {
+  const BlockWithImages({required this.block, required this.images});
+
+  final TrainingBlock block;
+  final List<TrainingBlockImage> images;
+
+  bool get isFree => block.techniqueOrigin == TechniqueOrigin.none;
+  bool get isPlaceholder => block.techniqueOrigin == TechniqueOrigin.missing;
+}
+
+class FolderDetail {
+  const FolderDetail({required this.folder, required this.blocks});
+
+  final TrainingFolder folder;
+  final List<BlockWithImages> blocks;
+
+  bool get isImported => folder.origin == FolderOrigin.imported;
+}
+
+/// A technique of a chapter, offered in the "Plus am Kapitel" checklist.
+class ChapterTechnique {
+  const ChapterTechnique({required this.id, required this.name, this.folio});
+
+  final String id;
+  final String name;
+  final String? folio;
+}
+
+/// Local CRUD for training folders, blocks, block photos, progress and
+/// folder-based sessions. Every write marks the row for the user sync.
+class TrainingRepository {
+  TrainingRepository(this._db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+
+  final HemaDatabase _db;
+  final Uuid _uuid;
+
+  DateTime _now() => DateTime.now().toUtc();
+
+  // ---------------------------------------------------------------- folders
+
+  Stream<List<FolderSummary>> watchFolders() {
+    final folders = _db.select(_db.localTrainingFolders)
+      ..where((t) => t.pendingRemoteDelete.equals(false));
+    return folders.watch().asyncMap((rows) async {
+      final counts = await _blockCounts();
+      final list = [
+        for (final f in rows)
+          FolderSummary(folder: f, blockCount: counts[f.id] ?? 0),
+      ];
+      list.sort(compareFoldersForList);
+      return list;
+    });
+  }
+
+  Future<List<FolderSummary>> listFolders() async {
+    final rows = await (_db.select(
+      _db.localTrainingFolders,
+    )..where((t) => t.pendingRemoteDelete.equals(false))).get();
+    final counts = await _blockCounts();
+    final list = [
+      for (final f in rows)
+        FolderSummary(folder: f, blockCount: counts[f.id] ?? 0),
+    ];
+    list.sort(compareFoldersForList);
+    return list;
+  }
+
+  /// Last used first, then newest, then name. Used by the list and picker.
+  static int compareFoldersForList(FolderSummary a, FolderSummary b) {
+    final ua = a.folder.lastUsedAt ?? a.folder.createdAt;
+    final ub = b.folder.lastUsedAt ?? b.folder.createdAt;
+    final c = ub.compareTo(ua);
+    if (c != 0) return c;
+    return a.folder.name.toLowerCase().compareTo(b.folder.name.toLowerCase());
+  }
+
+  Future<Map<String, int>> _blockCounts() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT folder_id, COUNT(*) AS n FROM local_training_blocks '
+          'WHERE pending_remote_delete = 0 GROUP BY folder_id',
+          readsFrom: {_db.localTrainingBlocks},
+        )
+        .get();
+    return {
+      for (final r in rows) r.read<String>('folder_id'): r.read<int>('n'),
+    };
+  }
+
+  Future<TrainingFolder?> getFolder(String id) => (_db.select(
+    _db.localTrainingFolders,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Stream<FolderDetail?> watchFolder(String id) {
+    final q = _db.select(_db.localTrainingFolders)
+      ..where((t) => t.id.equals(id) & t.pendingRemoteDelete.equals(false));
+    // Re-emit on folder, block or image changes.
+    return _db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: {
+            _db.localTrainingFolders,
+            _db.localTrainingBlocks,
+            _db.localTrainingBlockImages,
+          },
+        )
+        .watch()
+        .asyncMap((_) async {
+          final folder = await q.getSingleOrNull();
+          if (folder == null) return null;
+          return FolderDetail(folder: folder, blocks: await listBlocks(id));
+        });
+  }
+
+  Future<FolderDetail?> getFolderDetail(String id) async {
+    final folder = await getFolder(id);
+    if (folder == null || folder.pendingRemoteDelete) return null;
+    return FolderDetail(folder: folder, blocks: await listBlocks(id));
+  }
+
+  Future<List<BlockWithImages>> listBlocks(String folderId) async {
+    final blocks =
+        await (_db.select(_db.localTrainingBlocks)
+              ..where(
+                (t) =>
+                    t.folderId.equals(folderId) &
+                    t.pendingRemoteDelete.equals(false),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.position),
+                (t) => OrderingTerm.asc(t.createdAt),
+              ]))
+            .get();
+    if (blocks.isEmpty) return const [];
+    final images =
+        await (_db.select(_db.localTrainingBlockImages)
+              ..where(
+                (t) =>
+                    t.blockId.isIn(blocks.map((b) => b.id)) &
+                    t.pendingRemoteDelete.equals(false),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    final byBlock = groupBy(images, (TrainingBlockImage i) => i.blockId);
+    return [
+      for (final b in blocks)
+        BlockWithImages(block: b, images: byBlock[b.id] ?? const []),
+    ];
+  }
+
+  Future<BlockWithImages?> getBlock(String id) async {
+    final b = await (_db.select(
+      _db.localTrainingBlocks,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (b == null || b.pendingRemoteDelete) return null;
+    final images =
+        await (_db.select(_db.localTrainingBlockImages)
+              ..where(
+                (t) =>
+                    t.blockId.equals(id) & t.pendingRemoteDelete.equals(false),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    return BlockWithImages(block: b, images: images);
+  }
+
+  /// Names already used by visible folders (case-insensitive).
+  Future<Set<String>> _folderNames() async {
+    final rows = await (_db.select(
+      _db.localTrainingFolders,
+    )..where((t) => t.pendingRemoteDelete.equals(false))).get();
+    return {for (final r in rows) r.name.trim().toLowerCase()};
+  }
+
+  /// [base] if free, otherwise "[base] (2)", "[base] (3)" ... so a name
+  /// collision is visible and never merges silently.
+  Future<String> uniqueFolderName(String base) async {
+    final names = await _folderNames();
+    final trimmed = base.trim();
+    if (!names.contains(trimmed.toLowerCase())) return trimmed;
+    for (var i = 2; ; i++) {
+      final candidate = '$trimmed ($i)';
+      if (!names.contains(candidate.toLowerCase())) return candidate;
+    }
+  }
+
+  Future<TrainingFolder> createFolder(
+    String name, {
+    String? notes,
+    String origin = FolderOrigin.own,
+    String? importedFrom,
+    DateTime? importedAt,
+    String? id,
+  }) async {
+    final now = _now();
+    final folderId = id ?? _uuid.v4();
+    await _db
+        .into(_db.localTrainingFolders)
+        .insert(
+          LocalTrainingFoldersCompanion.insert(
+            id: folderId,
+            name: name.trim(),
+            notes: Value(notes),
+            origin: Value(origin),
+            importedFrom: Value(importedFrom),
+            importedAt: Value(importedAt?.toUtc()),
+            lastUsedAt: Value(now),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    return (await getFolder(folderId))!;
+  }
+
+  Future<void> renameFolder(String id, String name) async {
+    await _touchFolder(id, name: name.trim());
+  }
+
+  Future<void> _touchFolder(
+    String id, {
+    String? name,
+    bool used = false,
+  }) async {
+    final now = _now();
+    await (_db.update(
+      _db.localTrainingFolders,
+    )..where((t) => t.id.equals(id))).write(
+      LocalTrainingFoldersCompanion(
+        name: name == null ? const Value.absent() : Value(name),
+        lastUsedAt: used ? Value(now) : const Value.absent(),
+        updatedAt: Value(now),
+        pendingRemoteSync: const Value(true),
+      ),
+    );
+  }
+
+  /// Deletes the folder and its blocks. Catalog, favourites and technique
+  /// progress stay. Synced folders become a tombstone until the next sync
+  /// (the remote cascade removes blocks and photo rows).
+  Future<void> deleteFolder(String id) async {
+    final folder = await getFolder(id);
+    if (folder == null) return;
+    await _db.transaction(() async {
+      final blocks = await (_db.select(
+        _db.localTrainingBlocks,
+      )..where((t) => t.folderId.equals(id))).get();
+      final blockIds = blocks.map((b) => b.id).toList();
+      if (blockIds.isNotEmpty) {
+        await (_db.delete(
+          _db.localTrainingBlockImages,
+        )..where((t) => t.blockId.isIn(blockIds))).go();
+      }
+      await (_db.delete(
+        _db.localTrainingBlocks,
+      )..where((t) => t.folderId.equals(id))).go();
+      if (folder.remoteId == null) {
+        await (_db.delete(
+          _db.localTrainingFolders,
+        )..where((t) => t.id.equals(id))).go();
+      } else {
+        await (_db.update(
+          _db.localTrainingFolders,
+        )..where((t) => t.id.equals(id))).write(
+          LocalTrainingFoldersCompanion(
+            pendingRemoteDelete: const Value(true),
+            pendingRemoteSync: const Value(false),
+            updatedAt: Value(_now()),
+          ),
+        );
+      }
+    });
+  }
+
+  // ----------------------------------------------------------------- blocks
+
+  Future<int> _nextPosition(String folderId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT COALESCE(MAX(position), -1) AS p FROM local_training_blocks '
+          'WHERE folder_id = ? AND pending_remote_delete = 0',
+          variables: [Variable.withString(folderId)],
+        )
+        .getSingle();
+    return row.read<int>('p') + 1;
+  }
+
+  /// Appends one block per snapshot (Plus on a technique: one snapshot;
+  /// Plus on a chapter: the checked techniques, in order).
+  Future<List<String>> addTechniqueBlocks(
+    String folderId,
+    List<TechniqueSnapshot> techniques, {
+    String origin = TechniqueOrigin.catalog,
+  }) async {
+    final ids = <String>[];
+    await _db.transaction(() async {
+      var pos = await _nextPosition(folderId);
+      final now = _now();
+      for (final t in techniques) {
+        final id = _uuid.v4();
+        await _db
+            .into(_db.localTrainingBlocks)
+            .insert(
+              t.applyTo(
+                LocalTrainingBlocksCompanion.insert(
+                  id: id,
+                  folderId: folderId,
+                  position: Value(pos++),
+                  techniqueOrigin: Value(origin),
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              ),
+            );
+        ids.add(id);
+      }
+      await _touchFolder(folderId, used: true);
+    });
+    return ids;
+  }
+
+  /// A block without technique: note and optional own photo only.
+  Future<String> addFreeBlock(String folderId, {String? note}) async {
+    final id = _uuid.v4();
+    final now = _now();
+    await _db.transaction(() async {
+      await _db
+          .into(_db.localTrainingBlocks)
+          .insert(
+            LocalTrainingBlocksCompanion.insert(
+              id: id,
+              folderId: folderId,
+              position: Value(await _nextPosition(folderId)),
+              techniqueOrigin: const Value(TechniqueOrigin.none),
+              note: Value(note),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      await _touchFolder(folderId, used: true);
+    });
+    return id;
+  }
+
+  Future<void> updateBlockNote(String blockId, String? note) async {
+    final trimmed = note?.trim();
+    await (_db.update(
+      _db.localTrainingBlocks,
+    )..where((t) => t.id.equals(blockId))).write(
+      LocalTrainingBlocksCompanion(
+        note: Value(trimmed == null || trimmed.isEmpty ? null : trimmed),
+        updatedAt: Value(_now()),
+        pendingRemoteSync: const Value(true),
+      ),
+    );
+  }
+
+  /// Deletes exactly this block instance (other blocks with the same
+  /// technique, the catalog and the star stay).
+  Future<void> deleteBlock(String blockId) async {
+    final b = await (_db.select(
+      _db.localTrainingBlocks,
+    )..where((t) => t.id.equals(blockId))).getSingleOrNull();
+    if (b == null) return;
+    await _db.transaction(() async {
+      final images = await (_db.select(
+        _db.localTrainingBlockImages,
+      )..where((t) => t.blockId.equals(blockId))).get();
+      for (final img in images) {
+        await _deleteImageRow(img);
+      }
+      if (b.remoteId == null) {
+        await (_db.delete(
+          _db.localTrainingBlocks,
+        )..where((t) => t.id.equals(blockId))).go();
+      } else {
+        await (_db.update(
+          _db.localTrainingBlocks,
+        )..where((t) => t.id.equals(blockId))).write(
+          LocalTrainingBlocksCompanion(
+            pendingRemoteDelete: const Value(true),
+            pendingRemoteSync: const Value(false),
+            updatedAt: Value(_now()),
+          ),
+        );
+      }
+    });
+  }
+
+  /// Saves a manual order. [orderedIds] is the full visible order.
+  Future<void> reorderBlocks(String folderId, List<String> orderedIds) async {
+    final now = _now();
+    await _db.transaction(() async {
+      final current = {
+        for (final b in await listBlocks(folderId)) b.block.id: b.block,
+      };
+      for (var i = 0; i < orderedIds.length; i++) {
+        final b = current[orderedIds[i]];
+        if (b == null || b.position == i) continue;
+        await (_db.update(
+          _db.localTrainingBlocks,
+        )..where((t) => t.id.equals(b.id))).write(
+          LocalTrainingBlocksCompanion(
+            position: Value(i),
+            updatedAt: Value(now),
+            pendingRemoteSync: const Value(true),
+          ),
+        );
+      }
+      await _touchFolder(folderId);
+    });
+  }
+
+  /// One-time sort (after the user confirmed). Free blocks keep their
+  /// relative order at the end. Stable for equal keys.
+  Future<void> sortBlocksOnce(String folderId, BlockSort sort) async {
+    final blocks = await listBlocks(folderId);
+    final sorted = sortBlocks(blocks.map((b) => b.block).toList(), sort);
+    await reorderBlocks(folderId, sorted.map((b) => b.id).toList());
+  }
+
+  static List<TrainingBlock> sortBlocks(
+    List<TrainingBlock> blocks,
+    BlockSort sort,
+  ) {
+    String key(TrainingBlock b) => switch (sort) {
+      BlockSort.name => (b.techniqueName ?? '').toLowerCase(),
+      BlockSort.master =>
+        '${(b.masterName ?? '').toLowerCase()}\u0000'
+            '${(b.techniqueName ?? '').toLowerCase()}',
+    };
+    final withTech = blocks
+        .where((b) => b.techniqueOrigin != TechniqueOrigin.none)
+        .toList();
+    final free = blocks
+        .where((b) => b.techniqueOrigin == TechniqueOrigin.none)
+        .toList();
+    final indexed = withTech.indexed.toList()
+      ..sort((a, b) {
+        final c = key(a.$2).compareTo(key(b.$2));
+        return c != 0 ? c : a.$1.compareTo(b.$1);
+      });
+    return [for (final e in indexed) e.$2, ...free];
+  }
+
+  // ----------------------------------------------------------- block photos
+
+  Future<void> addBlockImage(
+    String blockId,
+    Uint8List bytes, {
+    String mimeType = 'image/jpeg',
+  }) async {
+    final now = _now();
+    final row = await _db
+        .customSelect(
+          'SELECT COALESCE(MAX(sort_order), -1) AS p '
+          'FROM local_training_block_images WHERE block_id = ?',
+          variables: [Variable.withString(blockId)],
+        )
+        .getSingle();
+    await _db
+        .into(_db.localTrainingBlockImages)
+        .insert(
+          LocalTrainingBlockImagesCompanion.insert(
+            id: _uuid.v4(),
+            blockId: blockId,
+            bytes: bytes,
+            mimeType: Value(mimeType),
+            sortOrder: Value(row.read<int>('p') + 1),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await (_db.update(_db.localTrainingBlocks)
+          ..where((t) => t.id.equals(blockId)))
+        .write(LocalTrainingBlocksCompanion(updatedAt: Value(now)));
+  }
+
+  Future<void> deleteBlockImage(String imageId) async {
+    final img = await (_db.select(
+      _db.localTrainingBlockImages,
+    )..where((t) => t.id.equals(imageId))).getSingleOrNull();
+    if (img != null) await _deleteImageRow(img);
+  }
+
+  Future<void> _deleteImageRow(TrainingBlockImage img) async {
+    if (img.remoteId == null) {
+      await (_db.delete(
+        _db.localTrainingBlockImages,
+      )..where((t) => t.id.equals(img.id))).go();
+    } else {
+      await (_db.update(
+        _db.localTrainingBlockImages,
+      )..where((t) => t.id.equals(img.id))).write(
+        LocalTrainingBlockImagesCompanion(
+          pendingRemoteDelete: const Value(true),
+          pendingRemoteSync: const Value(false),
+          updatedAt: Value(_now()),
+        ),
+      );
+    }
+  }
+
+  // --------------------------------------------------- catalog -> snapshot
+
+  T? _pick<T>(List<T> rows, String Function(T) langOf, String lang) =>
+      rows.firstWhereOrNull((r) => langOf(r) == lang) ??
+      rows.firstWhereOrNull((r) => langOf(r) == 'de') ??
+      rows.firstWhereOrNull((r) => langOf(r) == 'en') ??
+      rows.firstOrNull;
+
+  /// Builds the block snapshot for a catalog technique from the local DB.
+  Future<TechniqueSnapshot?> snapshotForTechnique(
+    String techniqueId, {
+    String lang = 'de',
+  }) async {
+    final t = await (_db.select(
+      _db.techniques,
+    )..where((x) => x.id.equals(techniqueId))).getSingleOrNull();
+    if (t == null) return null;
+    final trans = await (_db.select(
+      _db.techniqueTranslations,
+    )..where((x) => x.techniqueId.equals(t.id))).get();
+    final tr = _pick(trans, (r) => r.lang, lang);
+    final sources = await (_db.select(
+      _db.techniqueSources,
+    )..where((s) => s.techniqueId.equals(t.id))).get();
+    const roleOrder = {'definition': 0, 'application': 1, 'mention': 2};
+    sources.sort(
+      (a, b) => (roleOrder[a.role] ?? 9).compareTo(roleOrder[b.role] ?? 9),
+    );
+    String? master;
+    String? chapter;
+    String? work;
+    String? folio;
+    for (final s in sources) {
+      if (s.passageId == null) continue;
+      final p = await (_db.select(
+        _db.textPassages,
+      )..where((x) => x.id.equals(s.passageId!))).getSingleOrNull();
+      if (p == null) continue;
+      folio = p.folioStart == null
+          ? null
+          : (p.folioEnd != null && p.folioEnd != p.folioStart
+                ? '${p.folioStart}–${p.folioEnd}'
+                : p.folioStart);
+      final m = await (_db.select(
+        _db.manuscripts,
+      )..where((x) => x.id.equals(p.manuscriptId))).getSingleOrNull();
+      if (m != null) {
+        final mtr = await (_db.select(
+          _db.manuscriptTranslations,
+        )..where((x) => x.manuscriptId.equals(m.id))).get();
+        work = _pick(mtr, (r) => r.lang, lang)?.title ?? m.title;
+        if (m.masterId != null) {
+          master = (await (_db.select(
+            _db.masters,
+          )..where((x) => x.id.equals(m.masterId!))).getSingleOrNull())?.name;
+        }
+      }
+      if (p.chapterId != null) {
+        final ch = await (_db.select(
+          _db.chapters,
+        )..where((x) => x.id.equals(p.chapterId!))).getSingleOrNull();
+        if (ch != null) {
+          final ctr = await (_db.select(
+            _db.chapterTranslations,
+          )..where((x) => x.chapterId.equals(ch.id))).get();
+          chapter =
+              _pick(ctr, (r) => r.lang, lang)?.title ??
+              ch.titleSource ??
+              ch.slug;
+        }
+      }
+      break;
+    }
+    final attributionId = t.attributionId ?? tr?.attributionId;
+    final attr = attributionId == null
+        ? null
+        : await (_db.select(
+            _db.attributions,
+          )..where((x) => x.id.equals(attributionId))).getSingleOrNull();
+    return TechniqueSnapshot(
+      id: t.id,
+      slug: t.slug,
+      name: tr?.name ?? t.originalName ?? t.slug,
+      originalName: t.originalName,
+      masterName: master,
+      chapterTitle: chapter,
+      workTitle: work,
+      folio: folio,
+      sourceName: attr?.sourceName,
+      sourceUrl: attr?.sourceUrl,
+      sourceAuthor: attr?.author,
+      licenseCode: attr?.licenseCode,
+      licenseUrl: attr?.licenseUrl,
+      lang: tr?.lang ?? lang,
+      isAiGenerated: tr?.isAiGenerated ?? false,
+    );
+  }
+
+  /// Techniques linked to a catalog chapter (and its sub-chapters) via
+  /// technique_sources.passage_id -> text_passages.chapter_id, in reading
+  /// order, each technique once.
+  Future<List<ChapterTechnique>> techniquesForChapter(
+    String chapterId, {
+    String lang = 'de',
+  }) async {
+    final chapterIds = <String>[chapterId];
+    for (var i = 0; i < chapterIds.length; i++) {
+      final kids = await (_db.select(
+        _db.chapters,
+      )..where((c) => c.parentId.equals(chapterIds[i]))).get();
+      kids.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      chapterIds.addAll(kids.map((k) => k.id));
+    }
+    final rows = await _db
+        .customSelect(
+          'SELECT ts.technique_id AS tid, p.folio_start AS folio, '
+          'p.sort_order AS so, p.chapter_id AS cid '
+          'FROM technique_sources ts '
+          'JOIN text_passages p ON p.id = ts.passage_id '
+          'WHERE p.chapter_id IN (${List.filled(chapterIds.length, '?').join(',')})',
+          variables: [for (final c in chapterIds) Variable.withString(c)],
+          readsFrom: {_db.techniqueSources, _db.textPassages},
+        )
+        .get();
+    final chapterRank = {for (final (i, c) in chapterIds.indexed) c: i};
+    rows.sort((a, b) {
+      final ca = chapterRank[a.read<String>('cid')] ?? 0;
+      final cb = chapterRank[b.read<String>('cid')] ?? 0;
+      if (ca != cb) return ca.compareTo(cb);
+      return a.read<int>('so').compareTo(b.read<int>('so'));
+    });
+    final seen = <String>{};
+    final result = <ChapterTechnique>[];
+    for (final r in rows) {
+      final tid = r.read<String>('tid');
+      if (!seen.add(tid)) continue;
+      final t = await (_db.select(
+        _db.techniques,
+      )..where((x) => x.id.equals(tid))).getSingleOrNull();
+      if (t == null) continue;
+      final trans = await (_db.select(
+        _db.techniqueTranslations,
+      )..where((x) => x.techniqueId.equals(tid))).get();
+      result.add(
+        ChapterTechnique(
+          id: tid,
+          name:
+              _pick(trans, (x) => x.lang, lang)?.name ??
+              t.originalName ??
+              t.slug,
+          folio: r.readNullable<String>('folio'),
+        ),
+      );
+    }
+    return result;
+  }
+
+  // ------------------------------------------------------- adopt (copy)
+
+  /// "Übernehmen in meine Ordner": an own, editable copy of an imported
+  /// folder. The imported view stays until the user deletes it.
+  Future<TrainingFolder> adoptFolder(String importedFolderId) async {
+    final source = await getFolderDetail(importedFolderId);
+    if (source == null) throw StateError('folder not found');
+    late TrainingFolder copy;
+    await _db.transaction(() async {
+      copy = await createFolder(
+        await uniqueFolderName(source.folder.name),
+        notes: source.folder.notes,
+      );
+      final now = _now();
+      for (final (i, b) in source.blocks.indexed) {
+        final id = _uuid.v4();
+        await _db
+            .into(_db.localTrainingBlocks)
+            .insert(
+              b.block
+                  .toCompanion(true)
+                  .copyWith(
+                    id: Value(id),
+                    folderId: Value(copy.id),
+                    position: Value(i),
+                    remoteId: const Value(null),
+                    pendingRemoteSync: const Value(true),
+                    pendingRemoteDelete: const Value(false),
+                    createdAt: Value(now),
+                    updatedAt: Value(now),
+                  ),
+            );
+        for (final img in b.images) {
+          await _db
+              .into(_db.localTrainingBlockImages)
+              .insert(
+                LocalTrainingBlockImagesCompanion.insert(
+                  id: _uuid.v4(),
+                  blockId: id,
+                  bytes: img.bytes,
+                  mimeType: Value(img.mimeType),
+                  sortOrder: Value(img.sortOrder),
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              );
+        }
+      }
+    });
+    return copy;
+  }
+
+  // ------------------------------------------------- sessions & progress
+
+  /// Starts a session from a folder: one entry per block in saved order.
+  Future<String> startSession(String folderId) async {
+    final detail = await getFolderDetail(folderId);
+    if (detail == null) throw StateError('folder not found');
+    final id = _uuid.v4();
+    final now = _now();
+    await _db.transaction(() async {
+      await _db
+          .into(_db.localTrainingSessions)
+          .insert(
+            LocalTrainingSessionsCompanion.insert(
+              id: id,
+              title: detail.folder.name,
+              startedAt: now,
+              folderId: Value(folderId),
+              pendingRemoteSync: const Value(true),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      for (final (i, b) in detail.blocks.indexed) {
+        await _db
+            .into(_db.localSessionEntries)
+            .insert(
+              LocalSessionEntriesCompanion.insert(
+                id: _uuid.v4(),
+                sessionId: id,
+                techniqueId: Value(
+                  b.block.techniqueOrigin == TechniqueOrigin.catalog
+                      ? b.block.techniqueId
+                      : null,
+                ),
+                blockId: Value(b.block.id),
+                notes: Value(b.block.note),
+                sortOrder: Value(i),
+                pendingRemoteSync: const Value(true),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+      }
+      await _touchFolder(folderId, used: true);
+    });
+    return id;
+  }
+
+  Future<LocalTrainingSession?> getSession(String id) => (_db.select(
+    _db.localTrainingSessions,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<List<LocalSessionEntry>> sessionEntries(String sessionId) =>
+      (_db.select(_db.localSessionEntries)
+            ..where((t) => t.sessionId.equals(sessionId))
+            ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+          .get();
+
+  /// Ends a session. Every technique in [doneTechniqueIds] gets +1 and
+  /// last_trained_at = now (progress is on the technique, not the block).
+  Future<void> finishSession(
+    String sessionId, {
+    required Iterable<String> doneTechniqueIds,
+  }) async {
+    final now = _now();
+    await _db.transaction(() async {
+      await (_db.update(
+        _db.localTrainingSessions,
+      )..where((t) => t.id.equals(sessionId))).write(
+        LocalTrainingSessionsCompanion(
+          endedAt: Value(now),
+          updatedAt: Value(now),
+          pendingRemoteSync: const Value(true),
+        ),
+      );
+      for (final tid in doneTechniqueIds.toSet()) {
+        final p = await (_db.select(
+          _db.localTechniqueProgress,
+        )..where((t) => t.techniqueId.equals(tid))).getSingleOrNull();
+        await _db
+            .into(_db.localTechniqueProgress)
+            .insertOnConflictUpdate(
+              LocalTechniqueProgressCompanion.insert(
+                techniqueId: tid,
+                lastTrainedAt: Value(now),
+                timesTrained: Value((p?.timesTrained ?? 0) + 1),
+                pendingRemoteSync: const Value(true),
+                updatedAt: now,
+              ),
+            );
+      }
+    });
+  }
+
+  Future<TechniqueProgress?> progressFor(String techniqueId) => (_db.select(
+    _db.localTechniqueProgress,
+  )..where((t) => t.techniqueId.equals(techniqueId))).getSingleOrNull();
+
+  Stream<Map<String, TechniqueProgress>> watchProgress() => _db
+      .select(_db.localTechniqueProgress)
+      .watch()
+      .map((rows) => {for (final r in rows) r.techniqueId: r});
+
+  /// Which technique ids exist in the local catalog.
+  Future<Set<String>> existingTechniqueIds(Iterable<String> ids) async {
+    final list = ids.toSet().toList();
+    if (list.isEmpty) return {};
+    final rows = await (_db.select(
+      _db.techniques,
+    )..where((t) => t.id.isIn(list))).get();
+    return {for (final r in rows) r.id};
+  }
+}
+
+enum BlockSort { name, master }

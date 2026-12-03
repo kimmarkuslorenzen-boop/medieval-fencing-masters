@@ -157,36 +157,37 @@ void main() {
     expect(find.text('Noch keine Meister'), findsNothing);
   });
 
-  testWidgets('a list still re-querying keeps the spinner, not the empty state', (
-    tester,
-  ) async {
-    final container = ProviderContainer(
-      overrides: [
-        hemaDatabaseProvider.overrideWith((ref) => db),
-        contentSyncServiceProvider.overrideWith((ref) => null),
-      ],
-    );
-    addTearDown(container.dispose);
-    Widget host(bool refreshing) => UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: CatalogEmptyOrLoading(
-            emptyMessage: 'Noch keine Meister',
-            refreshing: refreshing,
+  testWidgets(
+    'a list still re-querying keeps the spinner, not the empty state',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          hemaDatabaseProvider.overrideWith((ref) => db),
+          contentSyncServiceProvider.overrideWith((ref) => null),
+        ],
+      );
+      addTearDown(container.dispose);
+      Widget host(bool refreshing) => UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: CatalogEmptyOrLoading(
+              emptyMessage: 'Noch keine Meister',
+              refreshing: refreshing,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpWidget(host(true));
-    expect(find.byKey(const Key('catalog-loading')), findsOneWidget);
-    expect(find.text('Noch keine Meister'), findsNothing);
-    await tester.pumpWidget(host(false));
-    expect(find.text('Noch keine Meister'), findsOneWidget);
-  });
+      );
+      await tester.pumpWidget(host(true));
+      expect(find.byKey(const Key('catalog-loading')), findsOneWidget);
+      expect(find.text('Noch keine Meister'), findsNothing);
+      await tester.pumpWidget(host(false));
+      expect(find.text('Noch keine Meister'), findsOneWidget);
+    },
+  );
 
   test('no Supabase config: catalog is "ready" so screens can show hints', () {
     final container = ProviderContainer(
