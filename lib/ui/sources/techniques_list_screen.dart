@@ -11,6 +11,9 @@ import 'package:hema_app/data/local/favorites_repository.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:hema_app/ui/widgets/favorite_star.dart';
+import 'package:hema_app/providers/training_providers.dart';
+import 'package:hema_app/ui/training/add_to_folder.dart';
+import 'package:hema_app/ui/training/training_widgets.dart';
 
 class TechniquesListScreen extends ConsumerWidget {
   const TechniquesListScreen({super.key, this.isRootTab = false});
@@ -24,10 +27,22 @@ class TechniquesListScreen extends ConsumerWidget {
     final filter = ref.watch(techniqueFilterProvider);
     final weapons = ref.watch(weaponsProvider);
     final techniques = ref.watch(techniquesProvider);
+    final selection = ref.watch(exportSelectionProvider);
     return Scaffold(
+      bottomNavigationBar: const ExportSelectionBar(),
       appBar: AppBar(
         title: Text(l10n.tabTechnics),
         actions: [
+          IconButton(
+            key: const Key('techniques-select'),
+            tooltip: l10n.selectMode,
+            isSelected: selection.active,
+            icon: const Icon(Icons.checklist_outlined),
+            onPressed: () {
+              final c = ref.read(exportSelectionProvider.notifier);
+              selection.active ? c.clear() : c.start();
+            },
+          ),
           const LocaleToggleButton(),
           const SearchButton(),
           if (isRootTab) const SyncActionButton(),
@@ -194,12 +209,33 @@ class TechniquesListScreen extends ConsumerWidget {
                               ],
                             ),
                             isThreeLine: true,
-                            trailing: FavoriteStar(
-                              targetType: FavoriteTargets.technique,
-                              targetId: t.id,
+                            leading: selection.active
+                                ? Checkbox(
+                                    key: Key('technique-check-${t.id}'),
+                                    value: selection.selection.techniqueIds
+                                        .contains(t.id),
+                                    onChanged: (_) => ref
+                                        .read(exportSelectionProvider.notifier)
+                                        .toggle(techniqueId: t.id),
+                                  )
+                                : null,
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                AddToFolderButton(techniqueId: t.id),
+                                FavoriteStar(
+                                  targetType: FavoriteTargets.technique,
+                                  targetId: t.id,
+                                ),
+                              ],
                             ),
-                            onTap: () =>
-                                context.push('/sources/techniques/${t.id}'),
+                            onTap: selection.active
+                                ? () => ref
+                                      .read(exportSelectionProvider.notifier)
+                                      .toggle(techniqueId: t.id)
+                                : () => context.push(
+                                    '/sources/techniques/${t.id}',
+                                  ),
                           ),
                         ),
                       ),

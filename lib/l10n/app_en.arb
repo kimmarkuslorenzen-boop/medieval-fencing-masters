@@ -408,5 +408,279 @@
         "type": "int"
       }
     }
+  },
+  "foldersTitle": "Training folders",
+  "foldersEmpty": "No training folders yet. Create a folder or add a block with the plus on a technique.",
+  "folderNew": "New folder",
+  "folderNameLabel": "Folder name",
+  "folderRename": "Rename",
+  "folderDelete": "Delete folder",
+  "folderDeleteConfirm": "Delete “{name}” with all its blocks? Catalog, favourites and progress stay.",
+  "@folderDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "folderBlockCount": "{count, plural, =0{No blocks} =1{1 block} other{{count} blocks}}",
+  "@folderBlockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderImportedBadge": "Imported",
+  "folderImportedFrom": "Imported from {from} on {date}",
+  "@folderImportedFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "folderImportedReadOnly": "Review view. You can change order and blocks after “Add to my folders”.",
+  "folderAdopt": "Add to my folders",
+  "folderAdopted": "Copied as own folder “{name}”",
+  "@folderAdopted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "folderEmptyBlocks": "This folder has no blocks yet. Add blocks with the plus on a technique or chapter, or create a free block.",
+  "blockFreeAdd": "Free block",
+  "blockFreeLabel": "No technique",
+  "blockPlaceholderLabel": "Not in catalog",
+  "blockPlaceholderHint": "This technique is missing in your local catalog. Name and source come from the imported file.",
+  "blockNoteLabel": "Block note",
+  "blockNoteHint": "Only for this block, e.g. tempo or partner drill",
+  "blockDelete": "Remove block",
+  "blockDeleteConfirm": "Remove only this block? The technique stays in the catalog and in other blocks.",
+  "blockDeleted": "Block removed",
+  "blockDetailTitle": "Block",
+  "blockOwnImages": "Own images (private)",
+  "blockAddImage": "Add image",
+  "blockOpenTechnique": "Open technique",
+  "blockMove": "Drag to reorder",
+  "addToFolder": "Add to training folder",
+  "addToFolderTitle": "Which folder?",
+  "addedToFolder": "{count, plural, =1{1 block} other{{count} blocks}} added to “{name}”",
+  "@addedToFolder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToFolderOpen": "Open",
+  "chapterAddTitle": "Techniques from “{chapter}”",
+  "@chapterAddTitle": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterAddHint": "Each technique becomes its own block. Uncheck what you do not need.",
+  "chapterAddNone": "No techniques are linked in this chapter.",
+  "chapterAddConfirm": "{count, plural, =1{Add 1 technique} other{Add {count} techniques}}",
+  "@chapterAddConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortOnce": "Sort once",
+  "sortByName": "By name",
+  "sortByMaster": "By master",
+  "sortConfirm": "Sort the blocks once now? Your saved order will be replaced. Free blocks go to the end.",
+  "sessionStart": "Start session",
+  "sessionTitle": "Session",
+  "sessionDone": "Done",
+  "sessionFinish": "Finish session",
+  "sessionFinished": "Session finished. Progress saved for {count, plural, =1{1 technique} other{{count} techniques}}.",
+  "@sessionFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionProgressLine": "{count, plural, =0{Not trained yet} =1{Trained once, last {date}} other{Trained {count}×, last {date}}}",
+  "@sessionProgressLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionStep": "Block {index} of {total}",
+  "@sessionStep": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recentSessions": "Recent sessions",
+  "selectMode": "Select",
+  "selectionCount": "{count} selected",
+  "@selectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectionClear": "Clear selection",
+  "exportSelection": "Export",
+  "shareThis": "Share",
+  "trainingImport": "Import",
+  "exportConfirmTitle": "Export training",
+  "exportConfirmSummary": "{folders, plural, =1{1 folder} other{{folders} folders}} · {blocks, plural, =1{1 block} other{{blocks} blocks}} · {techniques, plural, =1{1 technique} other{{techniques} techniques}}",
+  "@exportConfirmSummary": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "blocks": {
+        "type": "int"
+      },
+      "techniques": {
+        "type": "int"
+      }
+    }
+  },
+  "exportAttributionNote": "Every technique reference carries ID, name, master, chapter, source, licence and language. Catalog texts are not embedded; the recipient resolves them by ID.",
+  "exportScansNote": "Archive scans are not put into the file.",
+  "exportUserImages": "Include own images ({count})",
+  "@exportUserImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportUserImagesHint": "Off by default. Photos can show venues, faces or other people.",
+  "exportExcludedTitle": "Not exported (attribution incomplete):",
+  "exportExcludedItem": "{name}: missing {fields}",
+  "@exportExcludedItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSenderLabel": "Sender (optional, shown on import)",
+  "exportNothing": "Nothing to export.",
+  "exportShareAction": "Share",
+  "exportSaveAction": "Save file",
+  "importLooseTarget": "Put single techniques and blocks into",
+  "importLooseNewFolder": "New folder “{name}”",
+  "@importLooseNewFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importLooseFolderName": "Import from {date}",
+  "@importLooseFolderName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importPreviewTitle": "Import training",
+  "importPreviewSummary": "{folders} folders and {loose} single items from “{from}”",
+  "@importPreviewSummary": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "loose": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "importPreviewHint": "Imported folders appear as new, labelled folders to review. Existing folders are not changed.",
+  "importDoneTraining": "Imported: {blocks, plural, =1{1 block} other{{blocks} blocks}}, {placeholders} of them placeholders",
+  "@importDoneTraining": {
+    "placeholders": {
+      "blocks": {
+        "type": "int"
+      },
+      "placeholders": {
+        "type": "int"
+      }
+    }
+  },
+  "importRejected": "File rejected: {reason}",
+  "@importRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "importReasonNotJson": "not a readable JSON file",
+  "importReasonWrongFormat": "neither a HEMA training file nor an own-sources file",
+  "importReasonNewer": "the file comes from a newer app version",
+  "importReasonInvalid": "content incomplete or damaged ({detail})",
+  "@importReasonInvalid": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "importAction2": "Import",
+  "attributionMissing": "Source or licence missing",
+  "licenseLine": "Source: {source} · Licence: {license}",
+  "@licenseLine": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "progressOnTechnique": "Progress",
+  "aiGeneratedShort": "AI-generated",
+  "trainingExportDone": "Exported: {blocks, plural, =1{1 block} other{{blocks} blocks}}, {techniques, plural, =1{1 technique} other{{techniques} techniques}}",
+  "@trainingExportDone": {
+    "placeholders": {
+      "blocks": {
+        "type": "int"
+      },
+      "techniques": {
+        "type": "int"
+      }
+    }
   }
 }

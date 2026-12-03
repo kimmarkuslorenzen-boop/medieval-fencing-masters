@@ -1322,6 +1322,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} passages'**
   String unchapteredPassagesCount(int count);
+
+  /// No description provided for @foldersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Training folders'**
+  String get foldersTitle;
+
+  /// No description provided for @foldersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No training folders yet. Create a folder or add a block with the plus on a technique.'**
+  String get foldersEmpty;
+
+  /// No description provided for @folderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get folderNew;
+
+  /// No description provided for @folderNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderNameLabel;
+
+  /// No description provided for @folderRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get folderRename;
+
+  /// No description provided for @folderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get folderDelete;
+
+  /// No description provided for @folderDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}” with all its blocks? Catalog, favourites and progress stay.'**
+  String folderDeleteConfirm(String name);
+
+  /// No description provided for @folderBlockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No blocks} =1{1 block} other{{count} blocks}}'**
+  String folderBlockCount(int count);
+
+  /// No description provided for @folderImportedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get folderImportedBadge;
+
+  /// No description provided for @folderImportedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported from {from} on {date}'**
+  String folderImportedFrom(String from, String date);
+
+  /// No description provided for @folderImportedReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Review view. You can change order and blocks after “Add to my folders”.'**
+  String get folderImportedReadOnly;
+
+  /// No description provided for @folderAdopt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my folders'**
+  String get folderAdopt;
+
+  /// No description provided for @folderAdopted.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied as own folder “{name}”'**
+  String folderAdopted(String name);
+
+  /// No description provided for @folderEmptyBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has no blocks yet. Add blocks with the plus on a technique or chapter, or create a free block.'**
+  String get folderEmptyBlocks;
+
+  /// No description provided for @blockFreeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Free block'**
+  String get blockFreeAdd;
+
+  /// No description provided for @blockFreeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No technique'**
+  String get blockFreeLabel;
+
+  /// No description provided for @blockPlaceholderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in catalog'**
+  String get blockPlaceholderLabel;
+
+  /// No description provided for @blockPlaceholderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This technique is missing in your local catalog. Name and source come from the imported file.'**
+  String get blockPlaceholderHint;
+
+  /// No description provided for @blockNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Block note'**
+  String get blockNoteLabel;
+
+  /// No description provided for @blockNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for this block, e.g. tempo or partner drill'**
+  String get blockNoteHint;
+
+  /// No description provided for @blockDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove block'**
+  String get blockDelete;
+
+  /// No description provided for @blockDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove only this block? The technique stays in the catalog and in other blocks.'**
+  String get blockDeleteConfirm;
+
+  /// No description provided for @blockDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Block removed'**
+  String get blockDeleted;
+
+  /// No description provided for @blockDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get blockDetailTitle;
+
+  /// No description provided for @blockOwnImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Own images (private)'**
+  String get blockOwnImages;
+
+  /// No description provided for @blockAddImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get blockAddImage;
+
+  /// No description provided for @blockOpenTechnique.
+  ///
+  /// In en, this message translates to:
+  /// **'Open technique'**
+  String get blockOpenTechnique;
+
+  /// No description provided for @blockMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get blockMove;
+
+  /// No description provided for @addToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to training folder'**
+  String get addToFolder;
+
+  /// No description provided for @addToFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which folder?'**
+  String get addToFolderTitle;
+
+  /// No description provided for @addedToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 block} other{{count} blocks}} added to “{name}”'**
+  String addedToFolder(int count, String name);
+
+  /// No description provided for @addedToFolderOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get addedToFolderOpen;
+
+  /// No description provided for @chapterAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Techniques from “{chapter}”'**
+  String chapterAddTitle(String chapter);
+
+  /// No description provided for @chapterAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each technique becomes its own block. Uncheck what you do not need.'**
+  String get chapterAddHint;
+
+  /// No description provided for @chapterAddNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No techniques are linked in this chapter.'**
+  String get chapterAddNone;
+
+  /// No description provided for @chapterAddConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 technique} other{Add {count} techniques}}'**
+  String chapterAddConfirm(int count);
+
+  /// No description provided for @sortOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort once'**
+  String get sortOnce;
+
+  /// No description provided for @sortByName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get sortByName;
+
+  /// No description provided for @sortByMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'By master'**
+  String get sortByMaster;
+
+  /// No description provided for @sortConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the blocks once now? Your saved order will be replaced. Free blocks go to the end.'**
+  String get sortConfirm;
+
+  /// No description provided for @sessionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start session'**
+  String get sessionStart;
+
+  /// No description provided for @sessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sessionTitle;
+
+  /// No description provided for @sessionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get sessionDone;
+
+  /// No description provided for @sessionFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish session'**
+  String get sessionFinish;
+
+  /// No description provided for @sessionFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Session finished. Progress saved for {count, plural, =1{1 technique} other{{count} techniques}}.'**
+  String sessionFinished(int count);
+
+  /// No description provided for @sessionProgressLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not trained yet} =1{Trained once, last {date}} other{Trained {count}×, last {date}}}'**
+  String sessionProgressLine(int count, String date);
+
+  /// No description provided for @sessionStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {index} of {total}'**
+  String sessionStep(int index, int total);
+
+  /// No description provided for @recentSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get recentSessions;
+
+  /// No description provided for @selectMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectMode;
+
+  /// No description provided for @selectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectionCount(int count);
+
+  /// No description provided for @selectionClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get selectionClear;
+
+  /// No description provided for @exportSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportSelection;
+
+  /// No description provided for @shareThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareThis;
+
+  /// No description provided for @trainingImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get trainingImport;
+
+  /// No description provided for @exportConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export training'**
+  String get exportConfirmTitle;
+
+  /// No description provided for @exportConfirmSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{folders, plural, =1{1 folder} other{{folders} folders}} · {blocks, plural, =1{1 block} other{{blocks} blocks}} · {techniques, plural, =1{1 technique} other{{techniques} techniques}}'**
+  String exportConfirmSummary(int folders, int blocks, int techniques);
+
+  /// No description provided for @exportAttributionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every technique reference carries ID, name, master, chapter, source, licence and language. Catalog texts are not embedded; the recipient resolves them by ID.'**
+  String get exportAttributionNote;
+
+  /// No description provided for @exportScansNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive scans are not put into the file.'**
+  String get exportScansNote;
+
+  /// No description provided for @exportUserImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Include own images ({count})'**
+  String exportUserImages(int count);
+
+  /// No description provided for @exportUserImagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. Photos can show venues, faces or other people.'**
+  String get exportUserImagesHint;
+
+  /// No description provided for @exportExcludedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not exported (attribution incomplete):'**
+  String get exportExcludedTitle;
+
+  /// No description provided for @exportExcludedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: missing {fields}'**
+  String exportExcludedItem(String name, String fields);
+
+  /// No description provided for @exportSenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender (optional, shown on import)'**
+  String get exportSenderLabel;
+
+  /// No description provided for @exportNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to export.'**
+  String get exportNothing;
+
+  /// No description provided for @exportShareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get exportShareAction;
+
+  /// No description provided for @exportSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save file'**
+  String get exportSaveAction;
+
+  /// No description provided for @importLooseTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Put single techniques and blocks into'**
+  String get importLooseTarget;
+
+  /// No description provided for @importLooseNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder “{name}”'**
+  String importLooseNewFolder(String name);
+
+  /// No description provided for @importLooseFolderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from {date}'**
+  String importLooseFolderName(String date);
+
+  /// No description provided for @importPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import training'**
+  String get importPreviewTitle;
+
+  /// No description provided for @importPreviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{folders} folders and {loose} single items from “{from}”'**
+  String importPreviewSummary(int folders, int loose, String from);
+
+  /// No description provided for @importPreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported folders appear as new, labelled folders to review. Existing folders are not changed.'**
+  String get importPreviewHint;
+
+  /// No description provided for @importDoneTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported: {blocks, plural, =1{1 block} other{{blocks} blocks}}, {placeholders} of them placeholders'**
+  String importDoneTraining(int blocks, int placeholders);
+
+  /// No description provided for @importRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'File rejected: {reason}'**
+  String importRejected(String reason);
+
+  /// No description provided for @importReasonNotJson.
+  ///
+  /// In en, this message translates to:
+  /// **'not a readable JSON file'**
+  String get importReasonNotJson;
+
+  /// No description provided for @importReasonWrongFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'neither a HEMA training file nor an own-sources file'**
+  String get importReasonWrongFormat;
+
+  /// No description provided for @importReasonNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'the file comes from a newer app version'**
+  String get importReasonNewer;
+
+  /// No description provided for @importReasonInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'content incomplete or damaged ({detail})'**
+  String importReasonInvalid(String detail);
+
+  /// No description provided for @importAction2.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importAction2;
+
+  /// No description provided for @attributionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Source or licence missing'**
+  String get attributionMissing;
+
+  /// No description provided for @licenseLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source} · Licence: {license}'**
+  String licenseLine(String source, String license);
+
+  /// No description provided for @progressOnTechnique.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressOnTechnique;
+
+  /// No description provided for @aiGeneratedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated'**
+  String get aiGeneratedShort;
+
+  /// No description provided for @trainingExportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported: {blocks, plural, =1{1 block} other{{blocks} blocks}}, {techniques, plural, =1{1 technique} other{{techniques} techniques}}'**
+  String trainingExportDone(int blocks, int techniques);
 }
 
 class _AppLocalizationsDelegate

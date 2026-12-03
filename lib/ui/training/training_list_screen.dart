@@ -1,121 +1,170 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/providers/training_providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
+import 'package:hema_app/ui/training/add_to_folder.dart';
+import 'package:hema_app/ui/training/training_transfer_ui.dart';
+import 'package:hema_app/ui/training/training_widgets.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
+import 'package:hema_app/data/training/training_transfer.dart';
 import 'package:intl/intl.dart';
-import 'package:uuid/uuid.dart';
 
+/// Training tab: the folder list (own + imported views), import entry,
+/// mixed export selection and the recent sessions.
 class TrainingListScreen extends ConsumerWidget {
   const TrainingListScreen({super.key});
+
+  Future<void> _newFolder(BuildContext context, WidgetRef ref) async {
+    final router = GoRouter.of(context);
+    final name = await askFolderName(context);
+    if (name == null) return;
+    final repo = ref.read(trainingRepositoryProvider);
+    final f = await repo.createFolder(await repo.uniqueFolderName(name));
+    ref.read(trainingSyncControllerProvider.notifier).sync();
+    router.go('/training/folders/${f.id}');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final sessions = ref.watch(trainingSessionsProvider);
+    final folders = ref.watch(trainingFoldersProvider);
+    final sessions = ref.watch(trainingSessionsProvider).asData?.value;
+    final selection = ref.watch(exportSelectionProvider);
+    final dateFmt = DateFormat.yMMMd(l10n.localeName).add_Hm();
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.trainingTitle),
-        actions: const [LocaleToggleButton(), SearchButton(), AccountButton()],
+        title: Text(l10n.foldersTitle),
+        actions: [
+          IconButton(
+            key: const Key('training-import'),
+            tooltip: l10n.trainingImport,
+            icon: const Icon(Icons.file_download_outlined),
+            onPressed: () => pickAndImportFile(context, ref),
+          ),
+          IconButton(
+            key: const Key('training-select'),
+            tooltip: l10n.selectMode,
+            isSelected: selection.active,
+            icon: const Icon(Icons.checklist_outlined),
+            onPressed: () {
+              final c = ref.read(exportSelectionProvider.notifier);
+              selection.active ? c.clear() : c.start();
+            },
+          ),
+          const LocaleToggleButton(),
+          const SearchButton(),
+          const AccountButton(),
+        ],
       ),
-      body: sessions.when(
+      bottomNavigationBar: const ExportSelectionBar(),
+      floatingActionButton: selection.active
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('folder-new'),
+              onPressed: () => _newFolder(context, ref),
+              icon: const Icon(Icons.create_new_folder_outlined),
+              label: Text(l10n.folderNew),
+            ),
+      body: folders.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(message: e.toString()),
         data: (items) {
-          // Training is deferred; keep the tab so the 3-destination
-          // shell stays stable, and show a modest "coming soon".
-          if (items.isEmpty) {
+          final recent = (sessions ?? const [])
+              .where((s) => s.folderId != null)
+              .take(5)
+              .toList();
+          if (items.isEmpty && recent.isEmpty) {
             return EmptyState(
-              message: l10n.trainingComingSoon,
-              icon: Icons.sports_martial_arts_outlined,
+              message: l10n.foldersEmpty,
+              icon: Icons.folder_open_outlined,
             );
           }
-          final dateFmt = DateFormat.yMMMd(l10n.localeName).add_Hm();
-          return ListView.separated(
+          return ListView(
+            key: const Key('folder-list'),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final s = items[index];
-              return Card(
-                child: ListTile(
-                  title: Text(s.title),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(dateFmt.format(s.startedAt.toLocal())),
-                      if (s.notes != null && s.notes!.isNotEmpty)
-                        Text(s.notes!),
-                      Text(l10n.localOnly),
-                    ],
-                  ),
-                  isThreeLine: true,
+            children: [
+              if (items.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(l10n.foldersEmpty),
                 ),
-              );
-            },
+              for (final f in items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Card(
+                    child: ListTile(
+                      key: Key('folder-${f.folder.id}'),
+                      leading: selection.active
+                          ? Checkbox(
+                              value: selection.selection.folderIds.contains(
+                                f.folder.id,
+                              ),
+                              onChanged: (_) => ref
+                                  .read(exportSelectionProvider.notifier)
+                                  .toggle(folderId: f.folder.id),
+                            )
+                          : Icon(
+                              f.isImported
+                                  ? Icons.folder_shared_outlined
+                                  : Icons.folder_outlined,
+                            ),
+                      title: Text(f.folder.name),
+                      subtitle: Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(l10n.folderBlockCount(f.blockCount)),
+                          if (f.isImported) const ImportedBadge(),
+                        ],
+                      ),
+                      trailing: selection.active
+                          ? null
+                          : IconButton(
+                              key: Key('folder-share-${f.folder.id}'),
+                              tooltip: l10n.shareThis,
+                              icon: const Icon(Icons.ios_share),
+                              onPressed: () => exportTraining(
+                                context,
+                                ref,
+                                TrainingSelection(folderIds: {f.folder.id}),
+                              ),
+                            ),
+                      onTap: selection.active
+                          ? () => ref
+                                .read(exportSelectionProvider.notifier)
+                                .toggle(folderId: f.folder.id)
+                          : () =>
+                                context.go('/training/folders/${f.folder.id}'),
+                    ),
+                  ),
+                ),
+              if (recent.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  l10n.recentSessions,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                for (final s in recent)
+                  ListTile(
+                    key: Key('session-${s.id}'),
+                    leading: Icon(
+                      s.endedAt == null
+                          ? Icons.play_circle_outline
+                          : Icons.check_circle_outline,
+                    ),
+                    title: Text(s.title),
+                    subtitle: Text(dateFmt.format(s.startedAt.toLocal())),
+                    onTap: () => context.go('/training/sessions/${s.id}'),
+                  ),
+              ],
+            ],
           );
         },
       ),
     );
-  }
-
-  // Kept for the later training release; hidden from the UI for now.
-  // ignore: unused_element
-  Future<void> _openCreateDialog(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final titleCtrl = TextEditingController();
-    final notesCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(l10n.createSession),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: titleCtrl,
-                decoration: InputDecoration(labelText: l10n.sessionTitleLabel),
-                autofocus: true,
-              ),
-              TextField(
-                controller: notesCtrl,
-                decoration: InputDecoration(labelText: l10n.sessionNotesLabel),
-                maxLines: 3,
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.save),
-            ),
-          ],
-        );
-      },
-    );
-    if (ok == true && titleCtrl.text.trim().isNotEmpty) {
-      await ref
-          .read(contentRepositoryProvider)
-          .addTrainingSession(
-            id: const Uuid().v4(),
-            title: titleCtrl.text.trim(),
-            startedAt: DateTime.now(),
-            notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
-          );
-      ref.invalidate(trainingSessionsProvider);
-      await ref.read(trainingSyncControllerProvider.notifier).sync();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.sessionCreated)));
-      }
-    }
-    titleCtrl.dispose();
-    notesCtrl.dispose();
   }
 }

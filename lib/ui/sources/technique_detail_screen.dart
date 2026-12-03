@@ -13,6 +13,9 @@ import 'package:hema_app/data/local/favorites_repository.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:hema_app/ui/widgets/favorite_star.dart';
 import 'package:hema_app/ui/widgets/passage_image_widget.dart';
+import 'package:hema_app/data/training/training_transfer.dart';
+import 'package:hema_app/ui/training/add_to_folder.dart';
+import 'package:hema_app/ui/training/training_transfer_ui.dart';
 
 class TechniqueDetailScreen extends ConsumerWidget {
   const TechniqueDetailScreen({super.key, required this.techniqueId});
@@ -27,6 +30,17 @@ class TechniqueDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.techniqueDetailTitle),
         actions: [
+          AddToFolderButton(techniqueId: techniqueId),
+          IconButton(
+            key: const Key('technique-share'),
+            tooltip: l10n.shareThis,
+            icon: const Icon(Icons.ios_share),
+            onPressed: () => exportTraining(
+              context,
+              ref,
+              TrainingSelection(techniqueIds: {techniqueId}),
+            ),
+          ),
           FavoriteStar(
             targetType: FavoriteTargets.technique,
             targetId: techniqueId,

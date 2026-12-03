@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/ui/training/incoming_file_listener.dart';
 
 class AppScaffold extends ConsumerWidget {
   const AppScaffold({super.key, required this.navigationShell});
@@ -18,64 +19,66 @@ class AppScaffold extends ConsumerWidget {
     // Put the NavigationBar in the body Column (not bottomNavigationBar)
     // so Flutter web's full-viewport canvas cannot paint list items
     // underneath it.
-    return Scaffold(
-      body: Column(
-        children: [
-          if (!config.isConfigured)
-            MaterialBanner(
-              content: Text(l10n.configMissing),
-              actions: const [SizedBox.shrink()],
+    return IncomingFileListener(
+      child: Scaffold(
+        body: Column(
+          children: [
+            if (!config.isConfigured)
+              MaterialBanner(
+                content: Text(l10n.configMissing),
+                actions: const [SizedBox.shrink()],
+              ),
+            if (sync.hasError)
+              MaterialBanner(
+                content: Text('${l10n.syncFailed}: ${sync.error}'),
+                actions: [
+                  TextButton(
+                    onPressed: () => ref
+                        .read(syncControllerProvider.notifier)
+                        .sync(force: true),
+                    child: Text(l10n.syncNow),
+                  ),
+                ],
+              ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final mq = MediaQuery.of(context);
+                  return MediaQuery(
+                    data: mq.copyWith(
+                      size: Size(constraints.maxWidth, constraints.maxHeight),
+                    ),
+                    child: ClipRect(child: navigationShell),
+                  );
+                },
+              ),
             ),
-          if (sync.hasError)
-            MaterialBanner(
-              content: Text('${l10n.syncFailed}: ${sync.error}'),
-              actions: [
-                TextButton(
-                  onPressed: () => ref
-                      .read(syncControllerProvider.notifier)
-                      .sync(force: true),
-                  child: Text(l10n.syncNow),
+            NavigationBar(
+              selectedIndex: navigationShell.currentIndex,
+              onDestinationSelected: (index) => navigationShell.goBranch(
+                index,
+                initialLocation: index == navigationShell.currentIndex,
+              ),
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.menu_book_outlined),
+                  selectedIcon: const Icon(Icons.menu_book),
+                  label: l10n.tabMasters,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.category_outlined),
+                  selectedIcon: const Icon(Icons.category),
+                  label: l10n.tabTechnics,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.sports_martial_arts_outlined),
+                  selectedIcon: const Icon(Icons.sports_martial_arts),
+                  label: l10n.tabTraining,
                 ),
               ],
             ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final mq = MediaQuery.of(context);
-                return MediaQuery(
-                  data: mq.copyWith(
-                    size: Size(constraints.maxWidth, constraints.maxHeight),
-                  ),
-                  child: ClipRect(child: navigationShell),
-                );
-              },
-            ),
-          ),
-          NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: (index) => navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
-            ),
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.menu_book_outlined),
-                selectedIcon: const Icon(Icons.menu_book),
-                label: l10n.tabMasters,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.category_outlined),
-                selectedIcon: const Icon(Icons.category),
-                label: l10n.tabTechnics,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.sports_martial_arts_outlined),
-                selectedIcon: const Icon(Icons.sports_martial_arts),
-                label: l10n.tabTraining,
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

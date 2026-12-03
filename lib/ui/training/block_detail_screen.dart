@@ -1,0 +1,328 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hema_app/data/training/training_repository.dart';
+import 'package:hema_app/data/training/training_transfer.dart';
+import 'package:hema_app/l10n/generated/app_localizations.dart';
+import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/providers/training_providers.dart';
+import 'package:hema_app/ui/sources/chapter_notes_panel.dart'
+    show prepareLocalImage;
+import 'package:hema_app/ui/training/training_transfer_ui.dart';
+import 'package:hema_app/ui/training/training_widgets.dart';
+import 'package:hema_app/ui/widgets/empty_state.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+
+/// One block instance: its own note, private photos, the technique's
+/// attribution and progress (progress lives on the technique).
+class BlockDetailScreen extends ConsumerStatefulWidget {
+  const BlockDetailScreen({
+    super.key,
+    required this.folderId,
+    required this.blockId,
+  });
+
+  final String folderId;
+  final String blockId;
+
+  @override
+  ConsumerState<BlockDetailScreen> createState() => _BlockDetailScreenState();
+}
+
+class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
+  final _note = TextEditingController();
+  final _picker = ImagePicker();
+  Timer? _debounce;
+  bool _bound = false;
+  bool _savingImage = false;
+
+  @override
+  void dispose() {
+    final pending = _debounce?.isActive ?? false;
+    _debounce?.cancel();
+    if (pending) _saveNote();
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _saveNote() {
+    final repo = ref.read(trainingRepositoryProvider);
+    final text = _note.text.trim();
+    unawaited(repo.updateBlockNote(widget.blockId, text.isEmpty ? null : text));
+  }
+
+  void _onNote(String _) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 600), () {
+      _saveNote();
+      ref.read(trainingSyncControllerProvider.notifier).sync();
+    });
+  }
+
+  Future<void> _addImage() async {
+    final l10n = AppLocalizations.of(context);
+    var source = ImageSource.gallery;
+    if (!kIsWeb) {
+      final chosen = await showModalBottomSheet<ImageSource>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(l10n.noteImageFromGallery),
+                onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: Text(l10n.noteImageFromCamera),
+                onTap: () => Navigator.pop(ctx, ImageSource.camera),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (chosen == null) return;
+      source = chosen;
+    }
+    try {
+      final file = await _picker.pickImage(
+        source: source,
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      setState(() => _savingImage = true);
+      final prepared = await prepareLocalImage(await file.readAsBytes());
+      await ref
+          .read(trainingRepositoryProvider)
+          .addBlockImage(
+            widget.blockId,
+            prepared.bytes,
+            mimeType: prepared.mimeType,
+          );
+      ref.read(trainingSyncControllerProvider.notifier).sync();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) setState(() => _savingImage = false);
+    }
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.blockDelete),
+        content: Text(l10n.blockDeleteConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('confirm-ok'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.blockDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    _debounce?.cancel();
+    await ref.read(trainingRepositoryProvider).deleteBlock(widget.blockId);
+    ref.read(trainingSyncControllerProvider.notifier).sync();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.blockDeleted)));
+    router.go('/training/folders/${widget.folderId}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final detail = ref.watch(trainingFolderProvider(widget.folderId));
+    final progress = ref.watch(techniqueProgressProvider).asData?.value ?? {};
+    final d = detail.asData?.value;
+    if (detail.isLoading && d == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    BlockWithImages? block;
+    for (final b in d?.blocks ?? const <BlockWithImages>[]) {
+      if (b.block.id == widget.blockId) block = b;
+    }
+    if (d == null || block == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: EmptyState(message: l10n.blockDeleted),
+      );
+    }
+    final b = block;
+    final readOnly = d.isImported;
+    if (!_bound) {
+      _note.text = b.block.note ?? '';
+      _bound = true;
+    }
+    final p = b.block.techniqueId == null
+        ? null
+        : progress[b.block.techniqueId];
+    final canOpen =
+        b.block.techniqueOrigin == TechniqueOrigin.catalog &&
+        b.block.techniqueId != null;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.blockDetailTitle),
+        actions: [
+          IconButton(
+            key: const Key('block-share'),
+            tooltip: l10n.shareThis,
+            icon: const Icon(Icons.ios_share),
+            onPressed: () => exportTraining(
+              context,
+              ref,
+              TrainingSelection(blockIds: {widget.blockId}),
+            ),
+          ),
+          if (!readOnly)
+            IconButton(
+              key: const Key('block-delete'),
+              tooltip: l10n.blockDelete,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _delete,
+            ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(blockTitle(l10n, b), style: theme.textTheme.headlineSmall),
+          if (b.block.techniqueOriginalName != null &&
+              b.block.techniqueOriginalName != b.block.techniqueName)
+            Text(
+              b.block.techniqueOriginalName!,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          const SizedBox(height: 6),
+          BlockAttributionLine(block: b),
+          if (b.block.workTitle != null) Text(b.block.workTitle!),
+          if (b.isPlaceholder)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l10n.blockPlaceholderHint,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ),
+          if (p != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                '${l10n.progressOnTechnique}: ${l10n.sessionProgressLine(p.timesTrained, p.lastTrainedAt == null ? '–' : DateFormat.yMMMd(l10n.localeName).format(p.lastTrainedAt!.toLocal()))}',
+              ),
+            ),
+          if (canOpen)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('block-open-technique'),
+                onPressed: () =>
+                    context.go('/sources/techniques/${b.block.techniqueId}'),
+                icon: const Icon(Icons.open_in_new),
+                label: Text(l10n.blockOpenTechnique),
+              ),
+            ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('block-note'),
+            controller: _note,
+            readOnly: readOnly,
+            minLines: 3,
+            maxLines: 10,
+            onChanged: readOnly ? null : _onNote,
+            decoration: InputDecoration(
+              labelText: l10n.blockNoteLabel,
+              hintText: l10n.blockNoteHint,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Icon(Icons.lock_outline, size: 18),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.blockOwnImages,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              if (!readOnly)
+                TextButton.icon(
+                  key: const Key('block-add-image'),
+                  onPressed: _savingImage ? null : _addImage,
+                  icon: _savingImage
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(l10n.blockAddImage),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final img in b.images)
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.memory(
+                        img.bytes,
+                        width: 140,
+                        height: 140,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    if (!readOnly)
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: IconButton.filledTonal(
+                          iconSize: 18,
+                          icon: const Icon(Icons.close),
+                          onPressed: () async {
+                            await ref
+                                .read(trainingRepositoryProvider)
+                                .deleteBlockImage(img.id);
+                            ref
+                                .read(trainingSyncControllerProvider.notifier)
+                                .sync();
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

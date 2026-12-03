@@ -699,4 +699,380 @@ class AppLocalizationsEn extends AppLocalizations {
   String unchapteredPassagesCount(int count) {
     return '$count passages';
   }
+
+  @override
+  String get foldersTitle => 'Training folders';
+
+  @override
+  String get foldersEmpty =>
+      'No training folders yet. Create a folder or add a block with the plus on a technique.';
+
+  @override
+  String get folderNew => 'New folder';
+
+  @override
+  String get folderNameLabel => 'Folder name';
+
+  @override
+  String get folderRename => 'Rename';
+
+  @override
+  String get folderDelete => 'Delete folder';
+
+  @override
+  String folderDeleteConfirm(String name) {
+    return 'Delete “$name” with all its blocks? Catalog, favourites and progress stay.';
+  }
+
+  @override
+  String folderBlockCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blocks',
+      one: '1 block',
+      zero: 'No blocks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderImportedBadge => 'Imported';
+
+  @override
+  String folderImportedFrom(String from, String date) {
+    return 'Imported from $from on $date';
+  }
+
+  @override
+  String get folderImportedReadOnly =>
+      'Review view. You can change order and blocks after “Add to my folders”.';
+
+  @override
+  String get folderAdopt => 'Add to my folders';
+
+  @override
+  String folderAdopted(String name) {
+    return 'Copied as own folder “$name”';
+  }
+
+  @override
+  String get folderEmptyBlocks =>
+      'This folder has no blocks yet. Add blocks with the plus on a technique or chapter, or create a free block.';
+
+  @override
+  String get blockFreeAdd => 'Free block';
+
+  @override
+  String get blockFreeLabel => 'No technique';
+
+  @override
+  String get blockPlaceholderLabel => 'Not in catalog';
+
+  @override
+  String get blockPlaceholderHint =>
+      'This technique is missing in your local catalog. Name and source come from the imported file.';
+
+  @override
+  String get blockNoteLabel => 'Block note';
+
+  @override
+  String get blockNoteHint =>
+      'Only for this block, e.g. tempo or partner drill';
+
+  @override
+  String get blockDelete => 'Remove block';
+
+  @override
+  String get blockDeleteConfirm =>
+      'Remove only this block? The technique stays in the catalog and in other blocks.';
+
+  @override
+  String get blockDeleted => 'Block removed';
+
+  @override
+  String get blockDetailTitle => 'Block';
+
+  @override
+  String get blockOwnImages => 'Own images (private)';
+
+  @override
+  String get blockAddImage => 'Add image';
+
+  @override
+  String get blockOpenTechnique => 'Open technique';
+
+  @override
+  String get blockMove => 'Drag to reorder';
+
+  @override
+  String get addToFolder => 'Add to training folder';
+
+  @override
+  String get addToFolderTitle => 'Which folder?';
+
+  @override
+  String addedToFolder(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blocks',
+      one: '1 block',
+    );
+    return '$_temp0 added to “$name”';
+  }
+
+  @override
+  String get addedToFolderOpen => 'Open';
+
+  @override
+  String chapterAddTitle(String chapter) {
+    return 'Techniques from “$chapter”';
+  }
+
+  @override
+  String get chapterAddHint =>
+      'Each technique becomes its own block. Uncheck what you do not need.';
+
+  @override
+  String get chapterAddNone => 'No techniques are linked in this chapter.';
+
+  @override
+  String chapterAddConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count techniques',
+      one: 'Add 1 technique',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sortOnce => 'Sort once';
+
+  @override
+  String get sortByName => 'By name';
+
+  @override
+  String get sortByMaster => 'By master';
+
+  @override
+  String get sortConfirm =>
+      'Sort the blocks once now? Your saved order will be replaced. Free blocks go to the end.';
+
+  @override
+  String get sessionStart => 'Start session';
+
+  @override
+  String get sessionTitle => 'Session';
+
+  @override
+  String get sessionDone => 'Done';
+
+  @override
+  String get sessionFinish => 'Finish session';
+
+  @override
+  String sessionFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count techniques',
+      one: '1 technique',
+    );
+    return 'Session finished. Progress saved for $_temp0.';
+  }
+
+  @override
+  String sessionProgressLine(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trained $count×, last $date',
+      one: 'Trained once, last $date',
+      zero: 'Not trained yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionStep(int index, int total) {
+    return 'Block $index of $total';
+  }
+
+  @override
+  String get recentSessions => 'Recent sessions';
+
+  @override
+  String get selectMode => 'Select';
+
+  @override
+  String selectionCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get selectionClear => 'Clear selection';
+
+  @override
+  String get exportSelection => 'Export';
+
+  @override
+  String get shareThis => 'Share';
+
+  @override
+  String get trainingImport => 'Import';
+
+  @override
+  String get exportConfirmTitle => 'Export training';
+
+  @override
+  String exportConfirmSummary(int folders, int blocks, int techniques) {
+    String _temp0 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$folders folders',
+      one: '1 folder',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      blocks,
+      locale: localeName,
+      other: '$blocks blocks',
+      one: '1 block',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      techniques,
+      locale: localeName,
+      other: '$techniques techniques',
+      one: '1 technique',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
+  String get exportAttributionNote =>
+      'Every technique reference carries ID, name, master, chapter, source, licence and language. Catalog texts are not embedded; the recipient resolves them by ID.';
+
+  @override
+  String get exportScansNote => 'Archive scans are not put into the file.';
+
+  @override
+  String exportUserImages(int count) {
+    return 'Include own images ($count)';
+  }
+
+  @override
+  String get exportUserImagesHint =>
+      'Off by default. Photos can show venues, faces or other people.';
+
+  @override
+  String get exportExcludedTitle => 'Not exported (attribution incomplete):';
+
+  @override
+  String exportExcludedItem(String name, String fields) {
+    return '$name: missing $fields';
+  }
+
+  @override
+  String get exportSenderLabel => 'Sender (optional, shown on import)';
+
+  @override
+  String get exportNothing => 'Nothing to export.';
+
+  @override
+  String get exportShareAction => 'Share';
+
+  @override
+  String get exportSaveAction => 'Save file';
+
+  @override
+  String get importLooseTarget => 'Put single techniques and blocks into';
+
+  @override
+  String importLooseNewFolder(String name) {
+    return 'New folder “$name”';
+  }
+
+  @override
+  String importLooseFolderName(String date) {
+    return 'Import from $date';
+  }
+
+  @override
+  String get importPreviewTitle => 'Import training';
+
+  @override
+  String importPreviewSummary(int folders, int loose, String from) {
+    return '$folders folders and $loose single items from “$from”';
+  }
+
+  @override
+  String get importPreviewHint =>
+      'Imported folders appear as new, labelled folders to review. Existing folders are not changed.';
+
+  @override
+  String importDoneTraining(int blocks, int placeholders) {
+    String _temp0 = intl.Intl.pluralLogic(
+      blocks,
+      locale: localeName,
+      other: '$blocks blocks',
+      one: '1 block',
+    );
+    return 'Imported: $_temp0, $placeholders of them placeholders';
+  }
+
+  @override
+  String importRejected(String reason) {
+    return 'File rejected: $reason';
+  }
+
+  @override
+  String get importReasonNotJson => 'not a readable JSON file';
+
+  @override
+  String get importReasonWrongFormat =>
+      'neither a HEMA training file nor an own-sources file';
+
+  @override
+  String get importReasonNewer => 'the file comes from a newer app version';
+
+  @override
+  String importReasonInvalid(String detail) {
+    return 'content incomplete or damaged ($detail)';
+  }
+
+  @override
+  String get importAction2 => 'Import';
+
+  @override
+  String get attributionMissing => 'Source or licence missing';
+
+  @override
+  String licenseLine(String source, String license) {
+    return 'Source: $source · Licence: $license';
+  }
+
+  @override
+  String get progressOnTechnique => 'Progress';
+
+  @override
+  String get aiGeneratedShort => 'AI-generated';
+
+  @override
+  String trainingExportDone(int blocks, int techniques) {
+    String _temp0 = intl.Intl.pluralLogic(
+      blocks,
+      locale: localeName,
+      other: '$blocks blocks',
+      one: '1 block',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      techniques,
+      locale: localeName,
+      other: '$techniques techniques',
+      one: '1 technique',
+    );
+    return 'Exported: $_temp0, $_temp1';
+  }
 }

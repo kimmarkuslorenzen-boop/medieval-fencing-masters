@@ -11,6 +11,9 @@ import 'package:hema_app/ui/sources/work_detail_screen.dart';
 import 'package:hema_app/ui/account/account_screen.dart';
 import 'package:hema_app/ui/sources/work_passages_screen.dart';
 import 'package:hema_app/ui/search/search_screen.dart';
+import 'package:hema_app/ui/training/block_detail_screen.dart';
+import 'package:hema_app/ui/training/folder_detail_screen.dart';
+import 'package:hema_app/ui/training/session_screen.dart';
 import 'package:hema_app/ui/training/training_list_screen.dart';
 import 'package:hema_app/ui/own/own_chapter_editor_screen.dart';
 
@@ -128,6 +131,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'training',
                 pageBuilder: (context, state) =>
                     const NoTransitionPage(child: TrainingListScreen()),
+                routes: [
+                  GoRoute(
+                    path: 'folders/:id',
+                    name: 'training-folder',
+                    builder: (context, state) => FolderDetailScreen(
+                      folderId: state.pathParameters['id']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'blocks/:blockId',
+                        name: 'training-block',
+                        builder: (context, state) => BlockDetailScreen(
+                          folderId: state.pathParameters['id']!,
+                          blockId: state.pathParameters['blockId']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'sessions/:id',
+                    name: 'training-session',
+                    builder: (context, state) =>
+                        SessionScreen(sessionId: state.pathParameters['id']!),
+                  ),
+                ],
               ),
             ],
           ),

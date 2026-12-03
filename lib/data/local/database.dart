@@ -174,18 +174,31 @@ class HemaDatabase extends _$HemaDatabase {
         await m.createTable(localTrainingBlockImages);
         await m.createTable(localTechniqueProgress);
         // Tables created earlier in this same upgrade already have them.
-        if (!await _hasColumn('local_training_sessions', 'folder_id')) {
+        // Very old or partial files may lack the session tables entirely.
+        if (!await _hasTable('local_training_sessions')) {
+          await m.createTable(localTrainingSessions);
+        } else if (!await _hasColumn('local_training_sessions', 'folder_id')) {
           await m.addColumn(
             localTrainingSessions,
             localTrainingSessions.folderId,
           );
         }
-        if (!await _hasColumn('local_session_entries', 'block_id')) {
+        if (!await _hasTable('local_session_entries')) {
+          await m.createTable(localSessionEntries);
+        } else if (!await _hasColumn('local_session_entries', 'block_id')) {
           await m.addColumn(localSessionEntries, localSessionEntries.blockId);
         }
       }
     },
   );
+
+  Future<bool> _hasTable(String table) async {
+    final rows = await customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable.withString(table)],
+    ).get();
+    return rows.isNotEmpty;
+  }
 
   Future<bool> _hasColumn(String table, String column) async {
     final cols = await customSelect("PRAGMA table_info('$table')").get();

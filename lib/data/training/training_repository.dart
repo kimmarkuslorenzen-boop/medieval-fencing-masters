@@ -296,8 +296,12 @@ class TrainingRepository {
     final names = await _folderNames();
     final trimmed = base.trim();
     if (!names.contains(trimmed.toLowerCase())) return trimmed;
-    for (var i = 2; ; i++) {
-      final candidate = '$trimmed ($i)';
+    // "Montag (2)" taken again -> "Montag (3)", not "Montag (2) (2)".
+    final m = RegExp(r'^(.*\S) \((\d{1,3})\)$').firstMatch(trimmed);
+    final stem = m == null ? trimmed : m.group(1)!;
+    final start = m == null ? 2 : int.parse(m.group(2)!) + 1;
+    for (var i = start; ; i++) {
+      final candidate = '$stem ($i)';
       if (!names.contains(candidate.toLowerCase())) return candidate;
     }
   }

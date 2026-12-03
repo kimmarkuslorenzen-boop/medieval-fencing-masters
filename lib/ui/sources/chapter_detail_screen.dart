@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hema_app/ui/training/add_to_folder.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
@@ -40,7 +41,21 @@ class ChapterDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.chapterDetailTitle),
-        actions: const [LocaleToggleButton()],
+        actions: [
+          if (detail.asData?.value != null)
+            IconButton(
+              key: const Key('chapter-add-to-folder'),
+              tooltip: l10n.addToFolder,
+              icon: const Icon(Icons.playlist_add),
+              onPressed: () => addChapterToFolder(
+                context,
+                ref,
+                chapterId: chapterId,
+                chapterTitle: detail.asData!.value!.chapter.title,
+              ),
+            ),
+          const LocaleToggleButton(),
+        ],
       ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
