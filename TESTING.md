@@ -6,16 +6,24 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://paint-quokka-f1uea.ship.place/**
+**https://solid-coal-ishdr.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Samstag, 5. Dezember 2026, 16:39 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Donnerstag, 10. Dezember 2026, 20:44 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+
+Trainingsordner (neu, 3. Dez. 2026), kurz:
+
+- Training → **Neuer Ordner**. Unter Techniken das **Plus** an einer Technik → Ordner wählen (zuletzt genutzte oben, „Neuer Ordner“ möglich).
+- Kapitel öffnen (z. B. Liechtenauer-Zettel „Fünf Meisterhaue“) → Plus oben rechts → Techniken einzeln abwählbar, jede wird ein eigener Block.
+- Im Ordner: Reihenfolge per Griff ziehen, Menü ⋮ → **Freier Block** (Notiz + eigenes Foto, privat), **Einmalig sortieren** (mit Rückfrage), Umbenennen, Löschen (mit Rückfrage).
+- **Session starten** → Blöcke abhaken → **Session beenden**: Fortschritt steht danach an der Technik („1× trainiert …“).
+- **Teilen** (Ordner, Block, Technik) oder Mehrfachauswahl (Häkchen-Symbol in Techniken/Training) → Export-Übersicht → JSON-Datei. **Importieren** (Pfeil-Symbol in Trainingsordner) zeigt erst eine Vorschau; importierte Ordner sind markiert und schreibgeschützt bis **Übernehmen in meine Ordner**. Fehlende Techniken erscheinen als Platzhalter „Nicht im Katalog“.
 
 Bitte prüfe mindestens:
 
 1. App startet, nach dem Sync erscheinen die **Meister**. Bei Hans Talhoffer steht das Datum **fl. 1433–1467**.
-2. Alle drei Tabs: **Bücher**, **Techniken**, **Training** (Training zeigt „kommt bald“; der Login ist aus der Hauptnavigation ausgeblendet).
+2. Alle drei Tabs: **Bücher**, **Techniken**, **Training** (Training öffnet die **Trainingsordner**; der Login ist aus der Hauptnavigation ausgeblendet).
 3. Einen Meister öffnen (Talhoffer oder Meyer): Biografie und darunter direkt die **Kapitel** (bei mehreren Werken mit Werktitel als Abschnittskopf; keine eigene Works-Ebene mehr). Ein Kapitel öffnen, z. B. Meyer **Langschwert / Huten / Ochs**, **Pflug**, **Tag**, **Langort** oder **Kronhau**: pro Passage die Folio-Angabe als Kopf sowie getrennte Blöcke **Originaltext (Transkription)** und **Moderne Übersetzung**. Bei vorhandener Übersetzung steht das Label **(KI-generiert)** / **(AI generated)** direkt unter der Überschrift; fehlt sie, steht **Übersetzung folgt**. Die frühere Box „Historische Quellen“ (Archivnamen oben) ist entfernt; Autor/Quelle **Wiktenauer** bleibt im Lizenzhinweis.
 4. Bei Meyer-Ochs erscheinen nach der Passage die Holzschnitt-Tafeln (Figur B) mit sichtbarer, verlinkter Quelle und Lizenz ("Bild: Scan der ..., gemeinfrei"). Antippen öffnet die Vollbild-/Zoom-Ansicht. Weitere Tafeln: Langort Figur A, Einhorn Figur E, Zwerchhau/Windhau Figur H, Tag Figur C.
 5. Der Lizenzhinweis ist als Klartext formuliert (z. B. „Text: Transkription von …, frei nutzbar mit Namensnennung (CC BY 4.0)“) und hat ein Info-Icon **Was bedeutet das?**. Ein Extra-Button „Lizenztext öffnen“ erscheint nicht mehr; Quelle und Lizenz bleiben im Satz und über **Quelle öffnen** erreichbar.
