@@ -1,0 +1,411 @@
+import 'package:drift/drift.dart';
+import 'package:hema_app/data/local/database.dart';
+import 'package:hema_app/data/sync/content_mapper.dart';
+import 'package:hema_app/data/sync/training_merge.dart';
+import 'package:hema_app/data/sync/training_remote.dart';
+
+/// Syncs folders, blocks, block photos and technique progress, in that
+/// order (parents first), last-write-wins on `updated_at`.
+class TrainingFolderSync {
+  TrainingFolderSync({
+    required HemaDatabase database,
+    required this.remote,
+    this.merge = const TrainingMerge(),
+  }) : _db = database;
+
+  final HemaDatabase _db;
+  final TrainingRemote remote;
+  final TrainingMerge merge;
+
+  static String? _iso(DateTime? d) => d?.toUtc().toIso8601String();
+  static DateTime? _t(Object? v) => ContentMapper.parseTime(v);
+
+  Future<FolderSyncCounts> sync() async {
+    final uid = remote.userId;
+    final counts = FolderSyncCounts();
+    if (uid == null) return counts;
+    await _folders(uid, counts);
+    await _blocks(uid, counts);
+    await _images(uid, counts);
+    await _progress(uid, counts);
+    return counts;
+  }
+
+  // ---------------------------------------------------------------- folders
+
+  Map<String, dynamic> _folderRow(String uid, TrainingFolder f) => {
+    'id': f.id,
+    'user_id': uid,
+    'name': f.name,
+    'notes': f.notes,
+    'origin': f.origin,
+    'imported_from': f.importedFrom,
+    'imported_at': _iso(f.importedAt),
+    'last_used_at': _iso(f.lastUsedAt),
+    'created_at': _iso(f.createdAt),
+    'updated_at': _iso(f.updatedAt),
+  };
+
+  Future<void> _folders(String uid, FolderSyncCounts c) async {
+    final remoteRows = await remote.selectAll('training_folders');
+    final remoteById = {for (final r in remoteRows) r['id'] as String: r};
+    final local = await _db.select(_db.localTrainingFolders).get();
+    final localById = {for (final f in local) f.id: f};
+    for (final id in {...localById.keys, ...remoteById.keys}) {
+      final l = localById[id];
+      final r = remoteById[id];
+      final d = merge.record(
+        hasLocal: l != null,
+        hasRemote: r != null,
+        localUpdated: l?.updatedAt,
+        remoteUpdated: _t(r?['updated_at']),
+        pendingRemoteSync: l?.pendingRemoteSync ?? false,
+        pendingRemoteDelete: l?.pendingRemoteDelete ?? false,
+        wasSynced: l?.remoteId != null,
+      );
+      switch (d.action) {
+        case MergeAction.upload:
+          final saved = await remote.upsert(
+            'training_folders',
+            _folderRow(uid, l!),
+          );
+          await (_db.update(
+            _db.localTrainingFolders,
+          )..where((t) => t.id.equals(id))).write(
+            LocalTrainingFoldersCompanion(
+              remoteId: Value(id),
+              pendingRemoteSync: const Value(false),
+              updatedAt: Value(_t(saved?['updated_at']) ?? l.updatedAt),
+            ),
+          );
+          c.uploaded++;
+        case MergeAction.download:
+          await _db
+              .into(_db.localTrainingFolders)
+              .insertOnConflictUpdate(
+                LocalTrainingFoldersCompanion.insert(
+                  id: id,
+                  name: (r!['name'] as String?) ?? '',
+                  notes: Value(r['notes'] as String?),
+                  origin: Value((r['origin'] as String?) ?? 'own'),
+                  importedFrom: Value(r['imported_from'] as String?),
+                  importedAt: Value(_t(r['imported_at'])),
+                  lastUsedAt: Value(_t(r['last_used_at'])),
+                  remoteId: Value(id),
+                  pendingRemoteSync: const Value(false),
+                  pendingRemoteDelete: const Value(false),
+                  createdAt: _t(r['created_at']) ?? DateTime.now().toUtc(),
+                  updatedAt: _t(r['updated_at']) ?? DateTime.now().toUtc(),
+                ),
+              );
+          c.downloaded++;
+        case MergeAction.deleteRemote:
+          // Storage objects are not removed by the row cascade.
+          final blocks = await remote.selectIn('training_blocks', 'folder_id', [
+            id,
+          ]);
+          final images = await remote.selectIn(
+            'training_block_images',
+            'block_id',
+            [for (final b in blocks) b['id'] as String],
+          );
+          await remote.removeObjects([
+            for (final i in images) i['storage_path'] as String,
+          ]);
+          await remote.deleteWhere('training_folders', {'id': id});
+          await _deleteFolderLocally(id);
+          c.deletedRemote++;
+        case MergeAction.deleteLocal:
+          await _deleteFolderLocally(id);
+          c.deletedLocal++;
+        case MergeAction.skip:
+          break;
+      }
+    }
+  }
+
+  Future<void> _deleteFolderLocally(String id) async {
+    final blocks = await (_db.select(
+      _db.localTrainingBlocks,
+    )..where((t) => t.folderId.equals(id))).get();
+    if (blocks.isNotEmpty) {
+      await (_db.delete(
+        _db.localTrainingBlockImages,
+      )..where((t) => t.blockId.isIn(blocks.map((b) => b.id)))).go();
+    }
+    await (_db.delete(
+      _db.localTrainingBlocks,
+    )..where((t) => t.folderId.equals(id))).go();
+    await (_db.delete(
+      _db.localTrainingFolders,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  // ----------------------------------------------------------------- blocks
+
+  Map<String, dynamic> _blockRow(String uid, TrainingBlock b) => {
+    'id': b.id,
+    'user_id': uid,
+    'folder_id': b.folderId,
+    'position': b.position,
+    'technique_id': b.techniqueId,
+    'technique_origin': b.techniqueOrigin,
+    'technique_slug': b.techniqueSlug,
+    'technique_name': b.techniqueName,
+    'technique_original_name': b.techniqueOriginalName,
+    'master_name': b.masterName,
+    'chapter_title': b.chapterTitle,
+    'work_title': b.workTitle,
+    'folio': b.folio,
+    'source_name': b.sourceName,
+    'source_url': b.sourceUrl,
+    'source_author': b.sourceAuthor,
+    'license_code': b.licenseCode,
+    'license_url': b.licenseUrl,
+    'lang': b.lang,
+    'is_ai_generated': b.isAiGenerated,
+    'note': b.note,
+    'created_at': _iso(b.createdAt),
+    'updated_at': _iso(b.updatedAt),
+  };
+
+  LocalTrainingBlocksCompanion _blockFromRow(Map<String, dynamic> r) =>
+      LocalTrainingBlocksCompanion.insert(
+        id: r['id'] as String,
+        folderId: r['folder_id'] as String,
+        position: Value(ContentMapper.parseInt(r['position'])),
+        techniqueId: Value(r['technique_id'] as String?),
+        techniqueOrigin: Value((r['technique_origin'] as String?) ?? 'none'),
+        techniqueSlug: Value(r['technique_slug'] as String?),
+        techniqueName: Value(r['technique_name'] as String?),
+        techniqueOriginalName: Value(r['technique_original_name'] as String?),
+        masterName: Value(r['master_name'] as String?),
+        chapterTitle: Value(r['chapter_title'] as String?),
+        workTitle: Value(r['work_title'] as String?),
+        folio: Value(r['folio'] as String?),
+        sourceName: Value(r['source_name'] as String?),
+        sourceUrl: Value(r['source_url'] as String?),
+        sourceAuthor: Value(r['source_author'] as String?),
+        licenseCode: Value(r['license_code'] as String?),
+        licenseUrl: Value(r['license_url'] as String?),
+        lang: Value(r['lang'] as String?),
+        isAiGenerated: Value(r['is_ai_generated'] == true),
+        note: Value(r['note'] as String?),
+        remoteId: Value(r['id'] as String),
+        pendingRemoteSync: const Value(false),
+        pendingRemoteDelete: const Value(false),
+        createdAt: _t(r['created_at']) ?? DateTime.now().toUtc(),
+        updatedAt: _t(r['updated_at']) ?? DateTime.now().toUtc(),
+      );
+
+  Future<void> _blocks(String uid, FolderSyncCounts c) async {
+    final remoteRows = await remote.selectAll('training_blocks');
+    final remoteById = {for (final r in remoteRows) r['id'] as String: r};
+    final local = await _db.select(_db.localTrainingBlocks).get();
+    final localById = {for (final b in local) b.id: b};
+    final folderIds = {
+      for (final f in await _db.select(_db.localTrainingFolders).get())
+        if (!f.pendingRemoteDelete) f.id,
+    };
+    for (final id in {...localById.keys, ...remoteById.keys}) {
+      final l = localById[id];
+      final r = remoteById[id];
+      final d = merge.record(
+        hasLocal: l != null,
+        hasRemote: r != null,
+        localUpdated: l?.updatedAt,
+        remoteUpdated: _t(r?['updated_at']),
+        pendingRemoteSync: l?.pendingRemoteSync ?? false,
+        pendingRemoteDelete: l?.pendingRemoteDelete ?? false,
+        wasSynced: l?.remoteId != null,
+      );
+      switch (d.action) {
+        case MergeAction.upload:
+          if (!folderIds.contains(l!.folderId)) break;
+          final saved = await remote.upsert(
+            'training_blocks',
+            _blockRow(uid, l),
+          );
+          await (_db.update(
+            _db.localTrainingBlocks,
+          )..where((t) => t.id.equals(id))).write(
+            LocalTrainingBlocksCompanion(
+              remoteId: Value(id),
+              pendingRemoteSync: const Value(false),
+              updatedAt: Value(_t(saved?['updated_at']) ?? l.updatedAt),
+            ),
+          );
+          c.uploaded++;
+        case MergeAction.download:
+          if (!folderIds.contains(r!['folder_id'])) break;
+          await _db
+              .into(_db.localTrainingBlocks)
+              .insertOnConflictUpdate(_blockFromRow(r));
+          c.downloaded++;
+        case MergeAction.deleteRemote:
+          final images = await remote.selectIn(
+            'training_block_images',
+            'block_id',
+            [id],
+          );
+          await remote.removeObjects([
+            for (final i in images) i['storage_path'] as String,
+          ]);
+          await remote.deleteWhere('training_blocks', {'id': id});
+          await _deleteBlockLocally(id);
+          c.deletedRemote++;
+        case MergeAction.deleteLocal:
+          await _deleteBlockLocally(id);
+          c.deletedLocal++;
+        case MergeAction.skip:
+          break;
+      }
+    }
+  }
+
+  Future<void> _deleteBlockLocally(String id) async {
+    await (_db.delete(
+      _db.localTrainingBlockImages,
+    )..where((t) => t.blockId.equals(id))).go();
+    await (_db.delete(
+      _db.localTrainingBlocks,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  // ----------------------------------------------------------- block photos
+
+  Future<void> _images(String uid, FolderSyncCounts c) async {
+    final remoteRows = await remote.selectAll('training_block_images');
+    final remoteById = {for (final r in remoteRows) r['id'] as String: r};
+    final local = await _db.select(_db.localTrainingBlockImages).get();
+    final localById = {for (final i in local) i.id: i};
+    final syncedBlocks = {
+      for (final b in await _db.select(_db.localTrainingBlocks).get())
+        if (b.remoteId != null && !b.pendingRemoteDelete) b.id,
+    };
+    for (final id in {...localById.keys, ...remoteById.keys}) {
+      final l = localById[id];
+      final r = remoteById[id];
+      if (l != null && l.pendingRemoteDelete) {
+        if (r != null) {
+          await remote.removeObjects([r['storage_path'] as String]);
+          await remote.deleteWhere('training_block_images', {'id': id});
+        }
+        await (_db.delete(
+          _db.localTrainingBlockImages,
+        )..where((t) => t.id.equals(id))).go();
+        c.deletedRemote++;
+      } else if (l != null && r == null) {
+        if (l.remoteId != null && !l.pendingRemoteSync) {
+          await (_db.delete(
+            _db.localTrainingBlockImages,
+          )..where((t) => t.id.equals(id))).go();
+          c.deletedLocal++;
+          continue;
+        }
+        if (!syncedBlocks.contains(l.blockId)) continue; // parent first
+        final ext = l.mimeType == 'image/png' ? 'png' : 'jpg';
+        final path = '$uid/${l.blockId}/${l.id}.$ext';
+        await remote.uploadObject(path, l.bytes, l.mimeType);
+        await remote.upsert('training_block_images', {
+          'id': l.id,
+          'user_id': uid,
+          'block_id': l.blockId,
+          'storage_path': path,
+          'mime_type': l.mimeType,
+          'sort_order': l.sortOrder,
+          'created_at': _iso(l.createdAt),
+          'updated_at': _iso(l.updatedAt),
+        });
+        await (_db.update(
+          _db.localTrainingBlockImages,
+        )..where((t) => t.id.equals(id))).write(
+          LocalTrainingBlockImagesCompanion(
+            storagePath: Value(path),
+            remoteId: Value(id),
+            pendingRemoteSync: const Value(false),
+          ),
+        );
+        c.imagesUploaded++;
+      } else if (l == null && r != null) {
+        final blockId = r['block_id'] as String;
+        final hasBlock = await (_db.select(
+          _db.localTrainingBlocks,
+        )..where((t) => t.id.equals(blockId))).getSingleOrNull();
+        if (hasBlock == null) continue;
+        final path = r['storage_path'] as String;
+        final bytes = await remote.downloadObject(path);
+        await _db
+            .into(_db.localTrainingBlockImages)
+            .insertOnConflictUpdate(
+              LocalTrainingBlockImagesCompanion.insert(
+                id: id,
+                blockId: blockId,
+                bytes: bytes,
+                mimeType: Value((r['mime_type'] as String?) ?? 'image/jpeg'),
+                sortOrder: Value(ContentMapper.parseInt(r['sort_order'])),
+                storagePath: Value(path),
+                remoteId: Value(id),
+                pendingRemoteSync: const Value(false),
+                createdAt: _t(r['created_at']) ?? DateTime.now().toUtc(),
+                updatedAt: _t(r['updated_at']) ?? DateTime.now().toUtc(),
+              ),
+            );
+        c.imagesDownloaded++;
+      }
+    }
+  }
+
+  // --------------------------------------------------------------- progress
+
+  Future<void> _progress(String uid, FolderSyncCounts c) async {
+    final remoteRows = await remote.selectAll('technique_progress');
+    final remoteById = {
+      for (final r in remoteRows) r['technique_id'] as String: r,
+    };
+    final local = await _db.select(_db.localTechniqueProgress).get();
+    final localById = {for (final p in local) p.techniqueId: p};
+    for (final id in {...localById.keys, ...remoteById.keys}) {
+      final l = localById[id];
+      final r = remoteById[id];
+      final d = merge.session(
+        hasLocal: l != null,
+        hasRemote: r != null,
+        localUpdated: l?.updatedAt,
+        remoteUpdated: _t(r?['updated_at']),
+        pendingRemoteSync: l?.pendingRemoteSync ?? false,
+      );
+      if (d.action == MergeAction.upload) {
+        final saved = await remote.upsert('technique_progress', {
+          'user_id': uid,
+          'technique_id': id,
+          'last_trained_at': _iso(l!.lastTrainedAt),
+          'times_trained': l.timesTrained,
+          'updated_at': _iso(l.updatedAt),
+        }, onConflict: 'user_id,technique_id');
+        await (_db.update(
+          _db.localTechniqueProgress,
+        )..where((t) => t.techniqueId.equals(id))).write(
+          LocalTechniqueProgressCompanion(
+            pendingRemoteSync: const Value(false),
+            updatedAt: Value(_t(saved?['updated_at']) ?? l.updatedAt),
+          ),
+        );
+        c.uploaded++;
+      } else if (d.action == MergeAction.download) {
+        await _db
+            .into(_db.localTechniqueProgress)
+            .insertOnConflictUpdate(
+              LocalTechniqueProgressCompanion.insert(
+                techniqueId: id,
+                lastTrainedAt: Value(_t(r!['last_trained_at'])),
+                timesTrained: Value(ContentMapper.parseInt(r['times_trained'])),
+                pendingRemoteSync: const Value(false),
+                updatedAt: _t(r['updated_at']) ?? DateTime.now().toUtc(),
+              ),
+            );
+        c.downloaded++;
+      }
+    }
+  }
+}

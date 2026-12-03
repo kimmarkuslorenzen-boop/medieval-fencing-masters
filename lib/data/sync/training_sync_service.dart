@@ -1,7 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/data/sync/content_mapper.dart';
+import 'package:hema_app/data/sync/training_folder_sync.dart';
 import 'package:hema_app/data/sync/training_merge.dart';
+import 'package:hema_app/data/sync/training_remote.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Bidirectional sync of the signed-in user's training data.
@@ -12,12 +14,15 @@ class TrainingSyncService {
     required HemaDatabase database,
     required SupabaseClient client,
     this.merge = const TrainingMerge(),
+    TrainingRemote? remote,
   }) : _db = database,
-       _client = client;
+       _client = client,
+       _remote = remote ?? SupabaseTrainingRemote(client);
 
   final HemaDatabase _db;
   final SupabaseClient _client;
   final TrainingMerge merge;
+  final TrainingRemote _remote;
 
   Future<TrainingSyncReport> sync() async {
     final user = _client.auth.currentUser;
@@ -25,6 +30,12 @@ class TrainingSyncService {
       return const TrainingSyncReport(skippedReason: 'not-logged-in');
     }
     try {
+      // Folders and blocks first: sessions reference them (schema v10).
+      final folders = await TrainingFolderSync(
+        database: _db,
+        remote: _remote,
+        merge: merge,
+      ).sync();
       final remoteRows = await _client
           .from('training_sessions')
           .select('*, session_entries(*)');
@@ -97,6 +108,8 @@ class TrainingSyncService {
         skipped: skipped,
         entriesUploaded: entriesUploaded,
         entriesDownloaded: entriesDownloaded,
+        foldersUploaded: folders.uploaded + folders.imagesUploaded,
+        foldersDownloaded: folders.downloaded + folders.imagesDownloaded,
       );
     } catch (e) {
       return TrainingSyncReport(error: e.toString());
@@ -111,6 +124,7 @@ class TrainingSyncService {
       'started_at': local.startedAt.toUtc().toIso8601String(),
       'ended_at': local.endedAt?.toUtc().toIso8601String(),
       'notes': local.notes,
+      'folder_id': local.folderId,
       'created_at': local.createdAt.toUtc().toIso8601String(),
       'updated_at': local.updatedAt.toUtc().toIso8601String(),
     };
@@ -149,6 +163,7 @@ class TrainingSyncService {
             startedAt: Value(started),
             endedAt: Value(ContentMapper.parseTime(row['ended_at'])),
             notes: Value(row['notes'] as String?),
+            folderId: Value(row['folder_id'] as String?),
             remoteId: Value(id),
             pendingRemoteSync: const Value(false),
             pendingRemoteDelete: const Value(false),
@@ -227,6 +242,7 @@ class TrainingSyncService {
     await _client.from('session_entries').upsert({
       'id': entry.id,
       'session_id': entry.sessionId,
+      'block_id': entry.blockId,
       'drill_id': entry.drillId,
       'technique_id': entry.techniqueId,
       'duration_seconds': entry.durationSeconds,
@@ -257,6 +273,7 @@ class TrainingSyncService {
           LocalSessionEntriesCompanion(
             id: Value(row['id'] as String),
             sessionId: Value(row['session_id'] as String),
+            blockId: Value(row['block_id'] as String?),
             drillId: Value(row['drill_id'] as String?),
             techniqueId: Value(row['technique_id'] as String?),
             durationSeconds: Value(
