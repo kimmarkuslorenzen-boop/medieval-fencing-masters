@@ -6,11 +6,18 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://solid-coal-ishdr.ship.place/**
+**https://azure-wing-c61zp.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Donnerstag, 10. Dezember 2026, 20:44 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Montag, 14. Dezember 2026, 19:35 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+
+Neu am 7. Dez. 2026: Seiten-Navigation, Plus an Passagen, Talhoffer 1467:
+
+- Lange Kapitel sind jetzt in Seiten/Abschnitte geteilt. Das alte Kapitel bleibt als Gruppe erhalten, die Einträge heißen nach Folio („85r“, „85v · 2“). Ein Beispiel ist Hans von Speyer → **Bogen zwifach**: Auf der Gruppenseite steht **Lesen ab 85r**. Unten im Reader gibt es **‹ / ›** (auch Wischen), die Anzeige „85v · 2 · 3/7“ und, beim Antippen der Anzeige, die Liste aller Seiten der Gruppe. Nach der letzten Seite geht es direkt in die nächste Gruppe weiter.
+- Jede Passage hat oben rechts ein **Plus** (Seite in Trainingsordner legen). Dabei entsteht ein Block „Seite/Abschnitt“ mit Werk, Meister, Folio, Quelle und Lizenz. Im Block öffnet **Seite im Reader öffnen** die Stelle wieder. Hat ein Kapitel keine Techniken, bietet das Plus oben rechts alle Seiten an; alle sind angehakt und lassen sich einzeln abwählen.
+- Talhoffer, **Talhoffer Fechtbuch (Cod.icon. 394a, München 1467)**: Es gibt nur noch **Langes Schwert (fol. 2r–35r)** mit 67 Tafeln. Die Tafeln sind reine BSB-Scans ohne Beischrift und ohne „Übersetzung folgt“; Quelle und Lizenz lauten BSB, Public Domain Mark 1.0.
+- Werke mit vielen Kapiteln öffnen schneller, weil Unterkapitel erst beim Aufklappen gebaut werden.
 
 Trainingsordner (neu, 3. Dez. 2026), kurz:
 

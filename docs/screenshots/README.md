@@ -34,3 +34,21 @@ Trainingsordner, Blöcke, Import/Export (Playwright gegen Web-Release-Build, 3. 
 - `web_training_07_import_view_placeholder.png` – importierter Ordner: Banner „Importiert von …“, schreibgeschützt, Platzhalter „Nicht im Katalog“
 - `web_training_08_adopted.png` – nach „Übernehmen in meine Ordner“: eigene, editierbare Kopie
 
+Split chapters, Plus on passages, and Talhoffer 1467 (7 Dec 2026, local web release build against the live catalog):
+
+- `web_split_work_tree.png`: Hans von Speyer, the work tree. It is lazy; groups show "N Einträge".
+- `web_split_group_start.png`: group "Bogen zwifach" with **Lesen ab 85r** and its page entries 85r, 85v, 85v · 2, …
+- `web_split_page_nav.png`: page "85v · 2"; the reader bar shows ‹, "85v · 2 · 3/7" and ›.
+- `web_split_jump_list.png`: jump list "Seiten dieser Gruppe · Bogen zwifach".
+- `web_split_next_page.png`: after "Nächste Seite", page 86r at 4/7.
+- `web_passage_plus_card.png`: passage card with the Plus next to the folio.
+- `web_passage_plus_picker.png`: folder picker after Plus on a passage.
+- `web_passage_plus_added.png`: snackbar "1 Block zu „Seiten-Training“ hinzugefügt".
+- `web_passage_plus_chapter_checklist.png`: Plus on a chapter without techniques (Talhoffer 1467, Langes Schwert). All 67 pages are checked and each can be unchecked.
+- `web_passage_plus_folder.png`: folder with passage blocks (book icon, "Seite/Abschnitt", source and licence).
+- `web_passage_plus_block_detail.png`: passage block with **Seite im Reader öffnen**.
+- `web_talhoffer1467_work.png`: Cod.icon. 394a has only the group "Langes Schwert (fol. 2r–35r)", 67 entries.
+- `web_talhoffer1467_group.png`: the group with its plates.
+- `web_talhoffer1467_plate_2r.png`: plate 2r, image only. There is no transcription block and no "Übersetzung folgt"; the attribution reads BSB, PDM 1.0.
+- `web_talhoffer1467_plate_2r_scan.png`: the BSB scan of fol. 2r.
+
