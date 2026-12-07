@@ -189,6 +189,7 @@ Future<List<String>?> _confirmChecklist(
   required String hint,
   required List<(String id, String title, String? subtitle)> items,
   required String keyPrefix,
+  String Function(int count)? confirmLabel,
 }) async {
   final l10n = AppLocalizations.of(context);
   final checked = {for (final t in items) t.$1};
@@ -239,7 +240,9 @@ Future<List<String>?> _confirmChecklist(
           FilledButton(
             key: const Key('chapter-add-confirm'),
             onPressed: checked.isEmpty ? null : () => Navigator.pop(ctx, true),
-            child: Text(l10n.chapterAddConfirm(checked.length)),
+            child: Text(
+              (confirmLabel ?? l10n.chapterAddConfirm)(checked.length),
+            ),
           ),
         ],
       ),
@@ -276,8 +279,9 @@ Future<void> addChapterToFolder(
     }
     final ids = await _confirmChecklist(
       context,
-      title: l10n.chapterAddTitle(chapterTitle),
+      title: l10n.chapterAddPassagesTitle(chapterTitle),
       hint: l10n.chapterAddPassagesHint,
+      confirmLabel: l10n.chapterAddPassagesConfirm,
       items: [for (final p in passages) (p.id, p.label, null)],
       keyPrefix: 'chapter-passage',
     );

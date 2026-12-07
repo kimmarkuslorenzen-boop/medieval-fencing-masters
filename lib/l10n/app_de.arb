@@ -439,5 +439,7 @@
   "readerStartAt": "Lesen ab {label}",
   "blockPassageKind": "Seite/Abschnitt",
   "blockOpenPage": "Seite im Reader öffnen",
-  "blockPassageMissing": "Diese Seite ist nicht im lokalen Katalog. Gespeichert sind nur Name, Quelle und Lizenz."
+  "blockPassageMissing": "Diese Seite ist nicht im lokalen Katalog. Gespeichert sind nur Name, Quelle und Lizenz.",
+  "chapterAddPassagesTitle": "Seiten aus „{title}“",
+  "chapterAddPassagesConfirm": "{count, plural, =1{1 Seite hinzufügen} other{{count} Seiten hinzufügen}}"
 }

@@ -103,7 +103,11 @@ class ChapterDetailScreen extends ConsumerWidget {
               AttributionWidget(
                 attribution: data.work.attribution!,
                 compact: true,
-                kind: AttributionKind.text,
+                kind:
+                    data.passages.isNotEmpty &&
+                        data.passages.every(PassageCard.isImageOnly)
+                    ? AttributionKind.image
+                    : AttributionKind.text,
               ),
             if (data.firstReading != null) ...[
               const SizedBox(height: 12),
@@ -244,6 +248,15 @@ class PassageCard extends StatelessWidget {
   /// Action next to the folio (Plus on the chapter reader).
   final Widget? trailing;
 
+  /// A passage that is only a plate/scan: no text, no translation.
+  static bool isImageOnly(PassageView p, {bool showOriginalText = false}) {
+    final hasText =
+        (p.transcription ?? '').trim().isNotEmpty ||
+        (showOriginalText && (p.originalText ?? '').trim().isNotEmpty);
+    final hasTranslation = (p.translation ?? '').trim().isNotEmpty;
+    return !hasText && !hasTranslation && p.images.isNotEmpty;
+  }
+
   /// Own chapters can carry a separate original text in addition to the
   /// transcription; catalog passages keep the existing two-block layout.
   final bool showOriginalText;
@@ -254,11 +267,8 @@ class PassageCard extends StatelessWidget {
     final theme = Theme.of(context);
     final hasTranslation =
         passage.translation != null && passage.translation!.trim().isNotEmpty;
-    final hasText =
-        (passage.transcription ?? '').trim().isNotEmpty ||
-        (showOriginalText && (passage.originalText ?? '').trim().isNotEmpty);
     // Plate/scan only: no empty transcription, no "translation pending".
-    final imageOnly = !hasText && !hasTranslation && passage.images.isNotEmpty;
+    final imageOnly = isImageOnly(passage, showOriginalText: showOriginalText);
     return Card(
       margin: const EdgeInsets.only(bottom: 24),
       child: Padding(
@@ -288,7 +298,7 @@ class PassageCard extends StatelessWidget {
                 key: const Key('passage-image-only'),
                 attribution: passage.attribution!,
                 compact: true,
-                kind: AttributionKind.text,
+                kind: AttributionKind.image,
               ),
             if (!imageOnly) ...[
               if (showOriginalText &&

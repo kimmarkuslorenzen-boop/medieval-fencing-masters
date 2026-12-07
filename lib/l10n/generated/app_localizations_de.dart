@@ -1117,4 +1117,20 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get blockPassageMissing =>
       'Diese Seite ist nicht im lokalen Katalog. Gespeichert sind nur Name, Quelle und Lizenz.';
+
+  @override
+  String chapterAddPassagesTitle(String title) {
+    return 'Seiten aus „$title“';
+  }
+
+  @override
+  String chapterAddPassagesConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seiten hinzufügen',
+      one: '1 Seite hinzufügen',
+    );
+    return '$_temp0';
+  }
 }

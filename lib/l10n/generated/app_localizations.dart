@@ -1886,6 +1886,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page is not in the local catalog. Only name, source and licence are stored.'**
   String get blockPassageMissing;
+
+  /// No description provided for @chapterAddPassagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages from “{title}”'**
+  String chapterAddPassagesTitle(String title);
+
+  /// No description provided for @chapterAddPassagesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 page} other{Add {count} pages}}'**
+  String chapterAddPassagesConfirm(int count);
 }
 
 class _AppLocalizationsDelegate

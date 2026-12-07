@@ -706,5 +706,21 @@
   },
   "blockPassageKind": "Page/section",
   "blockOpenPage": "Open page in reader",
-  "blockPassageMissing": "This page is not in the local catalog. Only name, source and licence are stored."
+  "blockPassageMissing": "This page is not in the local catalog. Only name, source and licence are stored.",
+  "chapterAddPassagesTitle": "Pages from “{title}”",
+  "@chapterAddPassagesTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterAddPassagesConfirm": "{count, plural, =1{Add 1 page} other{Add {count} pages}}",
+  "@chapterAddPassagesConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
