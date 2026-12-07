@@ -682,5 +682,29 @@
         "type": "int"
       }
     }
-  }
+  },
+  "chapterEntryCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@chapterEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterAddPassagesHint": "No techniques are linked to this chapter. These pages/sections are added as single blocks (uncheck to skip):",
+  "addPassageToFolder": "Add page to training folder",
+  "readerPrevious": "Previous page",
+  "readerNext": "Next page",
+  "readerJumpList": "Pages in this group",
+  "readerStartAt": "Start reading at {label}",
+  "@readerStartAt": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "blockPassageKind": "Page/section",
+  "blockOpenPage": "Open page in reader",
+  "blockPassageMissing": "This page is not in the local catalog. Only name, source and licence are stored."
 }

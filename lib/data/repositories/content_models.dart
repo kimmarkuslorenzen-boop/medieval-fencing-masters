@@ -347,6 +347,24 @@ class ChapterListItem {
   }
 }
 
+/// A reading unit (chapter with own passages) in the work's reading
+/// order, for prev/next and the folio jump list.
+class ChapterNavEntry {
+  const ChapterNavEntry({
+    required this.id,
+    required this.title,
+    this.folioLabel = '',
+    this.parentId,
+    this.parentTitle,
+  });
+
+  final String id;
+  final String title;
+  final String folioLabel;
+  final String? parentId;
+  final String? parentTitle;
+}
+
 class ChapterDetail {
   const ChapterDetail({
     required this.chapter,
@@ -355,6 +373,10 @@ class ChapterDetail {
     required this.exemplars,
     this.parent,
     this.children = const [],
+    this.siblings = const [],
+    this.previous,
+    this.next,
+    this.firstReading,
   });
 
   final ChapterListItem chapter;
@@ -363,6 +385,21 @@ class ChapterDetail {
   final List<ChapterListItem> children;
   final List<PassageView> passages;
   final List<DigitalExemplarView> exemplars;
+
+  /// Reading units of the same group (same parent), in order; contains
+  /// this chapter when it has passages.
+  final List<ChapterNavEntry> siblings;
+
+  /// Previous/next reading unit across the whole work (seamless into the
+  /// neighbouring group).
+  final ChapterNavEntry? previous;
+  final ChapterNavEntry? next;
+
+  /// For a group without own passages: its first reading unit.
+  final ChapterNavEntry? firstReading;
+
+  /// 1-based position among [siblings]; 0 when not a reading unit.
+  int get indexInGroup => siblings.indexWhere((e) => e.id == chapter.id) + 1;
 }
 
 class SearchHit {

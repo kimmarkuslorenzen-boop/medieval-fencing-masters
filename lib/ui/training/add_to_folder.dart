@@ -124,13 +124,18 @@ Future<void> _addSnapshots(
   BuildContext context,
   WidgetRef ref,
   String folderId,
-  List<TechniqueSnapshot> snaps,
-) async {
+  List<TechniqueSnapshot> snaps, {
+  bool passages = false,
+}) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final router = GoRouter.of(context);
   final repo = ref.read(trainingRepositoryProvider);
-  await repo.addTechniqueBlocks(folderId, snaps);
+  if (passages) {
+    await repo.addPassageBlocks(folderId, snaps);
+  } else {
+    await repo.addTechniqueBlocks(folderId, snaps);
+  }
   final folder = await repo.getFolder(folderId);
   ref.read(trainingSyncControllerProvider.notifier).sync();
   messenger.showSnackBar(
@@ -160,58 +165,67 @@ Future<void> addTechniqueToFolder(
   await _addSnapshots(context, ref, folderId, [snap]);
 }
 
-/// Plus on a chapter: the chapter's techniques as single blocks, after a
-/// confirmation with every technique checked (uncheckable).
-Future<void> addChapterToFolder(
+/// Plus on a passage card: this passage (page/section) as one block.
+Future<void> addPassageToFolder(
   BuildContext context,
-  WidgetRef ref, {
-  required String chapterId,
-  required String chapterTitle,
+  WidgetRef ref,
+  String passageId,
+) async {
+  final lang = ref.read(localeLangProvider);
+  final snap = await ref
+      .read(trainingRepositoryProvider)
+      .snapshotForPassage(passageId, lang: lang);
+  if (snap == null || !context.mounted) return;
+  final folderId = await pickTargetFolder(context, ref);
+  if (folderId == null || !context.mounted) return;
+  await _addSnapshots(context, ref, folderId, [snap], passages: true);
+}
+
+/// Checklist with every entry checked (each can be unchecked); returns the
+/// checked ids in list order, or null when cancelled.
+Future<List<String>?> _confirmChecklist(
+  BuildContext context, {
+  required String title,
+  required String hint,
+  required List<(String id, String title, String? subtitle)> items,
+  required String keyPrefix,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final lang = ref.read(localeLangProvider);
-  final repo = ref.read(trainingRepositoryProvider);
-  final techniques = await repo.techniquesForChapter(chapterId, lang: lang);
-  if (!context.mounted) return;
-  if (techniques.isEmpty) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.chapterAddNone)));
-    return;
-  }
-  final checked = {for (final t in techniques) t.id};
+  final checked = {for (final t in items) t.$1};
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
         key: const Key('chapter-add-dialog'),
-        title: Text(l10n.chapterAddTitle(chapterTitle)),
+        title: Text(title),
         content: SizedBox(
           width: 480,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.chapterAddHint),
+              Text(hint),
               const SizedBox(height: 8),
               Flexible(
-                child: ListView(
+                child: ListView.builder(
                   shrinkWrap: true,
-                  children: [
-                    for (final t in techniques)
-                      CheckboxListTile(
-                        key: Key('chapter-technique-${t.id}'),
-                        value: checked.contains(t.id),
-                        onChanged: (v) => setState(
-                          () => v == true
-                              ? checked.add(t.id)
-                              : checked.remove(t.id),
-                        ),
-                        title: Text(t.name),
-                        subtitle: t.folio == null ? null : Text(t.folio!),
-                        dense: true,
-                        controlAffinity: ListTileControlAffinity.leading,
+                  itemCount: items.length,
+                  itemBuilder: (ctx, i) {
+                    final t = items[i];
+                    return CheckboxListTile(
+                      key: Key('$keyPrefix-${t.$1}'),
+                      value: checked.contains(t.$1),
+                      onChanged: (v) => setState(
+                        () => v == true
+                            ? checked.add(t.$1)
+                            : checked.remove(t.$1),
                       ),
-                  ],
+                      title: Text(t.$2),
+                      subtitle: t.$3 == null ? null : Text(t.$3!),
+                      dense: true,
+                      controlAffinity: ListTileControlAffinity.leading,
+                    );
+                  },
                 ),
               ),
             ],
@@ -231,17 +245,88 @@ Future<void> addChapterToFolder(
       ),
     ),
   );
-  if (ok != true || !context.mounted) return;
+  if (ok != true) return null;
+  return [
+    for (final t in items)
+      if (checked.contains(t.$1)) t.$1,
+  ];
+}
+
+/// Plus on a chapter: the chapter's techniques as single blocks, after a
+/// confirmation with every technique checked (uncheckable). A chapter
+/// without techniques offers its passages (pages/sections) instead.
+Future<void> addChapterToFolder(
+  BuildContext context,
+  WidgetRef ref, {
+  required String chapterId,
+  required String chapterTitle,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final lang = ref.read(localeLangProvider);
+  final repo = ref.read(trainingRepositoryProvider);
+  final techniques = await repo.techniquesForChapter(chapterId, lang: lang);
+  if (!context.mounted) return;
+  if (techniques.isEmpty) {
+    final passages = await repo.passagesForChapter(chapterId);
+    if (!context.mounted) return;
+    if (passages.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.chapterAddNone)));
+      return;
+    }
+    final ids = await _confirmChecklist(
+      context,
+      title: l10n.chapterAddTitle(chapterTitle),
+      hint: l10n.chapterAddPassagesHint,
+      items: [for (final p in passages) (p.id, p.label, null)],
+      keyPrefix: 'chapter-passage',
+    );
+    if (ids == null || !context.mounted) return;
+    final folderId = await pickTargetFolder(context, ref);
+    if (folderId == null || !context.mounted) return;
+    final snaps = <TechniqueSnapshot>[];
+    for (final id in ids) {
+      final s = await repo.snapshotForPassage(id, lang: lang);
+      if (s != null) snaps.add(s);
+    }
+    if (!context.mounted) return;
+    await _addSnapshots(context, ref, folderId, snaps, passages: true);
+    return;
+  }
+  final ids = await _confirmChecklist(
+    context,
+    title: l10n.chapterAddTitle(chapterTitle),
+    hint: l10n.chapterAddHint,
+    items: [for (final t in techniques) (t.id, t.name, t.folio)],
+    keyPrefix: 'chapter-technique',
+  );
+  if (ids == null || !context.mounted) return;
   final folderId = await pickTargetFolder(context, ref);
   if (folderId == null || !context.mounted) return;
   final snaps = <TechniqueSnapshot>[];
-  for (final t in techniques) {
-    if (!checked.contains(t.id)) continue;
-    final s = await repo.snapshotForTechnique(t.id, lang: lang);
+  for (final id in ids) {
+    final s = await repo.snapshotForTechnique(id, lang: lang);
     if (s != null) snaps.add(s);
   }
   if (!context.mounted) return;
   await _addSnapshots(context, ref, folderId, snaps);
+}
+
+/// Plus on a passage card in the chapter reader.
+class AddPassageToFolderButton extends ConsumerWidget {
+  const AddPassageToFolderButton({super.key, required this.passageId});
+
+  final String passageId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return IconButton(
+      key: Key('add-passage-to-folder-$passageId'),
+      tooltip: AppLocalizations.of(context).addPassageToFolder,
+      icon: const Icon(Icons.add_circle_outline),
+      onPressed: () => addPassageToFolder(context, ref, passageId),
+    );
+  }
 }
 
 /// The plus button used on technique tiles and the technique detail.

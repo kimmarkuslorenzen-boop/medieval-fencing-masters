@@ -53,7 +53,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -187,6 +187,13 @@ class HemaDatabase extends _$HemaDatabase {
           await m.createTable(localSessionEntries);
         } else if (!await _hasColumn('local_session_entries', 'block_id')) {
           await m.addColumn(localSessionEntries, localSessionEntries.blockId);
+        }
+      }
+      if (from < 11) {
+        // Passage blocks (additive). Created by step 10 of this same
+        // upgrade -> the column already exists.
+        if (!await _hasColumn('local_training_blocks', 'passage_id')) {
+          await m.addColumn(localTrainingBlocks, localTrainingBlocks.passageId);
         }
       }
     },

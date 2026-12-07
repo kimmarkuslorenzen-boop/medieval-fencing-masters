@@ -195,17 +195,47 @@ class TrainingExporter {
     'aiGenerated': s.isAiGenerated,
   };
 
+  /// Passage reference: catalog id + snapshot/attribution, never the
+  /// transcription, translation or scan.
+  static Map<String, dynamic> passageRef(TechniqueSnapshot s) => {
+    'id': s.passageId,
+    'origin': TechniqueOrigin.passage,
+    'name': s.name,
+    if (s.masterName != null) 'master': s.masterName,
+    'chapter': s.chapterTitle,
+    'work': s.workTitle,
+    'folio': s.folio,
+    'source': {
+      'name': s.sourceName,
+      if (s.sourceUrl != null) 'url': s.sourceUrl,
+      if (s.sourceAuthor != null) 'author': s.sourceAuthor,
+    },
+    'license': {
+      'code': s.licenseCode,
+      if (s.licenseUrl != null) 'url': s.licenseUrl,
+    },
+    'lang': s.lang,
+    'aiGenerated': s.isAiGenerated,
+  };
+
   static Map<String, dynamic> _block(
     BlockWithImages b,
     int position, {
     required bool includeImages,
   }) {
     final isFree = b.block.techniqueOrigin == TechniqueOrigin.none;
+    final isPassage = b.isPassage;
     return {
       'id': b.block.id,
       'position': position,
-      'kind': isFree ? 'free' : 'technique',
-      if (!isFree)
+      'kind': isFree
+          ? 'free'
+          : isPassage
+          ? 'passage'
+          : 'technique',
+      if (isPassage)
+        'passage': passageRef(TechniqueSnapshot.fromBlock(b.block))
+      else if (!isFree)
         'technique': techniqueRef(TechniqueSnapshot.fromBlock(b.block)),
       if (b.block.note != null) 'note': b.block.note,
       if (includeImages && b.images.isNotEmpty)
@@ -217,7 +247,8 @@ class TrainingExporter {
   }
 
   /// The file content. Catalog transcription, translation and archive
-  /// scans are never embedded; technique refs carry id + attribution only.
+  /// scans are never embedded; technique and passage refs carry id +
+  /// attribution only.
   static Map<String, dynamic> buildJson(
     TrainingExportPlan plan, {
     required bool includeUserImages,
@@ -266,14 +297,22 @@ class TrainingExporter {
 // ------------------------------------------------------------------ import
 
 class ImportedBlock {
-  const ImportedBlock({this.technique, this.note, this.images = const []});
+  const ImportedBlock({
+    this.technique,
+    this.passage,
+    this.note,
+    this.images = const [],
+  });
 
-  /// null for a free block.
+  /// Technique ref; null for free and passage blocks.
   final TechniqueSnapshot? technique;
+
+  /// Passage ref (snapshot with passageId); null otherwise.
+  final TechniqueSnapshot? passage;
   final String? note;
   final List<(Uint8List, String)> images;
 
-  bool get isFree => technique == null;
+  bool get isFree => technique == null && passage == null;
 }
 
 class ImportedFolder {
@@ -386,10 +425,40 @@ class TrainingImporter {
     );
   }
 
+  static TechniqueSnapshot _passageRef(Object? raw, String where) {
+    final m = _map(raw, where);
+    final id = _str(m['id'], '$where.id');
+    if (id == null || id.isEmpty) {
+      throw TrainingFileException('invalid:$where.id');
+    }
+    final source = m['source'] == null
+        ? const {}
+        : _map(m['source'], '$where.source');
+    final license = m['license'] == null
+        ? const {}
+        : _map(m['license'], '$where.license');
+    return TechniqueSnapshot(
+      id: '',
+      passageId: id,
+      name: _str(m['name'], '$where.name'),
+      masterName: _str(m['master'], '$where.master'),
+      chapterTitle: _str(m['chapter'], '$where.chapter'),
+      workTitle: _str(m['work'], '$where.work'),
+      folio: _str(m['folio'], '$where.folio'),
+      sourceName: _str(source['name'], '$where.source.name'),
+      sourceUrl: _str(source['url'], '$where.source.url'),
+      sourceAuthor: _str(source['author'], '$where.source.author'),
+      licenseCode: _str(license['code'], '$where.license.code'),
+      licenseUrl: _str(license['url'], '$where.license.url'),
+      lang: _str(m['lang'], '$where.lang'),
+      isAiGenerated: m['aiGenerated'] == true,
+    );
+  }
+
   static ImportedBlock _block(Object? raw, String where) {
     final m = _map(raw, where);
     final kind = _str(m['kind'], '$where.kind') ?? 'technique';
-    if (kind != 'free' && kind != 'technique') {
+    if (kind != 'free' && kind != 'technique' && kind != 'passage') {
       throw TrainingFileException('invalid:$where.kind');
     }
     final images = <(Uint8List, String)>[];
@@ -412,9 +481,12 @@ class TrainingImporter {
       }
     }
     return ImportedBlock(
-      technique: kind == 'free'
-          ? null
-          : _ref(m['technique'], '$where.technique'),
+      technique: kind == 'technique'
+          ? _ref(m['technique'], '$where.technique')
+          : null,
+      passage: kind == 'passage'
+          ? _passageRef(m['passage'], '$where.passage')
+          : null,
       note: _str(m['note'], '$where.note'),
       images: images,
     );
@@ -537,6 +609,19 @@ class TrainingImporter {
         final (origin, snap) = await _resolve(b.technique!);
         if (origin == TechniqueOrigin.missing) placeholders++;
         companion = snap.applyTo(
+          companion.copyWith(techniqueOrigin: Value(origin)),
+        );
+      } else if (b.passage != null) {
+        // Resolved by id in the local catalog only (offline); unknown ->
+        // placeholder with the file's snapshot.
+        final hit = await (_db.select(
+          _db.textPassages,
+        )..where((t) => t.id.equals(b.passage!.passageId!))).getSingleOrNull();
+        final origin = hit == null
+            ? TechniqueOrigin.passageMissing
+            : TechniqueOrigin.passage;
+        if (hit == null) placeholders++;
+        companion = b.passage!.applyTo(
           companion.copyWith(techniqueOrigin: Value(origin)),
         );
       }

@@ -44,50 +44,54 @@ class WorkDetailScreen extends ConsumerWidget {
             );
           }
           final w = data.work;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            children: [
-              Text(w.title, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 8),
-              if (w.masterName != null) Text(w.masterName!),
-              if (w.dating != null) Text('${l10n.datingLabel}: ${w.dating}'),
-              if (w.shelfmark != null)
-                Text('${l10n.shelfmarkLabel}: ${w.shelfmark}'),
-              if (w.description != null && w.description!.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(w.description!),
-              ],
-              if (w.attribution != null)
-                AttributionWidget(attribution: w.attribution!, compact: true),
-              if (data.exemplars.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  l10n.scanLinksTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                for (final e in data.exemplars) ArchiveLinkTile(exemplar: e),
-              ],
+          final expanded = chapterPathTo(data.chapters, focusChapterId);
+          final header = <Widget>[
+            Text(w.title, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            if (w.masterName != null) Text(w.masterName!),
+            if (w.dating != null) Text('${l10n.datingLabel}: ${w.dating}'),
+            if (w.shelfmark != null)
+              Text('${l10n.shelfmarkLabel}: ${w.shelfmark}'),
+            if (w.description != null && w.description!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(w.description!),
+            ],
+            if (w.attribution != null)
+              AttributionWidget(attribution: w.attribution!, compact: true),
+            if (data.exemplars.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(
-                l10n.chaptersTitle,
+                l10n.scanLinksTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              if (data.chapters.isEmpty && data.unchapteredCount == 0)
-                Text(l10n.emptyChapters),
-              if (data.unchapteredCount > 0)
-                UnchapteredPassagesTile(
-                  workId: workId,
-                  count: data.unchapteredCount,
-                ),
-              for (final chapter in data.chapters)
-                ChapterTreeTile(
-                  workId: workId,
-                  chapter: chapter,
-                  expandedIds: chapterPathTo(data.chapters, focusChapterId),
-                ),
+              for (final e in data.exemplars) ArchiveLinkTile(exemplar: e),
             ],
+            const SizedBox(height: 16),
+            Text(
+              l10n.chaptersTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            if (data.chapters.isEmpty && data.unchapteredCount == 0)
+              Text(l10n.emptyChapters),
+            if (data.unchapteredCount > 0)
+              UnchapteredPassagesTile(
+                workId: workId,
+                count: data.unchapteredCount,
+              ),
+          ];
+          // Lazy: only visible root tiles are built.
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            itemCount: header.length + data.chapters.length,
+            itemBuilder: (context, i) => i < header.length
+                ? header[i]
+                : ChapterTreeTile(
+                    workId: workId,
+                    chapter: data.chapters[i - header.length],
+                    expandedIds: expanded,
+                  ),
           );
         },
       ),
@@ -190,8 +194,10 @@ Set<String> chapterPathTo(List<ChapterListItem> roots, String? focusId) {
 }
 
 /// One chapter in a tree. Chapters are collapsed by default; only ids in
-/// [expandedIds] (the path to a focused chapter) start expanded.
-class ChapterTreeTile extends StatelessWidget {
+/// [expandedIds] (the path to a focused chapter) start expanded. Child
+/// tiles are only built while the tile is expanded (long works have
+/// hundreds of page entries).
+class ChapterTreeTile extends StatefulWidget {
   const ChapterTreeTile({
     super.key,
     required this.workId,
@@ -206,12 +212,24 @@ class ChapterTreeTile extends StatelessWidget {
   final Set<String> expandedIds;
 
   @override
+  State<ChapterTreeTile> createState() => _ChapterTreeTileState();
+}
+
+class _ChapterTreeTileState extends State<ChapterTreeTile> {
+  late bool _expanded = widget.expandedIds.contains(widget.chapter.id);
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final chapter = widget.chapter;
+    final workId = widget.workId;
+    final depth = widget.depth;
     final subtitle = [
       if (chapter.folioLabel.isNotEmpty)
         '${l10n.folioLabel} ${chapter.folioLabel}',
       if (chapter.passageCount > 0) '${chapter.passageCount}',
+      if (chapter.children.isNotEmpty && chapter.passageCount == 0)
+        l10n.chapterEntryCount(chapter.children.length),
     ].join(' · ');
     final titleRow = Row(
       children: [
@@ -249,24 +267,28 @@ class ChapterTreeTile extends StatelessWidget {
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           key: PageStorageKey('chapter-tile-${chapter.id}'),
-          initiallyExpanded: expandedIds.contains(chapter.id),
+          initiallyExpanded: _expanded,
+          onExpansionChanged: (v) => setState(() => _expanded = v),
           title: titleRow,
           subtitle: subtitle.isEmpty ? null : Text(subtitle),
-          children: [
-            ListTile(
-              leading: const Icon(Icons.menu_book_outlined),
-              title: Text(l10n.chapterDetailTitle),
-              onTap: () =>
-                  context.push('/sources/works/$workId/chapters/${chapter.id}'),
-            ),
-            for (final child in chapter.children)
-              ChapterTreeTile(
-                workId: workId,
-                chapter: child,
-                depth: depth + 1,
-                expandedIds: expandedIds,
-              ),
-          ],
+          children: _expanded
+              ? [
+                  ListTile(
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(l10n.chapterDetailTitle),
+                    onTap: () => context.push(
+                      '/sources/works/$workId/chapters/${chapter.id}',
+                    ),
+                  ),
+                  for (final child in chapter.children)
+                    ChapterTreeTile(
+                      workId: workId,
+                      chapter: child,
+                      depth: depth + 1,
+                      expandedIds: widget.expandedIds,
+                    ),
+                ]
+              : const [],
         ),
       ),
     );

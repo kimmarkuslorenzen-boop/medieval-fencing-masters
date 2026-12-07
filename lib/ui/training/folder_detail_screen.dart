@@ -393,6 +393,8 @@ class _BlockTile extends StatelessWidget {
                               ? Icons.sticky_note_2_outlined
                               : block.isPlaceholder
                               ? Icons.help_outline
+                              : block.isPassage
+                              ? Icons.auto_stories_outlined
                               : Icons.sports_martial_arts_outlined,
                           size: 18,
                         ),

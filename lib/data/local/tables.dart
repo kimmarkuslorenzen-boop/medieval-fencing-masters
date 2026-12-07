@@ -402,6 +402,10 @@ class LocalTrainingBlocks extends Table {
   TextColumn get techniqueId => text().nullable()();
   TextColumn get techniqueOrigin =>
       text().withDefault(const Constant('none'))();
+
+  /// Catalog passage (page/section unit) for passage blocks
+  /// (techniqueOrigin 'passage' / 'passage_missing'); null otherwise.
+  TextColumn get passageId => text().nullable()();
   TextColumn get techniqueSlug => text().nullable()();
   TextColumn get techniqueName => text().nullable()();
   TextColumn get techniqueOriginalName => text().nullable()();

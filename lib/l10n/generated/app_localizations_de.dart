@@ -1075,4 +1075,46 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return 'Exportiert: $_temp0, $_temp1';
   }
+
+  @override
+  String chapterEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chapterAddPassagesHint =>
+      'Mit diesem Kapitel sind keine Techniken verknüpft. Diese Seiten/Abschnitte werden als einzelne Blöcke übernommen (abwählbar):';
+
+  @override
+  String get addPassageToFolder => 'Seite in Trainingsordner legen';
+
+  @override
+  String get readerPrevious => 'Vorherige Seite';
+
+  @override
+  String get readerNext => 'Nächste Seite';
+
+  @override
+  String get readerJumpList => 'Seiten dieser Gruppe';
+
+  @override
+  String readerStartAt(String label) {
+    return 'Lesen ab $label';
+  }
+
+  @override
+  String get blockPassageKind => 'Seite/Abschnitt';
+
+  @override
+  String get blockOpenPage => 'Seite im Reader öffnen';
+
+  @override
+  String get blockPassageMissing =>
+      'Diese Seite ist nicht im lokalen Katalog. Gespeichert sind nur Name, Quelle und Lizenz.';
 }

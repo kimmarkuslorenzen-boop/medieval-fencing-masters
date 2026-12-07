@@ -19583,6 +19583,17 @@ class $LocalTrainingBlocksTable extends LocalTrainingBlocks
     requiredDuringInsert: false,
     defaultValue: const Constant('none'),
   );
+  static const VerificationMeta _passageIdMeta = const VerificationMeta(
+    'passageId',
+  );
+  @override
+  late final GeneratedColumn<String> passageId = GeneratedColumn<String>(
+    'passage_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _techniqueSlugMeta = const VerificationMeta(
     'techniqueSlug',
   );
@@ -19815,6 +19826,7 @@ class $LocalTrainingBlocksTable extends LocalTrainingBlocks
     position,
     techniqueId,
     techniqueOrigin,
+    passageId,
     techniqueSlug,
     techniqueName,
     techniqueOriginalName,
@@ -19883,6 +19895,12 @@ class $LocalTrainingBlocksTable extends LocalTrainingBlocks
           data['technique_origin']!,
           _techniqueOriginMeta,
         ),
+      );
+    }
+    if (data.containsKey('passage_id')) {
+      context.handle(
+        _passageIdMeta,
+        passageId.isAcceptableOrUnknown(data['passage_id']!, _passageIdMeta),
       );
     }
     if (data.containsKey('technique_slug')) {
@@ -20065,6 +20083,10 @@ class $LocalTrainingBlocksTable extends LocalTrainingBlocks
         DriftSqlType.string,
         data['${effectivePrefix}technique_origin'],
       )!,
+      passageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}passage_id'],
+      ),
       techniqueSlug: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}technique_slug'],
@@ -20160,6 +20182,10 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
   final int position;
   final String? techniqueId;
   final String techniqueOrigin;
+
+  /// Catalog passage (page/section unit) for passage blocks
+  /// (techniqueOrigin 'passage' / 'passage_missing'); null otherwise.
+  final String? passageId;
   final String? techniqueSlug;
   final String? techniqueName;
   final String? techniqueOriginalName;
@@ -20186,6 +20212,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
     required this.position,
     this.techniqueId,
     required this.techniqueOrigin,
+    this.passageId,
     this.techniqueSlug,
     this.techniqueName,
     this.techniqueOriginalName,
@@ -20217,6 +20244,9 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
       map['technique_id'] = Variable<String>(techniqueId);
     }
     map['technique_origin'] = Variable<String>(techniqueOrigin);
+    if (!nullToAbsent || passageId != null) {
+      map['passage_id'] = Variable<String>(passageId);
+    }
     if (!nullToAbsent || techniqueSlug != null) {
       map['technique_slug'] = Variable<String>(techniqueSlug);
     }
@@ -20279,6 +20309,9 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
           ? const Value.absent()
           : Value(techniqueId),
       techniqueOrigin: Value(techniqueOrigin),
+      passageId: passageId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(passageId),
       techniqueSlug: techniqueSlug == null && nullToAbsent
           ? const Value.absent()
           : Value(techniqueSlug),
@@ -20339,6 +20372,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
       position: serializer.fromJson<int>(json['position']),
       techniqueId: serializer.fromJson<String?>(json['techniqueId']),
       techniqueOrigin: serializer.fromJson<String>(json['techniqueOrigin']),
+      passageId: serializer.fromJson<String?>(json['passageId']),
       techniqueSlug: serializer.fromJson<String?>(json['techniqueSlug']),
       techniqueName: serializer.fromJson<String?>(json['techniqueName']),
       techniqueOriginalName: serializer.fromJson<String?>(
@@ -20374,6 +20408,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
       'position': serializer.toJson<int>(position),
       'techniqueId': serializer.toJson<String?>(techniqueId),
       'techniqueOrigin': serializer.toJson<String>(techniqueOrigin),
+      'passageId': serializer.toJson<String?>(passageId),
       'techniqueSlug': serializer.toJson<String?>(techniqueSlug),
       'techniqueName': serializer.toJson<String?>(techniqueName),
       'techniqueOriginalName': serializer.toJson<String?>(
@@ -20405,6 +20440,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
     int? position,
     Value<String?> techniqueId = const Value.absent(),
     String? techniqueOrigin,
+    Value<String?> passageId = const Value.absent(),
     Value<String?> techniqueSlug = const Value.absent(),
     Value<String?> techniqueName = const Value.absent(),
     Value<String?> techniqueOriginalName = const Value.absent(),
@@ -20431,6 +20467,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
     position: position ?? this.position,
     techniqueId: techniqueId.present ? techniqueId.value : this.techniqueId,
     techniqueOrigin: techniqueOrigin ?? this.techniqueOrigin,
+    passageId: passageId.present ? passageId.value : this.passageId,
     techniqueSlug: techniqueSlug.present
         ? techniqueSlug.value
         : this.techniqueSlug,
@@ -20469,6 +20506,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
       techniqueOrigin: data.techniqueOrigin.present
           ? data.techniqueOrigin.value
           : this.techniqueOrigin,
+      passageId: data.passageId.present ? data.passageId.value : this.passageId,
       techniqueSlug: data.techniqueSlug.present
           ? data.techniqueSlug.value
           : this.techniqueSlug,
@@ -20524,6 +20562,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
           ..write('position: $position, ')
           ..write('techniqueId: $techniqueId, ')
           ..write('techniqueOrigin: $techniqueOrigin, ')
+          ..write('passageId: $passageId, ')
           ..write('techniqueSlug: $techniqueSlug, ')
           ..write('techniqueName: $techniqueName, ')
           ..write('techniqueOriginalName: $techniqueOriginalName, ')
@@ -20555,6 +20594,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
     position,
     techniqueId,
     techniqueOrigin,
+    passageId,
     techniqueSlug,
     techniqueName,
     techniqueOriginalName,
@@ -20585,6 +20625,7 @@ class TrainingBlock extends DataClass implements Insertable<TrainingBlock> {
           other.position == this.position &&
           other.techniqueId == this.techniqueId &&
           other.techniqueOrigin == this.techniqueOrigin &&
+          other.passageId == this.passageId &&
           other.techniqueSlug == this.techniqueSlug &&
           other.techniqueName == this.techniqueName &&
           other.techniqueOriginalName == this.techniqueOriginalName &&
@@ -20613,6 +20654,7 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
   final Value<int> position;
   final Value<String?> techniqueId;
   final Value<String> techniqueOrigin;
+  final Value<String?> passageId;
   final Value<String?> techniqueSlug;
   final Value<String?> techniqueName;
   final Value<String?> techniqueOriginalName;
@@ -20640,6 +20682,7 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
     this.position = const Value.absent(),
     this.techniqueId = const Value.absent(),
     this.techniqueOrigin = const Value.absent(),
+    this.passageId = const Value.absent(),
     this.techniqueSlug = const Value.absent(),
     this.techniqueName = const Value.absent(),
     this.techniqueOriginalName = const Value.absent(),
@@ -20668,6 +20711,7 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
     this.position = const Value.absent(),
     this.techniqueId = const Value.absent(),
     this.techniqueOrigin = const Value.absent(),
+    this.passageId = const Value.absent(),
     this.techniqueSlug = const Value.absent(),
     this.techniqueName = const Value.absent(),
     this.techniqueOriginalName = const Value.absent(),
@@ -20699,6 +20743,7 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
     Expression<int>? position,
     Expression<String>? techniqueId,
     Expression<String>? techniqueOrigin,
+    Expression<String>? passageId,
     Expression<String>? techniqueSlug,
     Expression<String>? techniqueName,
     Expression<String>? techniqueOriginalName,
@@ -20727,6 +20772,7 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
       if (position != null) 'position': position,
       if (techniqueId != null) 'technique_id': techniqueId,
       if (techniqueOrigin != null) 'technique_origin': techniqueOrigin,
+      if (passageId != null) 'passage_id': passageId,
       if (techniqueSlug != null) 'technique_slug': techniqueSlug,
       if (techniqueName != null) 'technique_name': techniqueName,
       if (techniqueOriginalName != null)
@@ -20759,6 +20805,7 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
     Value<int>? position,
     Value<String?>? techniqueId,
     Value<String>? techniqueOrigin,
+    Value<String?>? passageId,
     Value<String?>? techniqueSlug,
     Value<String?>? techniqueName,
     Value<String?>? techniqueOriginalName,
@@ -20787,6 +20834,7 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
       position: position ?? this.position,
       techniqueId: techniqueId ?? this.techniqueId,
       techniqueOrigin: techniqueOrigin ?? this.techniqueOrigin,
+      passageId: passageId ?? this.passageId,
       techniqueSlug: techniqueSlug ?? this.techniqueSlug,
       techniqueName: techniqueName ?? this.techniqueName,
       techniqueOriginalName:
@@ -20829,6 +20877,9 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
     }
     if (techniqueOrigin.present) {
       map['technique_origin'] = Variable<String>(techniqueOrigin.value);
+    }
+    if (passageId.present) {
+      map['passage_id'] = Variable<String>(passageId.value);
     }
     if (techniqueSlug.present) {
       map['technique_slug'] = Variable<String>(techniqueSlug.value);
@@ -20906,6 +20957,7 @@ class LocalTrainingBlocksCompanion extends UpdateCompanion<TrainingBlock> {
           ..write('position: $position, ')
           ..write('techniqueId: $techniqueId, ')
           ..write('techniqueOrigin: $techniqueOrigin, ')
+          ..write('passageId: $passageId, ')
           ..write('techniqueSlug: $techniqueSlug, ')
           ..write('techniqueName: $techniqueName, ')
           ..write('techniqueOriginalName: $techniqueOriginalName, ')
@@ -32039,6 +32091,7 @@ typedef $$LocalTrainingBlocksTableCreateCompanionBuilder =
       Value<int> position,
       Value<String?> techniqueId,
       Value<String> techniqueOrigin,
+      Value<String?> passageId,
       Value<String?> techniqueSlug,
       Value<String?> techniqueName,
       Value<String?> techniqueOriginalName,
@@ -32068,6 +32121,7 @@ typedef $$LocalTrainingBlocksTableUpdateCompanionBuilder =
       Value<int> position,
       Value<String?> techniqueId,
       Value<String> techniqueOrigin,
+      Value<String?> passageId,
       Value<String?> techniqueSlug,
       Value<String?> techniqueName,
       Value<String?> techniqueOriginalName,
@@ -32122,6 +32176,11 @@ class $$LocalTrainingBlocksTableFilterComposer
 
   ColumnFilters<String> get techniqueOrigin => $composableBuilder(
     column: $table.techniqueOrigin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passageId => $composableBuilder(
+    column: $table.passageId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -32260,6 +32319,11 @@ class $$LocalTrainingBlocksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get passageId => $composableBuilder(
+    column: $table.passageId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get techniqueSlug => $composableBuilder(
     column: $table.techniqueSlug,
     builder: (column) => ColumnOrderings(column),
@@ -32388,6 +32452,9 @@ class $$LocalTrainingBlocksTableAnnotationComposer
     column: $table.techniqueOrigin,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get passageId =>
+      $composableBuilder(column: $table.passageId, builder: (column) => column);
 
   GeneratedColumn<String> get techniqueSlug => $composableBuilder(
     column: $table.techniqueSlug,
@@ -32522,6 +32589,7 @@ class $$LocalTrainingBlocksTableTableManager
                 Value<int> position = const Value.absent(),
                 Value<String?> techniqueId = const Value.absent(),
                 Value<String> techniqueOrigin = const Value.absent(),
+                Value<String?> passageId = const Value.absent(),
                 Value<String?> techniqueSlug = const Value.absent(),
                 Value<String?> techniqueName = const Value.absent(),
                 Value<String?> techniqueOriginalName = const Value.absent(),
@@ -32549,6 +32617,7 @@ class $$LocalTrainingBlocksTableTableManager
                 position: position,
                 techniqueId: techniqueId,
                 techniqueOrigin: techniqueOrigin,
+                passageId: passageId,
                 techniqueSlug: techniqueSlug,
                 techniqueName: techniqueName,
                 techniqueOriginalName: techniqueOriginalName,
@@ -32578,6 +32647,7 @@ class $$LocalTrainingBlocksTableTableManager
                 Value<int> position = const Value.absent(),
                 Value<String?> techniqueId = const Value.absent(),
                 Value<String> techniqueOrigin = const Value.absent(),
+                Value<String?> passageId = const Value.absent(),
                 Value<String?> techniqueSlug = const Value.absent(),
                 Value<String?> techniqueName = const Value.absent(),
                 Value<String?> techniqueOriginalName = const Value.absent(),
@@ -32605,6 +32675,7 @@ class $$LocalTrainingBlocksTableTableManager
                 position: position,
                 techniqueId: techniqueId,
                 techniqueOrigin: techniqueOrigin,
+                passageId: passageId,
                 techniqueSlug: techniqueSlug,
                 techniqueName: techniqueName,
                 techniqueOriginalName: techniqueOriginalName,

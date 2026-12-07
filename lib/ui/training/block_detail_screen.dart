@@ -179,6 +179,9 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
     final canOpen =
         b.block.techniqueOrigin == TechniqueOrigin.catalog &&
         b.block.techniqueId != null;
+    final canOpenPage =
+        b.block.techniqueOrigin == TechniqueOrigin.passage &&
+        b.block.passageId != null;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.blockDetailTitle),
@@ -216,12 +219,15 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
             ),
           const SizedBox(height: 6),
           BlockAttributionLine(block: b),
-          if (b.block.workTitle != null) Text(b.block.workTitle!),
+          if (b.block.workTitle != null && !b.isPassage)
+            Text(b.block.workTitle!),
           if (b.isPlaceholder)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                l10n.blockPlaceholderHint,
+                b.isPassage
+                    ? l10n.blockPassageMissing
+                    : l10n.blockPlaceholderHint,
                 style: TextStyle(color: theme.colorScheme.error),
               ),
             ),
@@ -241,6 +247,22 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
                     context.go('/sources/techniques/${b.block.techniqueId}'),
                 icon: const Icon(Icons.open_in_new),
                 label: Text(l10n.blockOpenTechnique),
+              ),
+            ),
+          if (canOpenPage)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('block-open-page'),
+                onPressed: () async {
+                  final router = GoRouter.of(context);
+                  final route = await ref
+                      .read(trainingRepositoryProvider)
+                      .readerRouteForPassage(b.block.passageId!);
+                  if (route != null) router.go(route);
+                },
+                icon: const Icon(Icons.auto_stories_outlined),
+                label: Text(l10n.blockOpenPage),
               ),
             ),
           const SizedBox(height: 16),

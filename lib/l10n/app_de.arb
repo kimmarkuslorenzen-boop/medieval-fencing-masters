@@ -429,5 +429,15 @@
   "licenseLine": "Quelle: {source} · Lizenz: {license}",
   "progressOnTechnique": "Fortschritt",
   "aiGeneratedShort": "KI-generiert",
-  "trainingExportDone": "Exportiert: {blocks, plural, =1{1 Block} other{{blocks} Blöcke}}, {techniques, plural, =1{1 Technik} other{{techniques} Techniken}}"
+  "trainingExportDone": "Exportiert: {blocks, plural, =1{1 Block} other{{blocks} Blöcke}}, {techniques, plural, =1{1 Technik} other{{techniques} Techniken}}",
+  "chapterEntryCount": "{count, plural, =1{1 Eintrag} other{{count} Einträge}}",
+  "chapterAddPassagesHint": "Mit diesem Kapitel sind keine Techniken verknüpft. Diese Seiten/Abschnitte werden als einzelne Blöcke übernommen (abwählbar):",
+  "addPassageToFolder": "Seite in Trainingsordner legen",
+  "readerPrevious": "Vorherige Seite",
+  "readerNext": "Nächste Seite",
+  "readerJumpList": "Seiten dieser Gruppe",
+  "readerStartAt": "Lesen ab {label}",
+  "blockPassageKind": "Seite/Abschnitt",
+  "blockOpenPage": "Seite im Reader öffnen",
+  "blockPassageMissing": "Diese Seite ist nicht im lokalen Katalog. Gespeichert sind nur Name, Quelle und Lizenz."
 }

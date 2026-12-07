@@ -1826,6 +1826,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exported: {blocks, plural, =1{1 block} other{{blocks} blocks}}, {techniques, plural, =1{1 technique} other{{techniques} techniques}}'**
   String trainingExportDone(int blocks, int techniques);
+
+  /// No description provided for @chapterEntryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
+  String chapterEntryCount(int count);
+
+  /// No description provided for @chapterAddPassagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No techniques are linked to this chapter. These pages/sections are added as single blocks (uncheck to skip):'**
+  String get chapterAddPassagesHint;
+
+  /// No description provided for @addPassageToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add page to training folder'**
+  String get addPassageToFolder;
+
+  /// No description provided for @readerPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get readerPrevious;
+
+  /// No description provided for @readerNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get readerNext;
+
+  /// No description provided for @readerJumpList.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages in this group'**
+  String get readerJumpList;
+
+  /// No description provided for @readerStartAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading at {label}'**
+  String readerStartAt(String label);
+
+  /// No description provided for @blockPassageKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Page/section'**
+  String get blockPassageKind;
+
+  /// No description provided for @blockOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open page in reader'**
+  String get blockOpenPage;
+
+  /// No description provided for @blockPassageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is not in the local catalog. Only name, source and licence are stored.'**
+  String get blockPassageMissing;
 }
 
 class _AppLocalizationsDelegate

@@ -24,11 +24,17 @@ class BlockAttributionLine extends StatelessWidget {
     if (block.isFree) {
       return Text(l10n.blockFreeLabel, style: style);
     }
-    final parts = <String>[
-      if (b.masterName != null) b.masterName!,
-      if (b.chapterTitle != null) b.chapterTitle!,
-      if (b.folio != null) b.folio!,
-    ];
+    final parts = block.isPassage
+        ? <String>[
+            l10n.blockPassageKind,
+            if (b.masterName != null) b.masterName!,
+            if (b.workTitle != null) b.workTitle!,
+          ]
+        : <String>[
+            if (b.masterName != null) b.masterName!,
+            if (b.chapterTitle != null) b.chapterTitle!,
+            if (b.folio != null) b.folio!,
+          ];
     final hasAttribution = b.sourceName != null && b.licenseCode != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

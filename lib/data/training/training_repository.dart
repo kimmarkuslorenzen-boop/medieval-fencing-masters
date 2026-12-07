@@ -9,6 +9,16 @@ abstract final class TechniqueOrigin {
   static const userMaster = 'user_master';
   static const missing = 'missing';
   static const none = 'none';
+
+  /// Block references a catalog passage (page/section of a work).
+  static const passage = 'passage';
+
+  /// Passage block imported from a file whose passage is not in the local
+  /// catalog: placeholder with the snapshot only.
+  static const passageMissing = 'passage_missing';
+
+  static bool isPassage(String origin) =>
+      origin == passage || origin == passageMissing;
 }
 
 abstract final class FolderOrigin {
@@ -35,8 +45,10 @@ class TechniqueSnapshot {
     this.licenseUrl,
     this.lang,
     this.isAiGenerated = false,
+    this.passageId,
   });
 
+  /// Technique id; empty for passage blocks.
   final String id;
   final String? slug;
   final String? name;
@@ -52,6 +64,11 @@ class TechniqueSnapshot {
   final String? licenseUrl;
   final String? lang;
   final bool isAiGenerated;
+
+  /// Catalog passage id for passage blocks (no technique).
+  final String? passageId;
+
+  bool get isPassage => passageId != null && passageId!.isNotEmpty;
 
   factory TechniqueSnapshot.fromBlock(TrainingBlock b) => TechniqueSnapshot(
     id: b.techniqueId ?? '',
@@ -69,12 +86,26 @@ class TechniqueSnapshot {
     licenseUrl: b.licenseUrl,
     lang: b.lang,
     isAiGenerated: b.isAiGenerated,
+    passageId: b.passageId,
   );
 
   /// Required attribution fields for an export (Scope v0.7, F31). Returns
   /// the names of the missing fields; empty when complete.
   List<String> missingAttribution() {
     bool blank(String? v) => v == null || v.trim().isEmpty;
+    if (isPassage) {
+      // Passage block: work, chapter, folio, source, licence and lang
+      // (anonymous works have no master).
+      return [
+        if (blank(name)) 'name',
+        if (blank(workTitle)) 'work',
+        if (blank(chapterTitle)) 'chapter',
+        if (blank(folio)) 'folio',
+        if (blank(sourceName)) 'source',
+        if (blank(licenseCode)) 'license',
+        if (blank(lang)) 'lang',
+      ];
+    }
     return [
       if (id.trim().isEmpty) 'id',
       if (blank(slug)) 'stableId',
@@ -104,6 +135,7 @@ class TechniqueSnapshot {
         licenseUrl: Value(licenseUrl),
         lang: Value(lang),
         isAiGenerated: Value(isAiGenerated),
+        passageId: Value(passageId),
       );
 }
 
@@ -123,7 +155,10 @@ class BlockWithImages {
   final List<TrainingBlockImage> images;
 
   bool get isFree => block.techniqueOrigin == TechniqueOrigin.none;
-  bool get isPlaceholder => block.techniqueOrigin == TechniqueOrigin.missing;
+  bool get isPlaceholder =>
+      block.techniqueOrigin == TechniqueOrigin.missing ||
+      block.techniqueOrigin == TechniqueOrigin.passageMissing;
+  bool get isPassage => TechniqueOrigin.isPassage(block.techniqueOrigin);
 }
 
 class FolderDetail {
@@ -133,6 +168,18 @@ class FolderDetail {
   final List<BlockWithImages> blocks;
 
   bool get isImported => folder.origin == FolderOrigin.imported;
+}
+
+/// A passage (page/section) of a chapter, offered in the "Plus am Kapitel"
+/// checklist when the chapter has no techniques.
+class ChapterPassage {
+  const ChapterPassage({required this.id, required this.label, this.folio});
+
+  final String id;
+
+  /// Folio (or chapter title) shown in the checklist.
+  final String label;
+  final String? folio;
 }
 
 /// A technique of a chapter, offered in the "Plus am Kapitel" checklist.
@@ -720,6 +767,173 @@ class TrainingRepository {
     );
   }
 
+  static final _splitChild = RegExp(r'--p\d{3}$');
+
+  String _folioLabel(String? start, String? end) {
+    if (start == null) return '';
+    return end != null && end != start ? '$start–$end' : start;
+  }
+
+  /// Builds the block snapshot for a catalog passage: work, master,
+  /// chapter (group title for page children), folio, source, licence,
+  /// lang, AI flag. Never the passage text.
+  Future<TechniqueSnapshot?> snapshotForPassage(
+    String passageId, {
+    String lang = 'de',
+  }) async {
+    final p = await (_db.select(
+      _db.textPassages,
+    )..where((x) => x.id.equals(passageId))).getSingleOrNull();
+    if (p == null) return null;
+    final folio = _folioLabel(p.folioStart, p.folioEnd);
+    String? work;
+    String? master;
+    final m = await (_db.select(
+      _db.manuscripts,
+    )..where((x) => x.id.equals(p.manuscriptId))).getSingleOrNull();
+    if (m != null) {
+      final mtr = await (_db.select(
+        _db.manuscriptTranslations,
+      )..where((x) => x.manuscriptId.equals(m.id))).get();
+      work = _pick(mtr, (r) => r.lang, lang)?.title ?? m.title;
+      if (m.masterId != null) {
+        master = (await (_db.select(
+          _db.masters,
+        )..where((x) => x.id.equals(m.masterId!))).getSingleOrNull())?.name;
+      }
+    }
+    Future<String?> chapterTitle(String id) async {
+      final ch = await (_db.select(
+        _db.chapters,
+      )..where((x) => x.id.equals(id))).getSingleOrNull();
+      if (ch == null) return null;
+      final ctr = await (_db.select(
+        _db.chapterTranslations,
+      )..where((x) => x.chapterId.equals(ch.id))).get();
+      return _pick(ctr, (r) => r.lang, lang)?.title ??
+          ch.titleSource ??
+          ch.slug;
+    }
+
+    String? chapter;
+    if (p.chapterId != null) {
+      final ch = await (_db.select(
+        _db.chapters,
+      )..where((x) => x.id.equals(p.chapterId!))).getSingleOrNull();
+      if (ch != null) {
+        // Page children of a split chapter: name the group, not "97r".
+        chapter = ch.parentId != null && _splitChild.hasMatch(ch.slug)
+            ? await chapterTitle(ch.parentId!)
+            : await chapterTitle(ch.id);
+      }
+    }
+    final ptr = await (_db.select(
+      _db.passageTranslations,
+    )..where((x) => x.passageId.equals(p.id))).get();
+    final tr = _pick(ptr, (r) => r.lang, lang);
+    final hasOriginal = (p.transcription ?? p.originalText ?? '')
+        .trim()
+        .isNotEmpty;
+    final attributionId = p.attributionId ?? tr?.attributionId;
+    final attr = attributionId == null
+        ? null
+        : await (_db.select(
+            _db.attributions,
+          )..where((x) => x.id.equals(attributionId))).getSingleOrNull();
+    final name = [
+      if (folio.isNotEmpty) folio,
+      if (chapter != null && chapter != folio) chapter,
+    ].join(' · ');
+    return TechniqueSnapshot(
+      id: '',
+      passageId: p.id,
+      name: name.isEmpty ? (work ?? p.id) : name,
+      masterName: master,
+      chapterTitle: chapter,
+      workTitle: work,
+      folio: folio.isEmpty ? null : folio,
+      sourceName: attr?.sourceName,
+      sourceUrl: attr?.sourceUrl,
+      sourceAuthor: attr?.author,
+      licenseCode: attr?.licenseCode,
+      licenseUrl: attr?.licenseUrl,
+      // Language of the titles/translation the block was made from.
+      lang: tr?.lang ?? lang,
+      isAiGenerated: !hasOriginal && (tr?.isAiGenerated ?? false),
+    );
+  }
+
+  /// Reader route of a catalog passage (chapter page with the passage
+  /// focused, or the work's unchaptered list); null when not local.
+  Future<String?> readerRouteForPassage(String passageId) async {
+    final p = await (_db.select(
+      _db.textPassages,
+    )..where((x) => x.id.equals(passageId))).getSingleOrNull();
+    if (p == null) return null;
+    if (p.chapterId == null) return '/sources/works/${p.manuscriptId}/passages';
+    return '/sources/works/${p.manuscriptId}/chapters/${p.chapterId}'
+        '?passage=${p.id}';
+  }
+
+  /// Passages of a chapter and all its sub-chapters, in reading order
+  /// (for "Plus am Kapitel" when the chapter has no techniques).
+  Future<List<ChapterPassage>> passagesForChapter(String chapterId) async {
+    final ordered = await _chapterSubtree(chapterId);
+    if (ordered.isEmpty) return const [];
+    final rows =
+        await (_db.select(_db.textPassages)
+              ..where((p) => p.chapterId.isIn(ordered))
+              ..orderBy([(p) => OrderingTerm.asc(p.sortOrder)]))
+            .get();
+    final rank = {for (final (i, c) in ordered.indexed) c: i};
+    rows.sort((a, b) {
+      final c = (rank[a.chapterId] ?? 0).compareTo(rank[b.chapterId] ?? 0);
+      return c != 0 ? c : a.sortOrder.compareTo(b.sortOrder);
+    });
+    return [
+      for (final p in rows)
+        ChapterPassage(
+          id: p.id,
+          label: _folioLabel(p.folioStart, p.folioEnd).isEmpty
+              ? '#${p.sortOrder}'
+              : _folioLabel(p.folioStart, p.folioEnd),
+          folio: p.folioStart,
+        ),
+    ];
+  }
+
+  /// [chapterId] followed by all descendants, depth-first, siblings by
+  /// sort order.
+  Future<List<String>> _chapterSubtree(String chapterId) async {
+    final root = await (_db.select(
+      _db.chapters,
+    )..where((c) => c.id.equals(chapterId))).getSingleOrNull();
+    if (root == null) return const [];
+    final all = await (_db.select(
+      _db.chapters,
+    )..where((c) => c.manuscriptId.equals(root.manuscriptId))).get();
+    final byParent = groupBy(all, (Chapter c) => c.parentId);
+    final out = <String>[];
+    void walk(String id) {
+      out.add(id);
+      final kids = [...?byParent[id]]
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      for (final k in kids) {
+        walk(k.id);
+      }
+    }
+
+    walk(chapterId);
+    return out;
+  }
+
+  /// Appends one passage block per snapshot (Plus on a passage card: one;
+  /// Plus on a chapter without techniques: the checked passages).
+  Future<List<String>> addPassageBlocks(
+    String folderId,
+    List<TechniqueSnapshot> passages,
+  ) => addTechniqueBlocks(folderId, passages, origin: TechniqueOrigin.passage);
+
   /// Techniques linked to a catalog chapter (and its sub-chapters) via
   /// technique_sources.passage_id -> text_passages.chapter_id, in reading
   /// order, each technique once.
@@ -727,14 +941,8 @@ class TrainingRepository {
     String chapterId, {
     String lang = 'de',
   }) async {
-    final chapterIds = <String>[chapterId];
-    for (var i = 0; i < chapterIds.length; i++) {
-      final kids = await (_db.select(
-        _db.chapters,
-      )..where((c) => c.parentId.equals(chapterIds[i]))).get();
-      kids.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-      chapterIds.addAll(kids.map((k) => k.id));
-    }
+    final chapterIds = await _chapterSubtree(chapterId);
+    if (chapterIds.isEmpty) return const [];
     final rows = await _db
         .customSelect(
           'SELECT ts.technique_id AS tid, p.folio_start AS folio, '
