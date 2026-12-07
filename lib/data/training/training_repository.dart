@@ -816,15 +816,25 @@ class TrainingRepository {
     }
 
     String? chapter;
+    String? pageTitle;
     if (p.chapterId != null) {
       final ch = await (_db.select(
         _db.chapters,
       )..where((x) => x.id.equals(p.chapterId!))).getSingleOrNull();
       if (ch != null) {
-        // Page children of a split chapter: name the group, not "97r".
-        chapter = ch.parentId != null && _splitChild.hasMatch(ch.slug)
-            ? await chapterTitle(ch.parentId!)
-            : await chapterTitle(ch.id);
+        final own = await chapterTitle(ch.id);
+        final isPage =
+            ch.parentId != null &&
+            (_splitChild.hasMatch(ch.slug) ||
+                (folio.isNotEmpty && (own ?? '').contains(folio)));
+        if (isPage) {
+          // Page entry of a group ("97r", "fol. 2r / Tafel 1"): the
+          // chapter is the group; a descriptive page title is kept.
+          chapter = await chapterTitle(ch.parentId!);
+          if (!_splitChild.hasMatch(ch.slug)) pageTitle = own;
+        } else {
+          chapter = own;
+        }
       }
     }
     final ptr = await (_db.select(
@@ -840,10 +850,12 @@ class TrainingRepository {
         : await (_db.select(
             _db.attributions,
           )..where((x) => x.id.equals(attributionId))).getSingleOrNull();
-    final name = [
-      if (folio.isNotEmpty) folio,
-      if (chapter != null && chapter != folio) chapter,
-    ].join(' · ');
+    final name =
+        pageTitle ??
+        [
+          if (folio.isNotEmpty) folio,
+          if (chapter != null && chapter != folio) chapter,
+        ].join(' · ');
     return TechniqueSnapshot(
       id: '',
       passageId: p.id,

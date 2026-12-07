@@ -126,6 +126,19 @@ void main() {
       expect(s.missingAttribution(), isEmpty);
     });
 
+    test('descriptive page chapter keeps its title, chapter = group', () async {
+      await (db.update(db.chapters)..where((c) => c.id.equals('g2-1'))).write(
+        const ChaptersCompanion(
+          slug: Value('ringen-fol-99r'),
+          titleSource: Value('fol. 99r / Tafel 1'),
+        ),
+      );
+      final s = (await training.snapshotForPassage('pp3'))!;
+      expect(s.name, 'fol. 99r / Tafel 1');
+      expect(s.chapterTitle, 'Ringen');
+      expect(s.folio, '99r');
+    });
+
     test('add, list, session without technique progress', () async {
       final f = await training.createFolder('Danzig');
       await training.addPassageBlocks(f.id, [
