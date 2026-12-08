@@ -2078,6 +2078,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag the handle or press and hold a block to reorder.'**
   String get blockReorderHint;
+
+  /// No description provided for @folderDeleteNonEmptyFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” contains {blocks, plural, =1{1 block} other{{blocks} blocks}}. What should happen to them? Catalog, favourites and progress stay.'**
+  String folderDeleteNonEmptyFlat(String name, int blocks);
 }
 
 class _AppLocalizationsDelegate

@@ -518,5 +518,16 @@
       }
     }
   },
-  "blockReorderHint": "Zum Sortieren am Griff ziehen oder den Block lange gedrückt halten."
+  "blockReorderHint": "Zum Sortieren am Griff ziehen oder den Block lange gedrückt halten.",
+  "folderDeleteNonEmptyFlat": "„{name}“ enthält {blocks, plural, =1{1 Block} other{{blocks} Blöcke}}. Was soll damit passieren? Katalog, Favoriten und Fortschritt bleiben.",
+  "@folderDeleteNonEmptyFlat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "blocks": {
+        "type": "int"
+      }
+    }
+  }
 }

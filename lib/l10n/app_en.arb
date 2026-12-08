@@ -799,5 +799,16 @@
       }
     }
   },
-  "blockReorderHint": "Drag the handle or press and hold a block to reorder."
+  "blockReorderHint": "Drag the handle or press and hold a block to reorder.",
+  "folderDeleteNonEmptyFlat": "“{name}” contains {blocks, plural, =1{1 block} other{{blocks} blocks}}. What should happen to them? Catalog, favourites and progress stay.",
+  "@folderDeleteNonEmptyFlat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "blocks": {
+        "type": "int"
+      }
+    }
+  }
 }

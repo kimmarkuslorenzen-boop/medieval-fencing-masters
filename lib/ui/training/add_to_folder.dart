@@ -75,6 +75,7 @@ Future<String?> pickTargetFolder(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return null;
   final choice = await showModalBottomSheet<String>(
     context: context,
+    useRootNavigator: true,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (ctx) => SafeArea(

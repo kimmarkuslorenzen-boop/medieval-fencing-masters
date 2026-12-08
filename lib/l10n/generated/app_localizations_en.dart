@@ -1269,4 +1269,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get blockReorderHint =>
       'Drag the handle or press and hold a block to reorder.';
+
+  @override
+  String folderDeleteNonEmptyFlat(String name, int blocks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      blocks,
+      locale: localeName,
+      other: '$blocks blocks',
+      one: '1 block',
+    );
+    return '“$name” contains $_temp0. What should happen to them? Catalog, favourites and progress stay.';
+  }
 }

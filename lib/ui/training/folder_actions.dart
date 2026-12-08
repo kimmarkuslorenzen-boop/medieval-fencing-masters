@@ -35,6 +35,7 @@ Future<FolderPick?> pickFolderTarget(
   }
   return showModalBottomSheet<FolderPick>(
     context: context,
+    useRootNavigator: true,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (ctx) => SafeArea(
@@ -211,12 +212,14 @@ Future<bool> deleteFolderFlow(
       key: const Key('folder-delete-dialog'),
       title: Text(l10n.folderDelete),
       content: Text(
-        l10n.folderDeleteNonEmpty(
-          folder.name,
-          info.blocks,
-          info.subfolders,
-          info.totalBlocks,
-        ),
+        info.subfolders == 0
+            ? l10n.folderDeleteNonEmptyFlat(folder.name, info.blocks)
+            : l10n.folderDeleteNonEmpty(
+                folder.name,
+                info.blocks,
+                info.subfolders,
+                info.totalBlocks,
+              ),
       ),
       actionsOverflowDirection: VerticalDirection.down,
       actions: [
