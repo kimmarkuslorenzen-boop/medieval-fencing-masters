@@ -6,11 +6,19 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://azure-wing-c61zp.ship.place/**
+**https://pinnate-buffer-nr0gk.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Montag, 14. Dezember 2026, 19:35 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Dienstag, 15. Dezember 2026, 18:50 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+
+Neu am 8. Dez. 2026: Training, Ordner verschachteln, sortieren, umbenennen, löschen:
+
+- **Reihenfolge ändern:** Im Ordner die Blöcke am Griff (zwei Striche rechts) ziehen oder den Block lange gedrückt halten. Alternativ im ⋮ am Block **Nach oben / Nach unten / In anderen Ordner verschieben …**. Die Reihenfolge wird gespeichert, synchronisiert und beim Export mitgegeben.
+- **Übergeordnete Ebene:** Ordner können Unterordner haben (Ordner öffnen → **Neuer Unterordner**, oder ⋮ → **Ordner verschieben …**). Ein Elternordner zeigt oben seine **Unterordner** und unten **Aus Unterordnern** (die Blöcke aller Unterordner, nach Unterordner gruppiert; Tippen auf den Ordnernamen öffnet ihn). In der Übersicht stehen Unterordner eingerückt mit „n Blöcke · m insgesamt“. Mit **Ordner | Alle Blöcke** oben zeigst du alle Blöcke aller Ordner, gruppiert nach Pfad („Prüfungsvorbereitung › Langes Schwert“).
+- **Umbenennen und Löschen:** In der Ordnerliste an jedem Ordner ⋮ (Unterordner, Umbenennen, Verschieben, Löschen); im Ordner selbst die Symbole Stift und Papierkorb. Hat der Ordner Inhalt, fragt der Dialog: **Alles löschen** (inklusive Unterordner) oder **Inhalt verschieben** (zum Elternordner, bei einem Ordner ganz oben wählst du den Zielordner; Unterordner rücken eine Ebene nach oben). Katalog, Favoriten und Fortschritt bleiben immer.
+- Export/Import nimmt Unterordner mit (Feld `parent` in der JSON-Datei, Format bleibt Version 1; ältere Dateien ohne dieses Feld importieren wie bisher). **Übernehmen in meine Ordner** kopiert auch die Unterordner.
+- Synchronisierung: Die Hierarchie braucht die Spalte `training_folders.parent_id` (Migration `20261208190000_training_folders_parent.sql`, noch **nicht** auf dem Live-Projekt eingespielt). Bis dahin synchronisieren Ordner flach; die Verschachtelung bleibt lokal auf dem Gerät erhalten und nichts geht verloren.
 
 Neu am 7. Dez. 2026: Seiten-Navigation, Plus an Passagen, Talhoffer 1467:
 
@@ -23,7 +31,7 @@ Trainingsordner (neu, 3. Dez. 2026), kurz:
 
 - Training → **Neuer Ordner**. Unter Techniken das **Plus** an einer Technik → Ordner wählen (zuletzt genutzte oben, „Neuer Ordner“ möglich).
 - Kapitel öffnen (z. B. Liechtenauer-Zettel „Fünf Meisterhaue“) → Plus oben rechts → Techniken einzeln abwählbar, jede wird ein eigener Block.
-- Im Ordner: Reihenfolge per Griff ziehen, Menü ⋮ → **Freier Block** (Notiz + eigenes Foto, privat), **Einmalig sortieren** (mit Rückfrage), Umbenennen, Löschen (mit Rückfrage).
+- Im Ordner: Reihenfolge per Griff ziehen, Menü ⋮ → **Freier Block** (Notiz + eigenes Foto, privat), **Einmalig sortieren** (mit Rückfrage), **Neuer Unterordner**, Verschieben, Umbenennen, Löschen (mit Rückfrage und Inhalts-Auswahl).
 - **Session starten** → Blöcke abhaken → **Session beenden**: Fortschritt steht danach an der Technik („1× trainiert …“).
 - **Teilen** (Ordner, Block, Technik) oder Mehrfachauswahl (Häkchen-Symbol in Techniken/Training) → Export-Übersicht → JSON-Datei. **Importieren** (Pfeil-Symbol in Trainingsordner) zeigt erst eine Vorschau; importierte Ordner sind markiert und schreibgeschützt bis **Übernehmen in meine Ordner**. Fehlende Techniken erscheinen als Platzhalter „Nicht im Katalog“.
 

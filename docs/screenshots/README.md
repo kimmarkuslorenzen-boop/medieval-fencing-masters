@@ -52,3 +52,13 @@ Split chapters, Plus on passages, and Talhoffer 1467 (7 Dec 2026, local web rele
 - `web_talhoffer1467_plate_2r.png`: plate 2r, image only. There is no transcription block and no "Übersetzung folgt"; the attribution reads BSB, PDM 1.0.
 - `web_talhoffer1467_plate_2r_scan.png`: the BSB scan of fol. 2r.
 
+Training: nested folders, reorder, rename, delete (8 Dec 2026, local web release build against the live catalog):
+
+- `web_training_overview_tree.png`: folder overview with subfolders indented; "1 Block · 6 insgesamt · 2 Unterordner" on the parent.
+- `web_training_all_blocks.png`: "Alle Blöcke" view, grouped by folder path.
+- `web_training_parent_view.png`: parent folder with "Unterordner", its own block and (below) "Aus Unterordnern" grouped by subfolder.
+- `web_training_parent_view_nested.png`: the same page scrolled down.
+- `web_training_reorder_before.png`, `web_training_reorder_dragging.png`, `web_training_reorder_after.png`: dragging the first block by its handle below the second; the order is saved.
+- `web_training_rename_dialog.png`: rename dialog (pencil icon in the app bar, or ⋮ on a folder in the list).
+- `web_training_delete_dialog.png`: delete dialog for a folder with content: Abbrechen / Inhalt verschieben nach … / Alles löschen.
+
