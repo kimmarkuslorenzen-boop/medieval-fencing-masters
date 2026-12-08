@@ -1133,4 +1133,140 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get folderNewSub => 'New subfolder';
+
+  @override
+  String get folderRenameTitle => 'Rename folder';
+
+  @override
+  String get folderMove => 'Move folder …';
+
+  @override
+  String get folderMoveTitle => 'Move folder to';
+
+  @override
+  String get folderMoveTop => 'Top level';
+
+  @override
+  String get folderMovedDone => 'Folder moved';
+
+  @override
+  String folderDeleteNonEmpty(String name, int blocks, int subs, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      blocks,
+      locale: localeName,
+      other: '$blocks blocks',
+      one: '1 block',
+      zero: 'no blocks',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      subs,
+      locale: localeName,
+      other: '$subs subfolders',
+      one: '1 subfolder',
+      zero: 'no subfolders',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total blocks',
+      one: '1 block',
+      zero: '0 blocks',
+    );
+    return '“$name” contains $_temp0 and $_temp1 ($_temp2 in total). What should happen to them? Catalog, favourites and progress stay.';
+  }
+
+  @override
+  String get folderDeleteAll => 'Delete everything';
+
+  @override
+  String folderDeleteMoveToParent(String parent) {
+    return 'Move contents to “$parent”';
+  }
+
+  @override
+  String get folderDeleteMoveTo => 'Move contents to …';
+
+  @override
+  String get folderDeleteMoveUp => 'Move subfolders to top level';
+
+  @override
+  String get folderDeleteTargetTitle => 'Move blocks to';
+
+  @override
+  String get folderDeletedDone => 'Folder deleted';
+
+  @override
+  String get folderDeletedMoved => 'Folder deleted, contents moved';
+
+  @override
+  String get folderNoTarget =>
+      'There is no other folder. Create a target folder first.';
+
+  @override
+  String get folderSubfolders => 'Subfolders';
+
+  @override
+  String get folderFromSubfolders => 'From subfolders';
+
+  @override
+  String get folderBlocksHere => 'In this folder';
+
+  @override
+  String get folderOpenGroup => 'Open folder';
+
+  @override
+  String get foldersViewFolders => 'Folders';
+
+  @override
+  String get foldersViewAll => 'All blocks';
+
+  @override
+  String get foldersAllEmpty => 'No blocks in your folders yet.';
+
+  @override
+  String folderCountTotal(int own, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      own,
+      locale: localeName,
+      other: '$own blocks',
+      one: '1 block',
+      zero: 'No blocks',
+    );
+    return '$_temp0 · $total in total';
+  }
+
+  @override
+  String folderSubfolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subfolders',
+      one: '1 subfolder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blockMoveUp => 'Move up';
+
+  @override
+  String get blockMoveDown => 'Move down';
+
+  @override
+  String get blockMoveToFolder => 'Move to another folder …';
+
+  @override
+  String get blockMoveTitle => 'Move block to';
+
+  @override
+  String blockMovedTo(String name) {
+    return 'Moved to “$name”';
+  }
+
+  @override
+  String get blockReorderHint =>
+      'Drag the handle or press and hold a block to reorder.';
 }

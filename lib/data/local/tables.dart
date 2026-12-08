@@ -371,6 +371,10 @@ class LocalTrainingSessions extends Table {
 @DataClassName('TrainingFolder')
 class LocalTrainingFolders extends Table {
   TextColumn get id => text()();
+
+  /// Parent folder (nesting); null = top level. No FK: a synced child may
+  /// arrive before its parent.
+  TextColumn get parentId => text().nullable()();
   TextColumn get name => text()();
   TextColumn get notes => text().nullable()();
   TextColumn get origin => text().withDefault(const Constant('own'))();

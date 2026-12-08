@@ -24,9 +24,13 @@ class TrainingFolderSync {
     final uid = remote.userId;
     final counts = FolderSyncCounts();
     if (uid == null) return counts;
-    await _folders(uid, counts);
+    await _folders(uid, counts, deletes: false);
     await _blocks(uid, counts);
     await _images(uid, counts);
+    // Remote folder deletes last: blocks and subfolders moved out of a
+    // deleted folder are uploaded by then, so the remote cascade (and the
+    // photo cleanup below) only touches what was really deleted.
+    await _folders(uid, counts, deletes: true);
     await _progress(uid, counts);
     return counts;
   }
@@ -36,6 +40,7 @@ class TrainingFolderSync {
   Map<String, dynamic> _folderRow(String uid, TrainingFolder f) => {
     'id': f.id,
     'user_id': uid,
+    'parent_id': f.parentId,
     'name': f.name,
     'notes': f.notes,
     'origin': f.origin,
@@ -46,12 +51,64 @@ class TrainingFolderSync {
     'updated_at': _iso(f.updatedAt),
   };
 
-  Future<void> _folders(String uid, FolderSyncCounts c) async {
+  /// True once the remote has been seen without a `parent_id` column (the
+  /// hierarchy migration is not applied yet): folders sync flat, the
+  /// local nesting is kept.
+  bool _remoteLacksParentId = false;
+
+  Future<Map<String, dynamic>?> _upsertFolder(Map<String, dynamic> row) async {
+    if (_remoteLacksParentId) {
+      return remote.upsert('training_folders', _flat(row));
+    }
+    try {
+      return await remote.upsert('training_folders', row);
+    } catch (e) {
+      if (!'$e'.contains('parent_id')) rethrow;
+      _remoteLacksParentId = true;
+      return remote.upsert('training_folders', _flat(row));
+    }
+  }
+
+  Map<String, dynamic> _flat(Map<String, dynamic> row) =>
+      {...row}..remove('parent_id');
+
+  /// Parents before children (a child row references its parent).
+  List<String> _parentsFirst(
+    Map<String, TrainingFolder> byId,
+    Iterable<String> ids,
+  ) {
+    int depth(String id) {
+      var n = 0;
+      final seen = {id};
+      var p = byId[id]?.parentId;
+      while (p != null && byId.containsKey(p) && seen.add(p)) {
+        n++;
+        p = byId[p]!.parentId;
+      }
+      return n;
+    }
+
+    final list = ids.toList();
+    list.sort((a, b) => depth(a).compareTo(depth(b)));
+    return list;
+  }
+
+  Future<void> _folders(
+    String uid,
+    FolderSyncCounts c, {
+    required bool deletes,
+  }) async {
     final remoteRows = await remote.selectAll('training_folders');
+    if (remoteRows.isNotEmpty && !remoteRows.first.containsKey('parent_id')) {
+      _remoteLacksParentId = true;
+    }
     final remoteById = {for (final r in remoteRows) r['id'] as String: r};
     final local = await _db.select(_db.localTrainingFolders).get();
     final localById = {for (final f in local) f.id: f};
-    for (final id in {...localById.keys, ...remoteById.keys}) {
+    for (final id in _parentsFirst(localById, {
+      ...localById.keys,
+      ...remoteById.keys,
+    })) {
       final l = localById[id];
       final r = remoteById[id];
       final d = merge.record(
@@ -63,12 +120,10 @@ class TrainingFolderSync {
         pendingRemoteDelete: l?.pendingRemoteDelete ?? false,
         wasSynced: l?.remoteId != null,
       );
+      if (deletes != (d.action == MergeAction.deleteRemote)) continue;
       switch (d.action) {
         case MergeAction.upload:
-          final saved = await remote.upsert(
-            'training_folders',
-            _folderRow(uid, l!),
-          );
+          final saved = await _upsertFolder(_folderRow(uid, l!));
           await (_db.update(
             _db.localTrainingFolders,
           )..where((t) => t.id.equals(id))).write(
@@ -85,7 +140,11 @@ class TrainingFolderSync {
               .insertOnConflictUpdate(
                 LocalTrainingFoldersCompanion.insert(
                   id: id,
-                  name: (r!['name'] as String?) ?? '',
+                  // Remote without the column: keep the local nesting.
+                  parentId: r!.containsKey('parent_id')
+                      ? Value(r['parent_id'] as String?)
+                      : const Value.absent(),
+                  name: (r['name'] as String?) ?? '',
                   notes: Value(r['notes'] as String?),
                   origin: Value((r['origin'] as String?) ?? 'own'),
                   importedFrom: Value(r['imported_from'] as String?),

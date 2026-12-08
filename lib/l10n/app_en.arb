@@ -722,5 +722,82 @@
         "type": "int"
       }
     }
-  }
+  },
+  "folderNewSub": "New subfolder",
+  "folderRenameTitle": "Rename folder",
+  "folderMove": "Move folder …",
+  "folderMoveTitle": "Move folder to",
+  "folderMoveTop": "Top level",
+  "folderMovedDone": "Folder moved",
+  "folderDeleteNonEmpty": "“{name}” contains {blocks, plural, =0{no blocks} =1{1 block} other{{blocks} blocks}} and {subs, plural, =0{no subfolders} =1{1 subfolder} other{{subs} subfolders}} ({total, plural, =0{0 blocks} =1{1 block} other{{total} blocks}} in total). What should happen to them? Catalog, favourites and progress stay.",
+  "@folderDeleteNonEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "blocks": {
+        "type": "int"
+      },
+      "subs": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "folderDeleteAll": "Delete everything",
+  "folderDeleteMoveToParent": "Move contents to “{parent}”",
+  "@folderDeleteMoveToParent": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "folderDeleteMoveTo": "Move contents to …",
+  "folderDeleteMoveUp": "Move subfolders to top level",
+  "folderDeleteTargetTitle": "Move blocks to",
+  "folderDeletedDone": "Folder deleted",
+  "folderDeletedMoved": "Folder deleted, contents moved",
+  "folderNoTarget": "There is no other folder. Create a target folder first.",
+  "folderSubfolders": "Subfolders",
+  "folderFromSubfolders": "From subfolders",
+  "folderBlocksHere": "In this folder",
+  "folderOpenGroup": "Open folder",
+  "foldersViewFolders": "Folders",
+  "foldersViewAll": "All blocks",
+  "foldersAllEmpty": "No blocks in your folders yet.",
+  "folderCountTotal": "{own, plural, =0{No blocks} =1{1 block} other{{own} blocks}} · {total} in total",
+  "@folderCountTotal": {
+    "placeholders": {
+      "own": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "folderSubfolderCount": "{count, plural, =1{1 subfolder} other{{count} subfolders}}",
+  "@folderSubfolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blockMoveUp": "Move up",
+  "blockMoveDown": "Move down",
+  "blockMoveToFolder": "Move to another folder …",
+  "blockMoveTitle": "Move block to",
+  "blockMovedTo": "Moved to “{name}”",
+  "@blockMovedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockReorderHint": "Drag the handle or press and hold a block to reorder."
 }

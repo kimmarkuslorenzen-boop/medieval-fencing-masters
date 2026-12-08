@@ -104,7 +104,7 @@ Future<String?> pickTargetFolder(BuildContext context, WidgetRef ref) async {
               ListTile(
                 key: Key('picker-folder-${f.folder.id}'),
                 leading: const Icon(Icons.folder_outlined),
-                title: Text(f.folder.name),
+                title: Text(f.path),
                 subtitle: Text(l10n.folderBlockCount(f.blockCount)),
                 onTap: () => Navigator.pop(ctx, f.folder.id),
               ),

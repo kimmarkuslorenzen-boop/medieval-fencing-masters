@@ -1133,4 +1133,140 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get folderNewSub => 'Neuer Unterordner';
+
+  @override
+  String get folderRenameTitle => 'Ordner umbenennen';
+
+  @override
+  String get folderMove => 'Ordner verschieben …';
+
+  @override
+  String get folderMoveTitle => 'Ordner verschieben nach';
+
+  @override
+  String get folderMoveTop => 'Oberste Ebene';
+
+  @override
+  String get folderMovedDone => 'Ordner verschoben';
+
+  @override
+  String folderDeleteNonEmpty(String name, int blocks, int subs, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      blocks,
+      locale: localeName,
+      other: '$blocks Blöcke',
+      one: '1 Block',
+      zero: 'keine Blöcke',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      subs,
+      locale: localeName,
+      other: '$subs Unterordner',
+      one: '1 Unterordner',
+      zero: 'keine Unterordner',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total Blöcke',
+      one: '1 Block',
+      zero: '0 Blöcke',
+    );
+    return '„$name“ enthält $_temp0 und $_temp1 (zusammen $_temp2). Was soll damit passieren? Katalog, Favoriten und Fortschritt bleiben.';
+  }
+
+  @override
+  String get folderDeleteAll => 'Alles löschen';
+
+  @override
+  String folderDeleteMoveToParent(String parent) {
+    return 'Inhalt nach „$parent“ verschieben';
+  }
+
+  @override
+  String get folderDeleteMoveTo => 'Inhalt verschieben nach …';
+
+  @override
+  String get folderDeleteMoveUp => 'Unterordner nach oben holen';
+
+  @override
+  String get folderDeleteTargetTitle => 'Blöcke verschieben nach';
+
+  @override
+  String get folderDeletedDone => 'Ordner gelöscht';
+
+  @override
+  String get folderDeletedMoved => 'Ordner gelöscht, Inhalt verschoben';
+
+  @override
+  String get folderNoTarget =>
+      'Kein anderer Ordner vorhanden. Lege zuerst einen Zielordner an.';
+
+  @override
+  String get folderSubfolders => 'Unterordner';
+
+  @override
+  String get folderFromSubfolders => 'Aus Unterordnern';
+
+  @override
+  String get folderBlocksHere => 'In diesem Ordner';
+
+  @override
+  String get folderOpenGroup => 'Ordner öffnen';
+
+  @override
+  String get foldersViewFolders => 'Ordner';
+
+  @override
+  String get foldersViewAll => 'Alle Blöcke';
+
+  @override
+  String get foldersAllEmpty => 'Noch keine Blöcke in deinen Ordnern.';
+
+  @override
+  String folderCountTotal(int own, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      own,
+      locale: localeName,
+      other: '$own Blöcke',
+      one: '1 Block',
+      zero: 'Keine Blöcke',
+    );
+    return '$_temp0 · $total insgesamt';
+  }
+
+  @override
+  String folderSubfolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterordner',
+      one: '1 Unterordner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blockMoveUp => 'Nach oben';
+
+  @override
+  String get blockMoveDown => 'Nach unten';
+
+  @override
+  String get blockMoveToFolder => 'In anderen Ordner verschieben …';
+
+  @override
+  String get blockMoveTitle => 'Block verschieben nach';
+
+  @override
+  String blockMovedTo(String name) {
+    return 'Verschoben nach „$name“';
+  }
+
+  @override
+  String get blockReorderHint =>
+      'Zum Sortieren am Griff ziehen oder den Block lange gedrückt halten.';
 }

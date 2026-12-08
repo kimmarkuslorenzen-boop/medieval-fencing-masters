@@ -61,3 +61,10 @@ final exportSelectionProvider =
     NotifierProvider<ExportSelectionController, ExportSelectionState>(
       ExportSelectionController.new,
     );
+
+/// Every folder with blocks (tree order, full paths) for "Alle Blöcke".
+final trainingAllBlocksProvider = StreamProvider<List<NestedFolderBlocks>>((
+  ref,
+) {
+  return ref.watch(trainingRepositoryProvider).watchAllBlocksGrouped();
+});

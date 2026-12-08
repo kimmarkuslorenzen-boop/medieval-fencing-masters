@@ -306,6 +306,199 @@ void main() {
     await cleanup(tester);
   });
 
+  Future<Map<String, String>> nestedTree() async {
+    final root = await repo.createFolder('Prüfung');
+    final lang = await repo.createFolder('Langes Schwert', parentId: root.id);
+    await repo.addTechniqueBlocks(root.id, [
+      (await repo.snapshotForTechnique('t1'))!,
+    ]);
+    await repo.addTechniqueBlocks(lang.id, [
+      (await repo.snapshotForTechnique('t2'))!,
+      (await repo.snapshotForTechnique('t3'))!,
+    ]);
+    return {'root': root.id, 'lang': lang.id};
+  }
+
+  testWidgets('overview: subfolders are indented with aggregate counts, '
+      '"Alle Blöcke" groups blocks by folder path', (tester) async {
+    final t = await nestedTree();
+    await pumpApp(tester, '/training');
+    expect(find.byKey(Key('folder-${t['root']}')), findsOneWidget);
+    expect(find.byKey(Key('folder-${t['lang']}')), findsOneWidget);
+    expect(find.textContaining('3 insgesamt'), findsOneWidget);
+    expect(find.text('1 Unterordner'), findsOneWidget);
+    await tester.tap(find.text('Alle Blöcke'));
+    await settle(tester);
+    expect(find.byKey(Key('group-${t['root']}')), findsOneWidget);
+    expect(find.text('Prüfung › Langes Schwert'), findsOneWidget);
+    expect(find.text('Krumphau'), findsOneWidget);
+    expect(find.text('Unterhau'), findsOneWidget);
+    expect(find.byKey(Key('folder-${t['root']}')), findsNothing);
+    await cleanup(tester);
+  });
+
+  testWidgets('parent folder shows subfolders and their blocks grouped', (
+    tester,
+  ) async {
+    final t = await nestedTree();
+    await pumpApp(tester, '/training/folders/${t['root']}');
+    expect(find.byKey(Key('subfolder-${t['lang']}')), findsOneWidget);
+    expect(find.text('Aus Unterordnern'), findsOneWidget);
+    expect(find.byKey(Key('nested-group-${t['lang']}')), findsOneWidget);
+    expect(find.text('Krumphau'), findsOneWidget);
+    expect(find.text('Unterhau'), findsOneWidget);
+    expect(find.text('Zornhau'), findsOneWidget); // own block, reorderable
+    // Tapping a nested block opens it; the subfolder opens its own page
+    // with the parent path in the title.
+    await tester.tap(find.byKey(Key('subfolder-${t['lang']}')));
+    await settle(tester);
+    expect(find.byKey(const Key('folder-parent-path')), findsOneWidget);
+    expect(find.text('Prüfung'), findsOneWidget);
+    expect(find.text('Krumphau'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('folder-back')));
+    await settle(tester);
+    expect(find.byKey(Key('subfolder-${t['lang']}')), findsOneWidget);
+    await cleanup(tester);
+  });
+
+  testWidgets('blocks reorder by drag handle and by the block menu', (
+    tester,
+  ) async {
+    final f = await repo.createFolder('Montag');
+    final ids = await repo.addTechniqueBlocks(f.id, [
+      (await repo.snapshotForTechnique('t1'))!,
+      (await repo.snapshotForTechnique('t2'))!,
+      (await repo.snapshotForTechnique('t3'))!,
+    ]);
+    Future<List<String>> order() async => [
+      for (final b in await repo.listBlocks(f.id)) b.block.id,
+    ];
+    await pumpApp(tester, '/training/folders/${f.id}');
+
+    // Drag the first block's handle below the third.
+    final handle = find.descendant(
+      of: find.byKey(Key('block-${ids[0]}')),
+      matching: find.byIcon(Icons.drag_handle),
+    );
+    final g = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump(const Duration(milliseconds: 100));
+    await g.moveBy(const Offset(0, 40));
+    await tester.pump();
+    await g.moveBy(const Offset(0, 520));
+    await tester.pump();
+    await g.up();
+    await settle(tester);
+    expect(await order(), [ids[1], ids[2], ids[0]]);
+
+    // Block menu: move up.
+    await tester.tap(find.byKey(Key('block-menu-${ids[0]}')));
+    await settle(tester);
+    await tester.tap(find.byKey(Key('block-up-${ids[0]}')));
+    await settle(tester);
+    expect(await order(), [ids[1], ids[0], ids[2]]);
+    await cleanup(tester);
+  });
+
+  testWidgets('rename a folder from the list menu and from the detail page', (
+    tester,
+  ) async {
+    final f = await repo.createFolder('Montag');
+    await pumpApp(tester, '/training');
+    await tester.tap(find.byKey(Key('folder-menu-${f.id}')));
+    await settle(tester);
+    await tester.tap(find.byKey(Key('folder-rename-${f.id}')));
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('folder-name-field')),
+      'Dienstag',
+    );
+    await tester.tap(find.byKey(const Key('folder-name-save')));
+    await settle(tester);
+    expect((await repo.getFolder(f.id))!.name, 'Dienstag');
+    expect(find.text('Dienstag'), findsOneWidget);
+
+    await tester.tap(find.byKey(Key('folder-${f.id}')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('folder-rename')));
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('folder-name-field')),
+      'Freitag',
+    );
+    await tester.tap(find.byKey(const Key('folder-name-save')));
+    await settle(tester);
+    expect((await repo.getFolder(f.id))!.name, 'Freitag');
+    await cleanup(tester);
+  });
+
+  testWidgets('delete a folder with content: move it to the parent or '
+      'delete everything', (tester) async {
+    final t = await nestedTree();
+    await pumpApp(tester, '/training/folders/${t['lang']}');
+    await tester.tap(find.byKey(const Key('folder-delete')));
+    await settle(tester);
+    expect(find.byKey(const Key('folder-delete-dialog')), findsOneWidget);
+    expect(find.textContaining('2 Blöcke'), findsWidgets);
+    expect(find.text('Inhalt nach „Prüfung“ verschieben'), findsOneWidget);
+    expect(find.text('Alles löschen'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('folder-delete-move')));
+    await settle(tester);
+    expect(await repo.getFolder(t['lang']!), isNull);
+    expect((await repo.listBlocks(t['root']!)), hasLength(3));
+    // Back on the parent, the blocks are its own now.
+    expect(find.text('Krumphau'), findsOneWidget);
+    expect(find.text('Aus Unterordnern'), findsNothing);
+
+    // Delete everything on the (now childless) parent.
+    await tester.tap(find.byKey(const Key('folder-delete')));
+    await settle(tester);
+    expect(find.byKey(const Key('folder-delete-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('folder-delete-all')));
+    await settle(tester);
+    expect(await repo.listFolders(), isEmpty);
+    expect(find.textContaining('Noch keine Trainingsordner'), findsOneWidget);
+    await cleanup(tester);
+  });
+
+  testWidgets('delete from the list: a top-level folder with blocks asks '
+      'for a target folder for the move option', (tester) async {
+    final t = await nestedTree();
+    final other = await repo.createFolder('Archiv');
+    await pumpApp(tester, '/training');
+    await tester.tap(find.byKey(Key('folder-menu-${t['root']}')));
+    await settle(tester);
+    await tester.tap(find.byKey(Key('folder-delete-${t['root']}')));
+    await settle(tester);
+    expect(find.text('Inhalt verschieben nach …'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('folder-delete-move')));
+    await settle(tester);
+    // The deleted folder's tree is not offered as a target.
+    expect(find.byKey(Key('target-folder-${t['lang']}')), findsNothing);
+    await tester.tap(find.byKey(Key('target-folder-${other.id}')));
+    await settle(tester);
+    expect(await repo.getFolder(t['root']!), isNull);
+    expect(await repo.listBlocks(other.id), hasLength(1));
+    expect((await repo.getFolder(t['lang']!))!.parentId, isNull);
+    await cleanup(tester);
+  });
+
+  testWidgets('empty folder: plain confirm; cancel keeps it', (tester) async {
+    final f = await repo.createFolder('Leer');
+    await pumpApp(tester, '/training/folders/${f.id}');
+    await tester.tap(find.byKey(const Key('folder-delete')));
+    await settle(tester);
+    expect(find.byKey(const Key('folder-delete-all')), findsNothing);
+    await tester.tap(find.text('Abbrechen'));
+    await settle(tester);
+    expect(await repo.getFolder(f.id), isNotNull);
+    await tester.tap(find.byKey(const Key('folder-delete')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('confirm-ok')));
+    await settle(tester);
+    expect(await repo.getFolder(f.id), isNull);
+    await cleanup(tester);
+  });
+
   testWidgets('an unknown .json is rejected clearly', (tester) async {
     await pumpApp(tester, '/launcher');
     await tester.tap(find.byKey(const Key('open-bad-file')));

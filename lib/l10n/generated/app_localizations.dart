@@ -1898,6 +1898,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Add 1 page} other{Add {count} pages}}'**
   String chapterAddPassagesConfirm(int count);
+
+  /// No description provided for @folderNewSub.
+  ///
+  /// In en, this message translates to:
+  /// **'New subfolder'**
+  String get folderNewSub;
+
+  /// No description provided for @folderRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get folderRenameTitle;
+
+  /// No description provided for @folderMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move folder …'**
+  String get folderMove;
+
+  /// No description provided for @folderMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move folder to'**
+  String get folderMoveTitle;
+
+  /// No description provided for @folderMoveTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top level'**
+  String get folderMoveTop;
+
+  /// No description provided for @folderMovedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder moved'**
+  String get folderMovedDone;
+
+  /// No description provided for @folderDeleteNonEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” contains {blocks, plural, =0{no blocks} =1{1 block} other{{blocks} blocks}} and {subs, plural, =0{no subfolders} =1{1 subfolder} other{{subs} subfolders}} ({total, plural, =0{0 blocks} =1{1 block} other{{total} blocks}} in total). What should happen to them? Catalog, favourites and progress stay.'**
+  String folderDeleteNonEmpty(String name, int blocks, int subs, int total);
+
+  /// No description provided for @folderDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get folderDeleteAll;
+
+  /// No description provided for @folderDeleteMoveToParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Move contents to “{parent}”'**
+  String folderDeleteMoveToParent(String parent);
+
+  /// No description provided for @folderDeleteMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move contents to …'**
+  String get folderDeleteMoveTo;
+
+  /// No description provided for @folderDeleteMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move subfolders to top level'**
+  String get folderDeleteMoveUp;
+
+  /// No description provided for @folderDeleteTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move blocks to'**
+  String get folderDeleteTargetTitle;
+
+  /// No description provided for @folderDeletedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder deleted'**
+  String get folderDeletedDone;
+
+  /// No description provided for @folderDeletedMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder deleted, contents moved'**
+  String get folderDeletedMoved;
+
+  /// No description provided for @folderNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no other folder. Create a target folder first.'**
+  String get folderNoTarget;
+
+  /// No description provided for @folderSubfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolders'**
+  String get folderSubfolders;
+
+  /// No description provided for @folderFromSubfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'From subfolders'**
+  String get folderFromSubfolders;
+
+  /// No description provided for @folderBlocksHere.
+  ///
+  /// In en, this message translates to:
+  /// **'In this folder'**
+  String get folderBlocksHere;
+
+  /// No description provided for @folderOpenGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder'**
+  String get folderOpenGroup;
+
+  /// No description provided for @foldersViewFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get foldersViewFolders;
+
+  /// No description provided for @foldersViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All blocks'**
+  String get foldersViewAll;
+
+  /// No description provided for @foldersAllEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocks in your folders yet.'**
+  String get foldersAllEmpty;
+
+  /// No description provided for @folderCountTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{own, plural, =0{No blocks} =1{1 block} other{{own} blocks}} · {total} in total'**
+  String folderCountTotal(int own, int total);
+
+  /// No description provided for @folderSubfolderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subfolder} other{{count} subfolders}}'**
+  String folderSubfolderCount(int count);
+
+  /// No description provided for @blockMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get blockMoveUp;
+
+  /// No description provided for @blockMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get blockMoveDown;
+
+  /// No description provided for @blockMoveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another folder …'**
+  String get blockMoveToFolder;
+
+  /// No description provided for @blockMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move block to'**
+  String get blockMoveTitle;
+
+  /// No description provided for @blockMovedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to “{name}”'**
+  String blockMovedTo(String name);
+
+  /// No description provided for @blockReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the handle or press and hold a block to reorder.'**
+  String get blockReorderHint;
 }
 
 class _AppLocalizationsDelegate

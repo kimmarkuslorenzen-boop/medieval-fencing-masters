@@ -441,5 +441,82 @@
   "blockOpenPage": "Seite im Reader öffnen",
   "blockPassageMissing": "Diese Seite ist nicht im lokalen Katalog. Gespeichert sind nur Name, Quelle und Lizenz.",
   "chapterAddPassagesTitle": "Seiten aus „{title}“",
-  "chapterAddPassagesConfirm": "{count, plural, =1{1 Seite hinzufügen} other{{count} Seiten hinzufügen}}"
+  "chapterAddPassagesConfirm": "{count, plural, =1{1 Seite hinzufügen} other{{count} Seiten hinzufügen}}",
+  "folderNewSub": "Neuer Unterordner",
+  "folderRenameTitle": "Ordner umbenennen",
+  "folderMove": "Ordner verschieben …",
+  "folderMoveTitle": "Ordner verschieben nach",
+  "folderMoveTop": "Oberste Ebene",
+  "folderMovedDone": "Ordner verschoben",
+  "folderDeleteNonEmpty": "„{name}“ enthält {blocks, plural, =0{keine Blöcke} =1{1 Block} other{{blocks} Blöcke}} und {subs, plural, =0{keine Unterordner} =1{1 Unterordner} other{{subs} Unterordner}} (zusammen {total, plural, =0{0 Blöcke} =1{1 Block} other{{total} Blöcke}}). Was soll damit passieren? Katalog, Favoriten und Fortschritt bleiben.",
+  "@folderDeleteNonEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "blocks": {
+        "type": "int"
+      },
+      "subs": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "folderDeleteAll": "Alles löschen",
+  "folderDeleteMoveToParent": "Inhalt nach „{parent}“ verschieben",
+  "@folderDeleteMoveToParent": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "folderDeleteMoveTo": "Inhalt verschieben nach …",
+  "folderDeleteMoveUp": "Unterordner nach oben holen",
+  "folderDeleteTargetTitle": "Blöcke verschieben nach",
+  "folderDeletedDone": "Ordner gelöscht",
+  "folderDeletedMoved": "Ordner gelöscht, Inhalt verschoben",
+  "folderNoTarget": "Kein anderer Ordner vorhanden. Lege zuerst einen Zielordner an.",
+  "folderSubfolders": "Unterordner",
+  "folderFromSubfolders": "Aus Unterordnern",
+  "folderBlocksHere": "In diesem Ordner",
+  "folderOpenGroup": "Ordner öffnen",
+  "foldersViewFolders": "Ordner",
+  "foldersViewAll": "Alle Blöcke",
+  "foldersAllEmpty": "Noch keine Blöcke in deinen Ordnern.",
+  "folderCountTotal": "{own, plural, =0{Keine Blöcke} =1{1 Block} other{{own} Blöcke}} · {total} insgesamt",
+  "@folderCountTotal": {
+    "placeholders": {
+      "own": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "folderSubfolderCount": "{count, plural, =1{1 Unterordner} other{{count} Unterordner}}",
+  "@folderSubfolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blockMoveUp": "Nach oben",
+  "blockMoveDown": "Nach unten",
+  "blockMoveToFolder": "In anderen Ordner verschieben …",
+  "blockMoveTitle": "Block verschieben nach",
+  "blockMovedTo": "Verschoben nach „{name}“",
+  "@blockMovedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockReorderHint": "Zum Sortieren am Griff ziehen oder den Block lange gedrückt halten."
 }

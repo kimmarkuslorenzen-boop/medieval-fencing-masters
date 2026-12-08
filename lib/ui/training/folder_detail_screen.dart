@@ -8,7 +8,7 @@ import 'package:hema_app/data/training/training_transfer.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/providers/training_providers.dart';
-import 'package:hema_app/ui/training/add_to_folder.dart';
+import 'package:hema_app/ui/training/folder_actions.dart';
 import 'package:hema_app/ui/training/training_transfer_ui.dart';
 import 'package:hema_app/ui/training/training_widgets.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
@@ -42,6 +42,11 @@ class FolderDetailScreen extends ConsumerWidget {
         false;
   }
 
+  /// Where "back" and a finished delete lead: the parent folder, else the
+  /// overview.
+  static String _upTarget(TrainingFolder f) =>
+      f.parentId == null ? '/training' : '/training/folders/${f.parentId}';
+
   void _sync(WidgetRef ref) =>
       ref.read(trainingSyncControllerProvider.notifier).sync();
 
@@ -67,25 +72,17 @@ class FolderDetailScreen extends ConsumerWidget {
           action == 'sort-name' ? BlockSort.name : BlockSort.master,
         );
         _sync(ref);
+      case 'sub':
+        final id = await newSubfolderFlow(context, ref, folderId);
+        if (id != null) router.go('/training/folders/$id');
+      case 'move':
+        await moveFolderFlow(context, ref, d.folder);
       case 'rename':
-        final name = await askFolderName(
-          context,
-          initial: d.folder.name,
-          title: l10n.folderRename,
-        );
-        if (name == null) return;
-        await repo.renameFolder(folderId, name);
-        _sync(ref);
+        await renameFolderFlow(context, ref, d.folder);
       case 'delete':
-        final ok = await _confirm(
-          context,
-          l10n.folderDelete,
-          l10n.folderDeleteConfirm(d.folder.name),
-        );
-        if (!ok) return;
-        await repo.deleteFolder(folderId);
-        _sync(ref);
-        router.go('/training');
+        if (await deleteFolderFlow(context, ref, d.folder)) {
+          router.go(_upTarget(d.folder));
+        }
     }
   }
 
@@ -129,7 +126,23 @@ class FolderDetailScreen extends ConsumerWidget {
         final imported = d.isImported;
         return Scaffold(
           appBar: AppBar(
-            title: Text(d.folder.name),
+            leading: BackButton(
+              key: const Key('folder-back'),
+              onPressed: () => context.go(_upTarget(d.folder)),
+            ),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (d.pathLabel.contains(' › '))
+                  Text(
+                    d.pathLabel.substring(0, d.pathLabel.lastIndexOf(' › ')),
+                    key: const Key('folder-parent-path'),
+                    style: Theme.of(context).textTheme.labelSmall,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                Text(d.folder.name, overflow: TextOverflow.ellipsis),
+              ],
+            ),
             actions: [
               IconButton(
                 key: const Key('folder-share'),
@@ -150,6 +163,18 @@ class FolderDetailScreen extends ConsumerWidget {
                   final c = ref.read(exportSelectionProvider.notifier);
                   selection.active ? c.clear() : c.start();
                 },
+              ),
+              IconButton(
+                key: const Key('folder-rename'),
+                tooltip: l10n.folderRename,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => _menu(context, ref, d, 'rename'),
+              ),
+              IconButton(
+                key: const Key('folder-delete'),
+                tooltip: l10n.folderDelete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _menu(context, ref, d, 'delete'),
               ),
               if (!imported)
                 PopupMenuButton<String>(
@@ -172,7 +197,18 @@ class FolderDetailScreen extends ConsumerWidget {
                       child: Text('${l10n.sortOnce}: ${l10n.sortByMaster}'),
                     ),
                     PopupMenuItem(
+                      value: 'sub',
+                      key: const Key('menu-new-subfolder'),
+                      child: Text(l10n.folderNewSub),
+                    ),
+                    PopupMenuItem(
+                      value: 'move',
+                      key: const Key('menu-move-folder'),
+                      child: Text(l10n.folderMove),
+                    ),
+                    PopupMenuItem(
                       value: 'rename',
+                      key: const Key('menu-rename-folder'),
                       child: Text(l10n.folderRename),
                     ),
                     PopupMenuItem(
@@ -201,7 +237,8 @@ class FolderDetailScreen extends ConsumerWidget {
                   onAdopt: () => _adopt(context, ref),
                 ),
               Expanded(
-                child: d.blocks.isEmpty
+                child:
+                    d.blocks.isEmpty && d.subfolders.isEmpty && d.nested.isEmpty
                     ? EmptyState(
                         message: l10n.folderEmptyBlocks,
                         icon: Icons.inventory_2_outlined,
@@ -301,6 +338,14 @@ class _BlockList extends ConsumerWidget {
       selecting: selection.active,
       selected: selection.selection.blockIds.contains(b.block.id),
       reorderable: !readOnly,
+      isLast: i == detail.blocks.length - 1,
+      onMoveBy: (delta) async {
+        await ref
+            .read(trainingRepositoryProvider)
+            .moveBlockBy(b.block.id, delta);
+        ref.read(trainingSyncControllerProvider.notifier).sync();
+      },
+      onMoveToFolder: () => moveBlockFlow(context, ref, b.block.id, folderId),
       onTap: selection.active
           ? () => ref
                 .read(exportSelectionProvider.notifier)
@@ -308,15 +353,24 @@ class _BlockList extends ConsumerWidget {
           : () =>
                 context.go('/training/folders/$folderId/blocks/${b.block.id}'),
     );
+    final header = _SubfolderSection(detail: detail, readOnly: readOnly);
+    final footer = _NestedSection(detail: detail, selection: selection);
     if (readOnly) {
       return ListView(
+        key: const Key('block-list'),
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
-        children: [for (final (i, b) in detail.blocks.indexed) tile(i, b)],
+        children: [
+          header,
+          for (final (i, b) in detail.blocks.indexed) tile(i, b),
+          footer,
+        ],
       );
     }
     return ReorderableListView(
       key: const Key('block-list'),
       buildDefaultDragHandles: false,
+      header: header,
+      footer: footer,
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
       onReorderItem: (oldIndex, newIndex) async {
         final ids = [for (final b in detail.blocks) b.block.id];
@@ -339,7 +393,14 @@ class _BlockTile extends StatelessWidget {
     required this.selected,
     required this.reorderable,
     required this.onTap,
+    this.isLast = false,
+    this.onMoveBy,
+    this.onMoveToFolder,
   });
+
+  final bool isLast;
+  final void Function(int delta)? onMoveBy;
+  final VoidCallback? onMoveToFolder;
 
   final int index;
   final BlockWithImages block;
@@ -355,8 +416,8 @@ class _BlockTile extends StatelessWidget {
     final theme = Theme.of(context);
     final note = block.block.note?.trim();
     final p = progress;
-    return Card(
-      key: Key('block-${block.block.id}'),
+    final card = Card(
+      key: reorderable ? null : Key('block-${block.block.id}'),
       color: block.isPlaceholder
           ? theme.colorScheme.errorContainer.withValues(alpha: 0.35)
           : null,
@@ -457,6 +518,41 @@ class _BlockTile extends StatelessWidget {
                   ],
                 ),
               ),
+              if (reorderable && !selecting)
+                PopupMenuButton<String>(
+                  key: Key('block-menu-${block.block.id}'),
+                  padding: EdgeInsets.zero,
+                  tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                  onSelected: (a) {
+                    switch (a) {
+                      case 'up':
+                        onMoveBy?.call(-1);
+                      case 'down':
+                        onMoveBy?.call(1);
+                      case 'move':
+                        onMoveToFolder?.call();
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    if (index > 0)
+                      PopupMenuItem(
+                        value: 'up',
+                        key: Key('block-up-${block.block.id}'),
+                        child: Text(l10n.blockMoveUp),
+                      ),
+                    if (!isLast)
+                      PopupMenuItem(
+                        value: 'down',
+                        key: Key('block-down-${block.block.id}'),
+                        child: Text(l10n.blockMoveDown),
+                      ),
+                    PopupMenuItem(
+                      value: 'move',
+                      key: Key('block-move-${block.block.id}'),
+                      child: Text(l10n.blockMoveToFolder),
+                    ),
+                  ],
+                ),
               if (reorderable)
                 ReorderableDragStartListener(
                   index: index,
@@ -472,6 +568,158 @@ class _BlockTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!reorderable) return card;
+    // Press and hold anywhere on the block also starts the drag.
+    return ReorderableDelayedDragStartListener(
+      key: Key('block-${block.block.id}'),
+      index: index,
+      child: card,
+    );
+  }
+}
+
+/// Subfolders of the shown folder (above its own blocks).
+class _SubfolderSection extends ConsumerWidget {
+  const _SubfolderSection({required this.detail, required this.readOnly});
+
+  final FolderDetail detail;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final subs = detail.subfolders;
+    if (subs.isEmpty && detail.blocks.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('subfolder-section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (subs.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+            child: Text(
+              l10n.folderSubfolders,
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
+          for (final f in subs)
+            Card(
+              margin: const EdgeInsets.only(bottom: 6),
+              child: ListTile(
+                key: Key('subfolder-${f.folder.id}'),
+                leading: Icon(
+                  f.isImported
+                      ? Icons.folder_shared_outlined
+                      : Icons.folder_outlined,
+                ),
+                title: Text(f.folder.name),
+                subtitle: Text(
+                  f.subfolderCount == 0
+                      ? l10n.folderBlockCount(f.blockCount)
+                      : '${l10n.folderCountTotal(f.blockCount, f.totalBlockCount)}'
+                            ' · ${l10n.folderSubfolderCount(f.subfolderCount)}',
+                ),
+                trailing: FolderMenuButton(folder: f.folder),
+                onTap: () => context.go('/training/folders/${f.folder.id}'),
+              ),
+            ),
+        ],
+        if (!detail.isImported)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('subfolder-new'),
+              onPressed: () async {
+                final router = GoRouter.of(context);
+                final id = await newSubfolderFlow(
+                  context,
+                  ref,
+                  detail.folder.id,
+                );
+                if (id != null) router.go('/training/folders/$id');
+              },
+              icon: const Icon(Icons.create_new_folder_outlined),
+              label: Text(l10n.folderNewSub),
+            ),
+          ),
+        if (detail.blocks.isEmpty && !readOnly)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+            child: Text(
+              l10n.folderEmptyBlocks,
+              style: theme.textTheme.bodyMedium,
+            ),
+          )
+        else if (subs.isNotEmpty && detail.blocks.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
+            child: Text(
+              l10n.folderBlocksHere,
+              style: theme.textTheme.titleSmall,
+            ),
+          )
+        else if (detail.blocks.length > 1 && !readOnly)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+            child: Text(
+              l10n.blockReorderHint,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// "Aus Unterordnern": blocks of all descendants, grouped by subfolder.
+class _NestedSection extends ConsumerWidget {
+  const _NestedSection({required this.detail, required this.selection});
+
+  final FolderDetail detail;
+  final ExportSelectionState selection;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    if (detail.nested.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('nested-section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 16),
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+          child: Text(
+            l10n.folderFromSubfolders,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        for (final g in detail.nested) ...[
+          FolderGroupHeader(
+            key: Key('nested-group-${g.folder.id}'),
+            path: g.path,
+            count: g.blocks.length,
+            onTap: () => context.go('/training/folders/${g.folder.id}'),
+          ),
+          for (final b in g.blocks)
+            BlockSummaryTile(
+              key: Key('nested-block-${b.block.id}'),
+              block: b,
+              selecting: selection.active,
+              selected: selection.selection.blockIds.contains(b.block.id),
+              onTap: selection.active
+                  ? () => ref
+                        .read(exportSelectionProvider.notifier)
+                        .toggle(blockId: b.block.id)
+                  : () => context.go(
+                      '/training/folders/${g.folder.id}/blocks/${b.block.id}',
+                    ),
+            ),
+        ],
+      ],
     );
   }
 }

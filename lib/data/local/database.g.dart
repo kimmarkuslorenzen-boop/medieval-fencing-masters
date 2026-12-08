@@ -18810,6 +18810,17 @@ class $LocalTrainingFoldersTable extends LocalTrainingFolders
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -18936,6 +18947,7 @@ class $LocalTrainingFoldersTable extends LocalTrainingFolders
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    parentId,
     name,
     notes,
     origin,
@@ -18964,6 +18976,12 @@ class $LocalTrainingFoldersTable extends LocalTrainingFolders
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
     }
     if (data.containsKey('name')) {
       context.handle(
@@ -19062,6 +19080,10 @@ class $LocalTrainingFoldersTable extends LocalTrainingFolders
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_id'],
+      ),
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
@@ -19117,6 +19139,10 @@ class $LocalTrainingFoldersTable extends LocalTrainingFolders
 
 class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
   final String id;
+
+  /// Parent folder (nesting); null = top level. No FK: a synced child may
+  /// arrive before its parent.
+  final String? parentId;
   final String name;
   final String? notes;
   final String origin;
@@ -19130,6 +19156,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
   final DateTime updatedAt;
   const TrainingFolder({
     required this.id,
+    this.parentId,
     required this.name,
     this.notes,
     required this.origin,
@@ -19146,6 +19173,9 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
@@ -19173,6 +19203,9 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
   LocalTrainingFoldersCompanion toCompanion(bool nullToAbsent) {
     return LocalTrainingFoldersCompanion(
       id: Value(id),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
       name: Value(name),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
@@ -19204,6 +19237,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrainingFolder(
       id: serializer.fromJson<String>(json['id']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
       name: serializer.fromJson<String>(json['name']),
       notes: serializer.fromJson<String?>(json['notes']),
       origin: serializer.fromJson<String>(json['origin']),
@@ -19224,6 +19258,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'parentId': serializer.toJson<String?>(parentId),
       'name': serializer.toJson<String>(name),
       'notes': serializer.toJson<String?>(notes),
       'origin': serializer.toJson<String>(origin),
@@ -19240,6 +19275,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
 
   TrainingFolder copyWith({
     String? id,
+    Value<String?> parentId = const Value.absent(),
     String? name,
     Value<String?> notes = const Value.absent(),
     String? origin,
@@ -19253,6 +19289,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
     DateTime? updatedAt,
   }) => TrainingFolder(
     id: id ?? this.id,
+    parentId: parentId.present ? parentId.value : this.parentId,
     name: name ?? this.name,
     notes: notes.present ? notes.value : this.notes,
     origin: origin ?? this.origin,
@@ -19268,6 +19305,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
   TrainingFolder copyWithCompanion(LocalTrainingFoldersCompanion data) {
     return TrainingFolder(
       id: data.id.present ? data.id.value : this.id,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
       name: data.name.present ? data.name.value : this.name,
       notes: data.notes.present ? data.notes.value : this.notes,
       origin: data.origin.present ? data.origin.value : this.origin,
@@ -19296,6 +19334,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
   String toString() {
     return (StringBuffer('TrainingFolder(')
           ..write('id: $id, ')
+          ..write('parentId: $parentId, ')
           ..write('name: $name, ')
           ..write('notes: $notes, ')
           ..write('origin: $origin, ')
@@ -19314,6 +19353,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
   @override
   int get hashCode => Object.hash(
     id,
+    parentId,
     name,
     notes,
     origin,
@@ -19331,6 +19371,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
       identical(this, other) ||
       (other is TrainingFolder &&
           other.id == this.id &&
+          other.parentId == this.parentId &&
           other.name == this.name &&
           other.notes == this.notes &&
           other.origin == this.origin &&
@@ -19346,6 +19387,7 @@ class TrainingFolder extends DataClass implements Insertable<TrainingFolder> {
 
 class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
   final Value<String> id;
+  final Value<String?> parentId;
   final Value<String> name;
   final Value<String?> notes;
   final Value<String> origin;
@@ -19360,6 +19402,7 @@ class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
   final Value<int> rowid;
   const LocalTrainingFoldersCompanion({
     this.id = const Value.absent(),
+    this.parentId = const Value.absent(),
     this.name = const Value.absent(),
     this.notes = const Value.absent(),
     this.origin = const Value.absent(),
@@ -19375,6 +19418,7 @@ class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
   });
   LocalTrainingFoldersCompanion.insert({
     required String id,
+    this.parentId = const Value.absent(),
     required String name,
     this.notes = const Value.absent(),
     this.origin = const Value.absent(),
@@ -19393,6 +19437,7 @@ class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
        updatedAt = Value(updatedAt);
   static Insertable<TrainingFolder> custom({
     Expression<String>? id,
+    Expression<String>? parentId,
     Expression<String>? name,
     Expression<String>? notes,
     Expression<String>? origin,
@@ -19408,6 +19453,7 @@ class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (parentId != null) 'parent_id': parentId,
       if (name != null) 'name': name,
       if (notes != null) 'notes': notes,
       if (origin != null) 'origin': origin,
@@ -19426,6 +19472,7 @@ class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
 
   LocalTrainingFoldersCompanion copyWith({
     Value<String>? id,
+    Value<String?>? parentId,
     Value<String>? name,
     Value<String?>? notes,
     Value<String>? origin,
@@ -19441,6 +19488,7 @@ class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
   }) {
     return LocalTrainingFoldersCompanion(
       id: id ?? this.id,
+      parentId: parentId ?? this.parentId,
       name: name ?? this.name,
       notes: notes ?? this.notes,
       origin: origin ?? this.origin,
@@ -19461,6 +19509,9 @@ class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -19505,6 +19556,7 @@ class LocalTrainingFoldersCompanion extends UpdateCompanion<TrainingFolder> {
   String toString() {
     return (StringBuffer('LocalTrainingFoldersCompanion(')
           ..write('id: $id, ')
+          ..write('parentId: $parentId, ')
           ..write('name: $name, ')
           ..write('notes: $notes, ')
           ..write('origin: $origin, ')
@@ -31717,6 +31769,7 @@ typedef $$LocalFavoritesTableProcessedTableManager =
 typedef $$LocalTrainingFoldersTableCreateCompanionBuilder =
     LocalTrainingFoldersCompanion Function({
       required String id,
+      Value<String?> parentId,
       required String name,
       Value<String?> notes,
       Value<String> origin,
@@ -31733,6 +31786,7 @@ typedef $$LocalTrainingFoldersTableCreateCompanionBuilder =
 typedef $$LocalTrainingFoldersTableUpdateCompanionBuilder =
     LocalTrainingFoldersCompanion Function({
       Value<String> id,
+      Value<String?> parentId,
       Value<String> name,
       Value<String?> notes,
       Value<String> origin,
@@ -31758,6 +31812,11 @@ class $$LocalTrainingFoldersTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentId => $composableBuilder(
+    column: $table.parentId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -31831,6 +31890,11 @@ class $$LocalTrainingFoldersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
@@ -31898,6 +31962,9 @@ class $$LocalTrainingFoldersTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
@@ -31987,6 +32054,7 @@ class $$LocalTrainingFoldersTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String> origin = const Value.absent(),
@@ -32001,6 +32069,7 @@ class $$LocalTrainingFoldersTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => LocalTrainingFoldersCompanion(
                 id: id,
+                parentId: parentId,
                 name: name,
                 notes: notes,
                 origin: origin,
@@ -32017,6 +32086,7 @@ class $$LocalTrainingFoldersTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String?> parentId = const Value.absent(),
                 required String name,
                 Value<String?> notes = const Value.absent(),
                 Value<String> origin = const Value.absent(),
@@ -32031,6 +32101,7 @@ class $$LocalTrainingFoldersTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => LocalTrainingFoldersCompanion.insert(
                 id: id,
+                parentId: parentId,
                 name: name,
                 notes: notes,
                 origin: origin,

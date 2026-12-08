@@ -53,7 +53,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -194,6 +194,16 @@ class HemaDatabase extends _$HemaDatabase {
         // upgrade -> the column already exists.
         if (!await _hasColumn('local_training_blocks', 'passage_id')) {
           await m.addColumn(localTrainingBlocks, localTrainingBlocks.passageId);
+        }
+      }
+      if (from < 12) {
+        // Nested training folders (additive). Created by step 10 of this
+        // same upgrade -> the column already exists.
+        if (!await _hasColumn('local_training_folders', 'parent_id')) {
+          await m.addColumn(
+            localTrainingFolders,
+            localTrainingFolders.parentId,
+          );
         }
       }
     },

@@ -143,3 +143,96 @@ class ImportedBadge extends StatelessWidget {
     );
   }
 }
+
+/// Compact, read-only row of a block shown outside its own folder (parent
+/// level, "Alle Blöcke"). Tap opens the block; in selection mode it
+/// toggles the export selection.
+class BlockSummaryTile extends StatelessWidget {
+  const BlockSummaryTile({
+    super.key,
+    required this.block,
+    required this.onTap,
+    this.selecting = false,
+    this.selected = false,
+  });
+
+  final BlockWithImages block;
+  final VoidCallback onTap;
+  final bool selecting;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 6),
+      color: block.isPlaceholder
+          ? theme.colorScheme.errorContainer.withValues(alpha: 0.35)
+          : null,
+      child: ListTile(
+        dense: true,
+        onTap: onTap,
+        leading: selecting
+            ? Checkbox(value: selected, onChanged: (_) => onTap())
+            : Icon(
+                block.isFree
+                    ? Icons.sticky_note_2_outlined
+                    : block.isPlaceholder
+                    ? Icons.help_outline
+                    : block.isPassage
+                    ? Icons.auto_stories_outlined
+                    : Icons.sports_martial_arts_outlined,
+                size: 20,
+              ),
+        title: Text(blockTitle(l10n, block)),
+        subtitle: BlockAttributionLine(block: block),
+      ),
+    );
+  }
+}
+
+/// Folder-path heading above a group of blocks (tap opens the folder).
+class FolderGroupHeader extends StatelessWidget {
+  const FolderGroupHeader({
+    super.key,
+    required this.path,
+    required this.count,
+    required this.onTap,
+  });
+
+  final String path;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+        child: Row(
+          children: [
+            Icon(
+              Icons.folder_outlined,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                path,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            Text('$count', style: theme.textTheme.labelMedium),
+            const Icon(Icons.chevron_right, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+}

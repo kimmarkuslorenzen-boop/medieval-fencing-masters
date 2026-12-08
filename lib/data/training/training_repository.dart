@@ -140,10 +140,31 @@ class TechniqueSnapshot {
 }
 
 class FolderSummary {
-  const FolderSummary({required this.folder, required this.blockCount});
+  const FolderSummary({
+    required this.folder,
+    required this.blockCount,
+    int? totalBlockCount,
+    this.subfolderCount = 0,
+    String? pathLabel,
+  }) : totalBlockCount = totalBlockCount ?? blockCount,
+       pathLabel = pathLabel ?? '';
 
   final TrainingFolder folder;
+
+  /// Blocks directly in this folder.
   final int blockCount;
+
+  /// Blocks in this folder and all its subfolders.
+  final int totalBlockCount;
+
+  /// Direct subfolders.
+  final int subfolderCount;
+
+  /// "Prüfung › Langes Schwert" (own name last); empty = [folder] name only.
+  final String pathLabel;
+
+  String get path => pathLabel.isEmpty ? folder.name : pathLabel;
+  String? get parentId => folder.parentId;
 
   bool get isImported => folder.origin == FolderOrigin.imported;
 }
@@ -161,11 +182,44 @@ class BlockWithImages {
   bool get isPassage => TechniqueOrigin.isPassage(block.techniqueOrigin);
 }
 
+/// The blocks of one descendant folder, shown at a parent level.
+class NestedFolderBlocks {
+  const NestedFolderBlocks({
+    required this.folder,
+    required this.path,
+    required this.blocks,
+    this.depth = 0,
+  });
+
+  final TrainingFolder folder;
+
+  /// Path relative to the shown parent ("Langes Schwert › Zornhau"), or
+  /// the full path in the overview.
+  final String path;
+  final List<BlockWithImages> blocks;
+  final int depth;
+}
+
 class FolderDetail {
-  const FolderDetail({required this.folder, required this.blocks});
+  const FolderDetail({
+    required this.folder,
+    required this.blocks,
+    this.subfolders = const [],
+    this.nested = const [],
+    this.pathLabel = '',
+  });
 
   final TrainingFolder folder;
   final List<BlockWithImages> blocks;
+
+  /// Direct subfolders, in list order.
+  final List<FolderSummary> subfolders;
+
+  /// Blocks of all descendants that have any, grouped by subfolder.
+  final List<NestedFolderBlocks> nested;
+
+  /// Full path of this folder ("Eltern › Ordner"); empty = top level.
+  final String pathLabel;
 
   bool get isImported => folder.origin == FolderOrigin.imported;
 }
@@ -204,17 +258,14 @@ class TrainingRepository {
   // ---------------------------------------------------------------- folders
 
   Stream<List<FolderSummary>> watchFolders() {
-    final folders = _db.select(_db.localTrainingFolders)
-      ..where((t) => t.pendingRemoteDelete.equals(false));
-    return folders.watch().asyncMap((rows) async {
-      final counts = await _blockCounts();
-      final list = [
-        for (final f in rows)
-          FolderSummary(folder: f, blockCount: counts[f.id] ?? 0),
-      ];
-      list.sort(compareFoldersForList);
-      return list;
-    });
+    // Block changes alter the counts, folder changes the tree.
+    return _db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: {_db.localTrainingFolders, _db.localTrainingBlocks},
+        )
+        .watch()
+        .asyncMap((_) => listFolders());
   }
 
   Future<List<FolderSummary>> listFolders() async {
@@ -222,12 +273,76 @@ class TrainingRepository {
       _db.localTrainingFolders,
     )..where((t) => t.pendingRemoteDelete.equals(false))).get();
     final counts = await _blockCounts();
+    return summarize(rows, counts);
+  }
+
+  /// Builds summaries (own/total counts, subfolder count, path label) from
+  /// the flat folder rows. Cycles (broken sync data) are cut, orphans
+  /// (parent unknown) count as top level.
+  static List<FolderSummary> summarize(
+    List<TrainingFolder> rows,
+    Map<String, int> counts,
+  ) {
+    final byId = {for (final f in rows) f.id: f};
+    String? parentOf(TrainingFolder f) =>
+        f.parentId != null && byId.containsKey(f.parentId) ? f.parentId : null;
+    final children = <String, List<TrainingFolder>>{};
+    for (final f in rows) {
+      final p = parentOf(f);
+      if (p != null) (children[p] ??= []).add(f);
+    }
+    int total(String id, Set<String> seen) {
+      if (!seen.add(id)) return 0;
+      var n = counts[id] ?? 0;
+      for (final c in children[id] ?? const <TrainingFolder>[]) {
+        n += total(c.id, seen);
+      }
+      return n;
+    }
+
+    String pathOf(TrainingFolder f) {
+      final names = <String>[f.name];
+      final seen = {f.id};
+      var p = parentOf(f);
+      while (p != null && seen.add(p)) {
+        names.insert(0, byId[p]!.name);
+        p = parentOf(byId[p]!);
+      }
+      return names.join(' › ');
+    }
+
     final list = [
       for (final f in rows)
-        FolderSummary(folder: f, blockCount: counts[f.id] ?? 0),
+        FolderSummary(
+          folder: f,
+          blockCount: counts[f.id] ?? 0,
+          totalBlockCount: total(f.id, {}),
+          subfolderCount: children[f.id]?.length ?? 0,
+          pathLabel: pathOf(f),
+        ),
     ];
     list.sort(compareFoldersForList);
     return list;
+  }
+
+  /// Ids of all folders below [id] (not [id] itself), cycle-safe.
+  Future<Set<String>> descendantFolderIds(String id) async {
+    final rows = await (_db.select(
+      _db.localTrainingFolders,
+    )..where((t) => t.pendingRemoteDelete.equals(false))).get();
+    final children = <String, List<String>>{};
+    for (final f in rows) {
+      final p = f.parentId;
+      if (p != null) (children[p] ??= []).add(f.id);
+    }
+    final out = <String>{};
+    final queue = [id];
+    while (queue.isNotEmpty) {
+      for (final c in children[queue.removeLast()] ?? const <String>[]) {
+        if (c != id && out.add(c)) queue.add(c);
+      }
+    }
+    return out;
   }
 
   /// Last used first, then newest, then name. Used by the list and picker.
@@ -273,15 +388,98 @@ class TrainingRepository {
         .asyncMap((_) async {
           final folder = await q.getSingleOrNull();
           if (folder == null) return null;
-          return FolderDetail(folder: folder, blocks: await listBlocks(id));
+          return _detail(folder);
         });
   }
 
   Future<FolderDetail?> getFolderDetail(String id) async {
     final folder = await getFolder(id);
     if (folder == null || folder.pendingRemoteDelete) return null;
-    return FolderDetail(folder: folder, blocks: await listBlocks(id));
+    return _detail(folder);
   }
+
+  Future<FolderDetail> _detail(TrainingFolder folder) async {
+    final all = await listFolders();
+    final self = all.firstWhereOrNull((f) => f.folder.id == folder.id);
+    final subs = all.where((f) => f.parentId == folder.id).toList();
+    final descendants = await descendantFolderIds(folder.id);
+    final nested = <NestedFolderBlocks>[];
+    // Depth-first in list order, so the groups follow the folder tree.
+    Future<void> walk(String parent, String prefix, int depth) async {
+      for (final c in all.where((f) => f.parentId == parent)) {
+        if (!descendants.contains(c.folder.id)) continue;
+        final path = prefix.isEmpty
+            ? c.folder.name
+            : '$prefix › ${c.folder.name}';
+        final blocks = await listBlocks(c.folder.id);
+        if (blocks.isNotEmpty) {
+          nested.add(
+            NestedFolderBlocks(
+              folder: c.folder,
+              path: path,
+              blocks: blocks,
+              depth: depth,
+            ),
+          );
+        }
+        await walk(c.folder.id, path, depth + 1);
+      }
+    }
+
+    await walk(folder.id, '', 0);
+    return FolderDetail(
+      folder: folder,
+      blocks: await listBlocks(folder.id),
+      subfolders: subs,
+      nested: nested,
+      pathLabel: self?.pathLabel == folder.name ? '' : (self?.pathLabel ?? ''),
+    );
+  }
+
+  /// Every folder with blocks (tree order) and its blocks, for the
+  /// "Alle Blöcke" overview. Paths are full paths.
+  Future<List<NestedFolderBlocks>> listAllBlocksGrouped() async {
+    final all = await listFolders();
+    final out = <NestedFolderBlocks>[];
+    final seen = <String>{};
+    Future<void> walk(String? parent, int depth) async {
+      final ids = all.map((f) => f.folder.id).toSet();
+      for (final f in all.where(
+        (f) =>
+            f.parentId == parent ||
+            (parent == null && f.parentId != null && !ids.contains(f.parentId)),
+      )) {
+        if (!seen.add(f.folder.id)) continue;
+        final blocks = await listBlocks(f.folder.id);
+        if (blocks.isNotEmpty) {
+          out.add(
+            NestedFolderBlocks(
+              folder: f.folder,
+              path: f.path,
+              blocks: blocks,
+              depth: depth,
+            ),
+          );
+        }
+        await walk(f.folder.id, depth + 1);
+      }
+    }
+
+    await walk(null, 0);
+    return out;
+  }
+
+  Stream<List<NestedFolderBlocks>> watchAllBlocksGrouped() => _db
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {
+          _db.localTrainingFolders,
+          _db.localTrainingBlocks,
+          _db.localTrainingBlockImages,
+        },
+      )
+      .watch()
+      .asyncMap((_) => listAllBlocksGrouped());
 
   Future<List<BlockWithImages>> listBlocks(String folderId) async {
     final blocks =
@@ -329,18 +527,27 @@ class TrainingRepository {
     return BlockWithImages(block: b, images: images);
   }
 
-  /// Names already used by visible folders (case-insensitive).
-  Future<Set<String>> _folderNames() async {
+  /// Names already used by visible sibling folders (same [parentId];
+  /// case-insensitive).
+  Future<Set<String>> _folderNames(String? parentId, {String? exceptId}) async {
     final rows = await (_db.select(
       _db.localTrainingFolders,
     )..where((t) => t.pendingRemoteDelete.equals(false))).get();
-    return {for (final r in rows) r.name.trim().toLowerCase()};
+    return {
+      for (final r in rows)
+        if (r.parentId == parentId && r.id != exceptId)
+          r.name.trim().toLowerCase(),
+    };
   }
 
-  /// [base] if free, otherwise "[base] (2)", "[base] (3)" ... so a name
-  /// collision is visible and never merges silently.
-  Future<String> uniqueFolderName(String base) async {
-    final names = await _folderNames();
+  /// [base] if free among the siblings, otherwise "[base] (2)", "[base] (3)"
+  /// ... so a name collision is visible and never merges silently.
+  Future<String> uniqueFolderName(
+    String base, {
+    String? parentId,
+    String? exceptId,
+  }) async {
+    final names = await _folderNames(parentId, exceptId: exceptId);
     final trimmed = base.trim();
     if (!names.contains(trimmed.toLowerCase())) return trimmed;
     // "Montag (2)" taken again -> "Montag (3)", not "Montag (2) (2)".
@@ -360,6 +567,7 @@ class TrainingRepository {
     String? importedFrom,
     DateTime? importedAt,
     String? id,
+    String? parentId,
   }) async {
     final now = _now();
     final folderId = id ?? _uuid.v4();
@@ -368,6 +576,7 @@ class TrainingRepository {
         .insert(
           LocalTrainingFoldersCompanion.insert(
             id: folderId,
+            parentId: Value(parentId),
             name: name.trim(),
             notes: Value(notes),
             origin: Value(origin),
@@ -403,41 +612,162 @@ class TrainingRepository {
     );
   }
 
-  /// Deletes the folder and its blocks. Catalog, favourites and technique
-  /// progress stay. Synced folders become a tombstone until the next sync
-  /// (the remote cascade removes blocks and photo rows).
+  /// What a delete would remove, for the confirmation dialog.
+  Future<FolderDeleteInfo> deleteInfo(String id) async {
+    final all = await listFolders();
+    final self = all.firstWhereOrNull((f) => f.folder.id == id);
+    return FolderDeleteInfo(
+      blocks: self?.blockCount ?? 0,
+      subfolders: (await descendantFolderIds(id)).length,
+      totalBlocks: self?.totalBlockCount ?? 0,
+      parentId: self?.parentId,
+    );
+  }
+
+  /// Deletes the folder, its blocks and all subfolders with their blocks.
+  /// Catalog, favourites and technique progress stay. Synced folders become
+  /// a tombstone until the next sync (the remote cascade removes blocks and
+  /// photo rows).
   Future<void> deleteFolder(String id) async {
     final folder = await getFolder(id);
     if (folder == null) return;
+    final below = (await descendantFolderIds(id)).toList();
     await _db.transaction(() async {
-      final blocks = await (_db.select(
-        _db.localTrainingBlocks,
-      )..where((t) => t.folderId.equals(id))).get();
-      final blockIds = blocks.map((b) => b.id).toList();
-      if (blockIds.isNotEmpty) {
-        await (_db.delete(
-          _db.localTrainingBlockImages,
-        )..where((t) => t.blockId.isIn(blockIds))).go();
+      for (final d in below) {
+        await _deleteSingleFolder(d);
       }
-      await (_db.delete(
-        _db.localTrainingBlocks,
-      )..where((t) => t.folderId.equals(id))).go();
-      if (folder.remoteId == null) {
-        await (_db.delete(
-          _db.localTrainingFolders,
-        )..where((t) => t.id.equals(id))).go();
-      } else {
+      await _deleteSingleFolder(id);
+    });
+  }
+
+  /// Deletes only the folder: its blocks go to [targetFolderId] (default:
+  /// the parent) and its subfolders move to the parent (top level if none).
+  /// Throws a [StateError] when blocks would have no target.
+  Future<void> deleteFolderKeepContents(
+    String id, {
+    String? targetFolderId,
+  }) async {
+    final folder = await getFolder(id);
+    if (folder == null) return;
+    final target = targetFolderId ?? folder.parentId;
+    final blocks = await listBlocks(id);
+    if (blocks.isNotEmpty) {
+      if (target == null) throw StateError('target folder required');
+      if (target == id || (await descendantFolderIds(id)).contains(target)) {
+        throw StateError('target inside the deleted folder');
+      }
+      final t = await getFolder(target);
+      if (t == null || t.pendingRemoteDelete) {
+        throw StateError('target folder not found');
+      }
+    }
+    await _db.transaction(() async {
+      final now = _now();
+      if (blocks.isNotEmpty) {
+        var pos = await _nextPosition(target!);
+        for (final b in blocks) {
+          await (_db.update(
+            _db.localTrainingBlocks,
+          )..where((t) => t.id.equals(b.block.id))).write(
+            LocalTrainingBlocksCompanion(
+              folderId: Value(target),
+              position: Value(pos++),
+              updatedAt: Value(now),
+              pendingRemoteSync: const Value(true),
+            ),
+          );
+        }
+        await _touchFolder(target, used: true);
+      }
+      final kids = await (_db.select(
+        _db.localTrainingFolders,
+      )..where((t) => t.parentId.equals(id))).get();
+      for (final k in kids) {
+        final name = await uniqueFolderName(
+          k.name,
+          parentId: folder.parentId,
+          exceptId: k.id,
+        );
         await (_db.update(
           _db.localTrainingFolders,
-        )..where((t) => t.id.equals(id))).write(
+        )..where((t) => t.id.equals(k.id))).write(
           LocalTrainingFoldersCompanion(
-            pendingRemoteDelete: const Value(true),
-            pendingRemoteSync: const Value(false),
-            updatedAt: Value(_now()),
+            parentId: Value(folder.parentId),
+            name: Value(name),
+            updatedAt: Value(now),
+            pendingRemoteSync: const Value(true),
           ),
         );
       }
+      await _deleteSingleFolder(id);
     });
+  }
+
+  Future<void> _deleteSingleFolder(String id) async {
+    final folder = await getFolder(id);
+    if (folder == null) return;
+    final blocks = await (_db.select(
+      _db.localTrainingBlocks,
+    )..where((t) => t.folderId.equals(id))).get();
+    final blockIds = blocks.map((b) => b.id).toList();
+    if (blockIds.isNotEmpty) {
+      await (_db.delete(
+        _db.localTrainingBlockImages,
+      )..where((t) => t.blockId.isIn(blockIds))).go();
+    }
+    await (_db.delete(
+      _db.localTrainingBlocks,
+    )..where((t) => t.folderId.equals(id))).go();
+    if (folder.remoteId == null) {
+      await (_db.delete(
+        _db.localTrainingFolders,
+      )..where((t) => t.id.equals(id))).go();
+    } else {
+      await (_db.update(
+        _db.localTrainingFolders,
+      )..where((t) => t.id.equals(id))).write(
+        LocalTrainingFoldersCompanion(
+          pendingRemoteDelete: const Value(true),
+          pendingRemoteSync: const Value(false),
+          updatedAt: Value(_now()),
+        ),
+      );
+    }
+  }
+
+  /// Moves a folder (with everything below it) under [newParentId]
+  /// (null = top level). Cycles and imported targets are rejected.
+  Future<void> moveFolder(String id, String? newParentId) async {
+    final folder = await getFolder(id);
+    if (folder == null || folder.parentId == newParentId) return;
+    if (newParentId != null) {
+      if (newParentId == id ||
+          (await descendantFolderIds(id)).contains(newParentId)) {
+        throw StateError('cannot move a folder into itself');
+      }
+      final t = await getFolder(newParentId);
+      if (t == null || t.pendingRemoteDelete) {
+        throw StateError('target folder not found');
+      }
+      if (t.origin == FolderOrigin.imported) {
+        throw StateError('target is read-only');
+      }
+    }
+    final name = await uniqueFolderName(
+      folder.name,
+      parentId: newParentId,
+      exceptId: id,
+    );
+    await (_db.update(
+      _db.localTrainingFolders,
+    )..where((t) => t.id.equals(id))).write(
+      LocalTrainingFoldersCompanion(
+        parentId: Value(newParentId),
+        name: Value(name),
+        updatedAt: Value(_now()),
+        pendingRemoteSync: const Value(true),
+      ),
+    );
   }
 
   // ----------------------------------------------------------------- blocks
@@ -576,6 +906,51 @@ class TrainingRepository {
         );
       }
       await _touchFolder(folderId);
+    });
+  }
+
+  /// Moves one block one step up (-1) or down (+1) within its folder.
+  Future<void> moveBlockBy(String blockId, int delta) async {
+    final b = await (_db.select(
+      _db.localTrainingBlocks,
+    )..where((t) => t.id.equals(blockId))).getSingleOrNull();
+    if (b == null) return;
+    final ids = [for (final x in await listBlocks(b.folderId)) x.block.id];
+    final i = ids.indexOf(blockId);
+    final j = i + delta;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    ids.removeAt(i);
+    ids.insert(j, blockId);
+    await reorderBlocks(b.folderId, ids);
+  }
+
+  /// Moves a block (with its photos) to the end of another own folder.
+  Future<void> moveBlock(String blockId, String targetFolderId) async {
+    final b = await (_db.select(
+      _db.localTrainingBlocks,
+    )..where((t) => t.id.equals(blockId))).getSingleOrNull();
+    if (b == null || b.folderId == targetFolderId) return;
+    final t = await getFolder(targetFolderId);
+    if (t == null || t.pendingRemoteDelete) {
+      throw StateError('target folder not found');
+    }
+    if (t.origin == FolderOrigin.imported) {
+      throw StateError('target is read-only');
+    }
+    await _db.transaction(() async {
+      final pos = await _nextPosition(targetFolderId);
+      await (_db.update(
+        _db.localTrainingBlocks,
+      )..where((t) => t.id.equals(blockId))).write(
+        LocalTrainingBlocksCompanion(
+          folderId: Value(targetFolderId),
+          position: Value(pos),
+          updatedAt: Value(_now()),
+          pendingRemoteSync: const Value(true),
+        ),
+      );
+      await _touchFolder(b.folderId);
+      await _touchFolder(targetFolderId, used: true);
     });
   }
 
@@ -1003,14 +1378,18 @@ class TrainingRepository {
 
   /// "Übernehmen in meine Ordner": an own, editable copy of an imported
   /// folder. The imported view stays until the user deletes it.
-  Future<TrainingFolder> adoptFolder(String importedFolderId) async {
+  Future<TrainingFolder> adoptFolder(
+    String importedFolderId, {
+    String? intoParentId,
+  }) async {
     final source = await getFolderDetail(importedFolderId);
     if (source == null) throw StateError('folder not found');
     late TrainingFolder copy;
     await _db.transaction(() async {
       copy = await createFolder(
-        await uniqueFolderName(source.folder.name),
+        await uniqueFolderName(source.folder.name, parentId: intoParentId),
         notes: source.folder.notes,
+        parentId: intoParentId,
       );
       final now = _now();
       for (final (i, b) in source.blocks.indexed) {
@@ -1046,6 +1425,10 @@ class TrainingRepository {
                 ),
               );
         }
+      }
+      // Subfolders are copied along (own, editable).
+      for (final sub in source.subfolders) {
+        await adoptFolder(sub.folder.id, intoParentId: copy.id);
       }
     });
     return copy;
@@ -1166,3 +1549,25 @@ class TrainingRepository {
 }
 
 enum BlockSort { name, master }
+
+/// What deleting a folder would remove (confirmation dialog).
+class FolderDeleteInfo {
+  const FolderDeleteInfo({
+    required this.blocks,
+    required this.subfolders,
+    required this.totalBlocks,
+    this.parentId,
+  });
+
+  /// Blocks directly in the folder.
+  final int blocks;
+
+  /// Folders below it (all levels).
+  final int subfolders;
+
+  /// Blocks in it and below.
+  final int totalBlocks;
+  final String? parentId;
+
+  bool get isEmpty => totalBlocks == 0 && subfolders == 0;
+}

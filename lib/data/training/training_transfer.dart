@@ -125,7 +125,22 @@ class TrainingExporter {
     final excluded = <ExcludedTechnique>[];
     final coveredBlocks = <String>{};
     var images = 0;
+    // Selected folders plus everything below them, parents first.
+    final folderOrder = <String>[];
+    Future<void> addTree(String id) async {
+      if (folderOrder.contains(id)) return;
+      final d = await _repo.getFolderDetail(id);
+      if (d == null) return;
+      folderOrder.add(id);
+      for (final sub in d.subfolders) {
+        await addTree(sub.folder.id);
+      }
+    }
+
     for (final id in selection.folderIds) {
+      await addTree(id);
+    }
+    for (final id in folderOrder) {
       final d = await _repo.getFolderDetail(id);
       if (d == null) continue;
       final ok = <BlockWithImages>[];
@@ -256,6 +271,7 @@ class TrainingExporter {
     DateTime? now,
   }) {
     final at = (now ?? DateTime.now()).toUtc();
+    final exportedIds = {for (final (f, _) in plan.folders) f.id};
     return {
       'format': kTrainingFormat,
       'formatVersion': kTrainingFormatVersion,
@@ -271,6 +287,9 @@ class TrainingExporter {
         for (final (f, blocks) in plan.folders)
           {
             'id': f.id,
+            // Nesting: only when the parent is part of the file as well.
+            if (f.parentId != null && exportedIds.contains(f.parentId))
+              'parent': f.parentId,
             'name': f.name,
             if (f.notes != null) 'notes': f.notes,
             'blocks': [
@@ -316,8 +335,18 @@ class ImportedBlock {
 }
 
 class ImportedFolder {
-  const ImportedFolder({required this.name, this.notes, required this.blocks});
+  const ImportedFolder({
+    required this.name,
+    this.notes,
+    required this.blocks,
+    this.id,
+    this.parentId,
+  });
 
+  /// Id inside the file and the id of its parent folder in the same file
+  /// (nesting); both null for files without hierarchy.
+  final String? id;
+  final String? parentId;
   final String name;
   final String? notes;
   final List<ImportedBlock> blocks;
@@ -522,6 +551,8 @@ class TrainingImporter {
           .toList();
       folders.add(
         ImportedFolder(
+          id: _str(f['id'], 'folders[$i].id'),
+          parentId: _str(f['parent'], 'folders[$i].parent'),
           name: name.trim(),
           notes: _str(f['notes'], 'folders[$i].notes'),
           blocks: blocks,
@@ -661,18 +692,40 @@ class TrainingImporter {
     var placeholders = 0;
     String? looseTarget;
     await _db.transaction(() async {
-      for (final f in preview.folders) {
-        final folder = await _repo.createFolder(
-          await _repo.uniqueFolderName(f.name),
-          notes: f.notes,
-          origin: FolderOrigin.imported,
-          importedFrom: importedFrom,
-          importedAt: at,
-        );
-        folderIds.add(folder.id);
-        final (n, p) = await _writeBlocks(folder.id, f.blocks, 0);
-        blocks += n;
-        placeholders += p;
+      // Parents first; an unknown parent or a cycle imports as top level.
+      final fileIds = {
+        for (final f in preview.folders)
+          if (f.id != null) f.id!,
+      };
+      final created = <String, String>{};
+      var pending = [...preview.folders];
+      while (pending.isNotEmpty) {
+        final ready = pending.where((f) {
+          final p = f.parentId;
+          return p == null ||
+              p == f.id ||
+              !fileIds.contains(p) ||
+              created.containsKey(p);
+        }).toList();
+        // Cycle: no folder is ready -> break it by importing the rest flat.
+        final batch = ready.isEmpty ? pending : ready;
+        for (final f in batch) {
+          final parent = f.parentId == null ? null : created[f.parentId];
+          final folder = await _repo.createFolder(
+            await _repo.uniqueFolderName(f.name, parentId: parent),
+            notes: f.notes,
+            origin: FolderOrigin.imported,
+            importedFrom: importedFrom,
+            importedAt: at,
+            parentId: parent,
+          );
+          if (f.id != null) created[f.id!] = folder.id;
+          folderIds.add(folder.id);
+          final (n, p) = await _writeBlocks(folder.id, f.blocks, 0);
+          blocks += n;
+          placeholders += p;
+        }
+        pending = pending.where((f) => !batch.contains(f)).toList();
       }
       if (preview.looseBlocks.isNotEmpty) {
         var start = 0;
