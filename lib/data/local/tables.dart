@@ -327,6 +327,52 @@ class GlossaryTranslations extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Digitised works from `public.works` (facsimile provenance: holder,
+/// licence, attribution). Linked to a catalog manuscript when the images
+/// belong to a book in the app.
+class SourceWorks extends Table {
+  TextColumn get workId => text()();
+  TextColumn get manuscriptId => text().nullable()();
+  TextColumn get title => text()();
+  TextColumn get shelfmark => text().nullable()();
+  TextColumn get institution => text().nullable()();
+  TextColumn get sourceObjectUrl => text().nullable()();
+  TextColumn get iiifManifestUrl => text().nullable()();
+  TextColumn get license => text().nullable()();
+  TextColumn get attribution => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {workId};
+}
+
+/// One facsimile page (`public.source_images`, published rows only). The
+/// image itself stays at the holding institution (IIIF); only its address,
+/// licence and attribution are stored here, so pages load lazily and at a
+/// reduced size.
+class SourceImages extends Table {
+  TextColumn get id => text()();
+  TextColumn get workId => text()();
+  TextColumn get folio => text().nullable()();
+  TextColumn get folioKind => text().nullable()();
+  TextColumn get matchKey => text().nullable()();
+  IntColumn get physIndex => integer().nullable()();
+  TextColumn get canvasLabel => text().nullable()();
+  TextColumn get iiifServiceUrl => text().nullable()();
+  TextColumn get thumbnailUrl => text().nullable()();
+  TextColumn get license => text().nullable()();
+  TextColumn get attribution => text().nullable()();
+  TextColumn get sourceObjectUrl => text().nullable()();
+  TextColumn get institutionObjectUrl => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  IntColumn get contentVersion => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Local watermark for delta sync against `content_sync_state`.
 class LocalSyncMeta extends Table {
   IntColumn get id => integer()();

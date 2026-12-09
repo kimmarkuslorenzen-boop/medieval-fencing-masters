@@ -369,6 +369,45 @@ class ContentMapper {
     );
   }
 
+  SourceWorksCompanion sourceWork(Map<String, dynamic> row) {
+    return SourceWorksCompanion(
+      workId: Value(row['work_id'] as String),
+      manuscriptId: opt(row['manuscript_id'] as String?),
+      title: Value((row['title'] ?? '') as String),
+      shelfmark: opt(row['shelfmark'] as String?),
+      institution: opt(row['institution'] as String?),
+      sourceObjectUrl: opt(row['source_object_url'] as String?),
+      iiifManifestUrl: opt(row['iiif_manifest_url'] as String?),
+      license: opt(row['license'] as String?),
+      attribution: opt(row['attribution'] as String?),
+      notes: opt(row['notes'] as String?),
+      updatedAt: opt(parseTime(row['updated_at'])),
+      contentVersion: Value(parseInt(row['content_version'])),
+    );
+  }
+
+  SourceImagesCompanion sourceImage(Map<String, dynamic> row) {
+    return SourceImagesCompanion(
+      id: Value(row['id'] as String),
+      workId: Value(row['work_id'] as String),
+      folio: opt(row['folio'] as String?),
+      folioKind: opt(row['folio_kind'] as String?),
+      matchKey: opt(row['match_key'] as String?),
+      physIndex: opt(
+        row['phys_index'] == null ? null : parseInt(row['phys_index']),
+      ),
+      canvasLabel: opt(row['canvas_label'] as String?),
+      iiifServiceUrl: opt(row['institution_iiif_service_url'] as String?),
+      thumbnailUrl: opt(row['thumbnail_url'] as String?),
+      license: opt(row['license'] as String?),
+      attribution: opt(row['attribution'] as String?),
+      sourceObjectUrl: opt(row['source_object_url'] as String?),
+      institutionObjectUrl: opt(row['institution_object_url'] as String?),
+      updatedAt: opt(parseTime(row['updated_at'])),
+      contentVersion: Value(parseInt(row['content_version'])),
+    );
+  }
+
   PassageImagesCompanion passageImage(Map<String, dynamic> row) {
     return PassageImagesCompanion(
       id: Value(row['id'] as String),

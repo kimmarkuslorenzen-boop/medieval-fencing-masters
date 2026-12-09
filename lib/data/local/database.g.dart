@@ -14428,6 +14428,1654 @@ class PassageImagesCompanion extends UpdateCompanion<PassageImage> {
   }
 }
 
+class $SourceWorksTable extends SourceWorks
+    with TableInfo<$SourceWorksTable, SourceWork> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SourceWorksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _workIdMeta = const VerificationMeta('workId');
+  @override
+  late final GeneratedColumn<String> workId = GeneratedColumn<String>(
+    'work_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _manuscriptIdMeta = const VerificationMeta(
+    'manuscriptId',
+  );
+  @override
+  late final GeneratedColumn<String> manuscriptId = GeneratedColumn<String>(
+    'manuscript_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shelfmarkMeta = const VerificationMeta(
+    'shelfmark',
+  );
+  @override
+  late final GeneratedColumn<String> shelfmark = GeneratedColumn<String>(
+    'shelfmark',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _institutionMeta = const VerificationMeta(
+    'institution',
+  );
+  @override
+  late final GeneratedColumn<String> institution = GeneratedColumn<String>(
+    'institution',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceObjectUrlMeta = const VerificationMeta(
+    'sourceObjectUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceObjectUrl = GeneratedColumn<String>(
+    'source_object_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iiifManifestUrlMeta = const VerificationMeta(
+    'iiifManifestUrl',
+  );
+  @override
+  late final GeneratedColumn<String> iiifManifestUrl = GeneratedColumn<String>(
+    'iiif_manifest_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseMeta = const VerificationMeta(
+    'license',
+  );
+  @override
+  late final GeneratedColumn<String> license = GeneratedColumn<String>(
+    'license',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attributionMeta = const VerificationMeta(
+    'attribution',
+  );
+  @override
+  late final GeneratedColumn<String> attribution = GeneratedColumn<String>(
+    'attribution',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentVersionMeta = const VerificationMeta(
+    'contentVersion',
+  );
+  @override
+  late final GeneratedColumn<int> contentVersion = GeneratedColumn<int>(
+    'content_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    workId,
+    manuscriptId,
+    title,
+    shelfmark,
+    institution,
+    sourceObjectUrl,
+    iiifManifestUrl,
+    license,
+    attribution,
+    notes,
+    updatedAt,
+    contentVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'source_works';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SourceWork> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('work_id')) {
+      context.handle(
+        _workIdMeta,
+        workId.isAcceptableOrUnknown(data['work_id']!, _workIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_workIdMeta);
+    }
+    if (data.containsKey('manuscript_id')) {
+      context.handle(
+        _manuscriptIdMeta,
+        manuscriptId.isAcceptableOrUnknown(
+          data['manuscript_id']!,
+          _manuscriptIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('shelfmark')) {
+      context.handle(
+        _shelfmarkMeta,
+        shelfmark.isAcceptableOrUnknown(data['shelfmark']!, _shelfmarkMeta),
+      );
+    }
+    if (data.containsKey('institution')) {
+      context.handle(
+        _institutionMeta,
+        institution.isAcceptableOrUnknown(
+          data['institution']!,
+          _institutionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_object_url')) {
+      context.handle(
+        _sourceObjectUrlMeta,
+        sourceObjectUrl.isAcceptableOrUnknown(
+          data['source_object_url']!,
+          _sourceObjectUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('iiif_manifest_url')) {
+      context.handle(
+        _iiifManifestUrlMeta,
+        iiifManifestUrl.isAcceptableOrUnknown(
+          data['iiif_manifest_url']!,
+          _iiifManifestUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('license')) {
+      context.handle(
+        _licenseMeta,
+        license.isAcceptableOrUnknown(data['license']!, _licenseMeta),
+      );
+    }
+    if (data.containsKey('attribution')) {
+      context.handle(
+        _attributionMeta,
+        attribution.isAcceptableOrUnknown(
+          data['attribution']!,
+          _attributionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('content_version')) {
+      context.handle(
+        _contentVersionMeta,
+        contentVersion.isAcceptableOrUnknown(
+          data['content_version']!,
+          _contentVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {workId};
+  @override
+  SourceWork map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SourceWork(
+      workId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work_id'],
+      )!,
+      manuscriptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manuscript_id'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      shelfmark: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shelfmark'],
+      ),
+      institution: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}institution'],
+      ),
+      sourceObjectUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_object_url'],
+      ),
+      iiifManifestUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}iiif_manifest_url'],
+      ),
+      license: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license'],
+      ),
+      attribution: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attribution'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      contentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}content_version'],
+      )!,
+    );
+  }
+
+  @override
+  $SourceWorksTable createAlias(String alias) {
+    return $SourceWorksTable(attachedDatabase, alias);
+  }
+}
+
+class SourceWork extends DataClass implements Insertable<SourceWork> {
+  final String workId;
+  final String? manuscriptId;
+  final String title;
+  final String? shelfmark;
+  final String? institution;
+  final String? sourceObjectUrl;
+  final String? iiifManifestUrl;
+  final String? license;
+  final String? attribution;
+  final String? notes;
+  final DateTime? updatedAt;
+  final int contentVersion;
+  const SourceWork({
+    required this.workId,
+    this.manuscriptId,
+    required this.title,
+    this.shelfmark,
+    this.institution,
+    this.sourceObjectUrl,
+    this.iiifManifestUrl,
+    this.license,
+    this.attribution,
+    this.notes,
+    this.updatedAt,
+    required this.contentVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['work_id'] = Variable<String>(workId);
+    if (!nullToAbsent || manuscriptId != null) {
+      map['manuscript_id'] = Variable<String>(manuscriptId);
+    }
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || shelfmark != null) {
+      map['shelfmark'] = Variable<String>(shelfmark);
+    }
+    if (!nullToAbsent || institution != null) {
+      map['institution'] = Variable<String>(institution);
+    }
+    if (!nullToAbsent || sourceObjectUrl != null) {
+      map['source_object_url'] = Variable<String>(sourceObjectUrl);
+    }
+    if (!nullToAbsent || iiifManifestUrl != null) {
+      map['iiif_manifest_url'] = Variable<String>(iiifManifestUrl);
+    }
+    if (!nullToAbsent || license != null) {
+      map['license'] = Variable<String>(license);
+    }
+    if (!nullToAbsent || attribution != null) {
+      map['attribution'] = Variable<String>(attribution);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['content_version'] = Variable<int>(contentVersion);
+    return map;
+  }
+
+  SourceWorksCompanion toCompanion(bool nullToAbsent) {
+    return SourceWorksCompanion(
+      workId: Value(workId),
+      manuscriptId: manuscriptId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manuscriptId),
+      title: Value(title),
+      shelfmark: shelfmark == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shelfmark),
+      institution: institution == null && nullToAbsent
+          ? const Value.absent()
+          : Value(institution),
+      sourceObjectUrl: sourceObjectUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceObjectUrl),
+      iiifManifestUrl: iiifManifestUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iiifManifestUrl),
+      license: license == null && nullToAbsent
+          ? const Value.absent()
+          : Value(license),
+      attribution: attribution == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attribution),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      contentVersion: Value(contentVersion),
+    );
+  }
+
+  factory SourceWork.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SourceWork(
+      workId: serializer.fromJson<String>(json['workId']),
+      manuscriptId: serializer.fromJson<String?>(json['manuscriptId']),
+      title: serializer.fromJson<String>(json['title']),
+      shelfmark: serializer.fromJson<String?>(json['shelfmark']),
+      institution: serializer.fromJson<String?>(json['institution']),
+      sourceObjectUrl: serializer.fromJson<String?>(json['sourceObjectUrl']),
+      iiifManifestUrl: serializer.fromJson<String?>(json['iiifManifestUrl']),
+      license: serializer.fromJson<String?>(json['license']),
+      attribution: serializer.fromJson<String?>(json['attribution']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      contentVersion: serializer.fromJson<int>(json['contentVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'workId': serializer.toJson<String>(workId),
+      'manuscriptId': serializer.toJson<String?>(manuscriptId),
+      'title': serializer.toJson<String>(title),
+      'shelfmark': serializer.toJson<String?>(shelfmark),
+      'institution': serializer.toJson<String?>(institution),
+      'sourceObjectUrl': serializer.toJson<String?>(sourceObjectUrl),
+      'iiifManifestUrl': serializer.toJson<String?>(iiifManifestUrl),
+      'license': serializer.toJson<String?>(license),
+      'attribution': serializer.toJson<String?>(attribution),
+      'notes': serializer.toJson<String?>(notes),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'contentVersion': serializer.toJson<int>(contentVersion),
+    };
+  }
+
+  SourceWork copyWith({
+    String? workId,
+    Value<String?> manuscriptId = const Value.absent(),
+    String? title,
+    Value<String?> shelfmark = const Value.absent(),
+    Value<String?> institution = const Value.absent(),
+    Value<String?> sourceObjectUrl = const Value.absent(),
+    Value<String?> iiifManifestUrl = const Value.absent(),
+    Value<String?> license = const Value.absent(),
+    Value<String?> attribution = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    int? contentVersion,
+  }) => SourceWork(
+    workId: workId ?? this.workId,
+    manuscriptId: manuscriptId.present ? manuscriptId.value : this.manuscriptId,
+    title: title ?? this.title,
+    shelfmark: shelfmark.present ? shelfmark.value : this.shelfmark,
+    institution: institution.present ? institution.value : this.institution,
+    sourceObjectUrl: sourceObjectUrl.present
+        ? sourceObjectUrl.value
+        : this.sourceObjectUrl,
+    iiifManifestUrl: iiifManifestUrl.present
+        ? iiifManifestUrl.value
+        : this.iiifManifestUrl,
+    license: license.present ? license.value : this.license,
+    attribution: attribution.present ? attribution.value : this.attribution,
+    notes: notes.present ? notes.value : this.notes,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    contentVersion: contentVersion ?? this.contentVersion,
+  );
+  SourceWork copyWithCompanion(SourceWorksCompanion data) {
+    return SourceWork(
+      workId: data.workId.present ? data.workId.value : this.workId,
+      manuscriptId: data.manuscriptId.present
+          ? data.manuscriptId.value
+          : this.manuscriptId,
+      title: data.title.present ? data.title.value : this.title,
+      shelfmark: data.shelfmark.present ? data.shelfmark.value : this.shelfmark,
+      institution: data.institution.present
+          ? data.institution.value
+          : this.institution,
+      sourceObjectUrl: data.sourceObjectUrl.present
+          ? data.sourceObjectUrl.value
+          : this.sourceObjectUrl,
+      iiifManifestUrl: data.iiifManifestUrl.present
+          ? data.iiifManifestUrl.value
+          : this.iiifManifestUrl,
+      license: data.license.present ? data.license.value : this.license,
+      attribution: data.attribution.present
+          ? data.attribution.value
+          : this.attribution,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      contentVersion: data.contentVersion.present
+          ? data.contentVersion.value
+          : this.contentVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SourceWork(')
+          ..write('workId: $workId, ')
+          ..write('manuscriptId: $manuscriptId, ')
+          ..write('title: $title, ')
+          ..write('shelfmark: $shelfmark, ')
+          ..write('institution: $institution, ')
+          ..write('sourceObjectUrl: $sourceObjectUrl, ')
+          ..write('iiifManifestUrl: $iiifManifestUrl, ')
+          ..write('license: $license, ')
+          ..write('attribution: $attribution, ')
+          ..write('notes: $notes, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    workId,
+    manuscriptId,
+    title,
+    shelfmark,
+    institution,
+    sourceObjectUrl,
+    iiifManifestUrl,
+    license,
+    attribution,
+    notes,
+    updatedAt,
+    contentVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SourceWork &&
+          other.workId == this.workId &&
+          other.manuscriptId == this.manuscriptId &&
+          other.title == this.title &&
+          other.shelfmark == this.shelfmark &&
+          other.institution == this.institution &&
+          other.sourceObjectUrl == this.sourceObjectUrl &&
+          other.iiifManifestUrl == this.iiifManifestUrl &&
+          other.license == this.license &&
+          other.attribution == this.attribution &&
+          other.notes == this.notes &&
+          other.updatedAt == this.updatedAt &&
+          other.contentVersion == this.contentVersion);
+}
+
+class SourceWorksCompanion extends UpdateCompanion<SourceWork> {
+  final Value<String> workId;
+  final Value<String?> manuscriptId;
+  final Value<String> title;
+  final Value<String?> shelfmark;
+  final Value<String?> institution;
+  final Value<String?> sourceObjectUrl;
+  final Value<String?> iiifManifestUrl;
+  final Value<String?> license;
+  final Value<String?> attribution;
+  final Value<String?> notes;
+  final Value<DateTime?> updatedAt;
+  final Value<int> contentVersion;
+  final Value<int> rowid;
+  const SourceWorksCompanion({
+    this.workId = const Value.absent(),
+    this.manuscriptId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.shelfmark = const Value.absent(),
+    this.institution = const Value.absent(),
+    this.sourceObjectUrl = const Value.absent(),
+    this.iiifManifestUrl = const Value.absent(),
+    this.license = const Value.absent(),
+    this.attribution = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.contentVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SourceWorksCompanion.insert({
+    required String workId,
+    this.manuscriptId = const Value.absent(),
+    required String title,
+    this.shelfmark = const Value.absent(),
+    this.institution = const Value.absent(),
+    this.sourceObjectUrl = const Value.absent(),
+    this.iiifManifestUrl = const Value.absent(),
+    this.license = const Value.absent(),
+    this.attribution = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int contentVersion,
+    this.rowid = const Value.absent(),
+  }) : workId = Value(workId),
+       title = Value(title),
+       contentVersion = Value(contentVersion);
+  static Insertable<SourceWork> custom({
+    Expression<String>? workId,
+    Expression<String>? manuscriptId,
+    Expression<String>? title,
+    Expression<String>? shelfmark,
+    Expression<String>? institution,
+    Expression<String>? sourceObjectUrl,
+    Expression<String>? iiifManifestUrl,
+    Expression<String>? license,
+    Expression<String>? attribution,
+    Expression<String>? notes,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? contentVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (workId != null) 'work_id': workId,
+      if (manuscriptId != null) 'manuscript_id': manuscriptId,
+      if (title != null) 'title': title,
+      if (shelfmark != null) 'shelfmark': shelfmark,
+      if (institution != null) 'institution': institution,
+      if (sourceObjectUrl != null) 'source_object_url': sourceObjectUrl,
+      if (iiifManifestUrl != null) 'iiif_manifest_url': iiifManifestUrl,
+      if (license != null) 'license': license,
+      if (attribution != null) 'attribution': attribution,
+      if (notes != null) 'notes': notes,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (contentVersion != null) 'content_version': contentVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SourceWorksCompanion copyWith({
+    Value<String>? workId,
+    Value<String?>? manuscriptId,
+    Value<String>? title,
+    Value<String?>? shelfmark,
+    Value<String?>? institution,
+    Value<String?>? sourceObjectUrl,
+    Value<String?>? iiifManifestUrl,
+    Value<String?>? license,
+    Value<String?>? attribution,
+    Value<String?>? notes,
+    Value<DateTime?>? updatedAt,
+    Value<int>? contentVersion,
+    Value<int>? rowid,
+  }) {
+    return SourceWorksCompanion(
+      workId: workId ?? this.workId,
+      manuscriptId: manuscriptId ?? this.manuscriptId,
+      title: title ?? this.title,
+      shelfmark: shelfmark ?? this.shelfmark,
+      institution: institution ?? this.institution,
+      sourceObjectUrl: sourceObjectUrl ?? this.sourceObjectUrl,
+      iiifManifestUrl: iiifManifestUrl ?? this.iiifManifestUrl,
+      license: license ?? this.license,
+      attribution: attribution ?? this.attribution,
+      notes: notes ?? this.notes,
+      updatedAt: updatedAt ?? this.updatedAt,
+      contentVersion: contentVersion ?? this.contentVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (workId.present) {
+      map['work_id'] = Variable<String>(workId.value);
+    }
+    if (manuscriptId.present) {
+      map['manuscript_id'] = Variable<String>(manuscriptId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (shelfmark.present) {
+      map['shelfmark'] = Variable<String>(shelfmark.value);
+    }
+    if (institution.present) {
+      map['institution'] = Variable<String>(institution.value);
+    }
+    if (sourceObjectUrl.present) {
+      map['source_object_url'] = Variable<String>(sourceObjectUrl.value);
+    }
+    if (iiifManifestUrl.present) {
+      map['iiif_manifest_url'] = Variable<String>(iiifManifestUrl.value);
+    }
+    if (license.present) {
+      map['license'] = Variable<String>(license.value);
+    }
+    if (attribution.present) {
+      map['attribution'] = Variable<String>(attribution.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (contentVersion.present) {
+      map['content_version'] = Variable<int>(contentVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SourceWorksCompanion(')
+          ..write('workId: $workId, ')
+          ..write('manuscriptId: $manuscriptId, ')
+          ..write('title: $title, ')
+          ..write('shelfmark: $shelfmark, ')
+          ..write('institution: $institution, ')
+          ..write('sourceObjectUrl: $sourceObjectUrl, ')
+          ..write('iiifManifestUrl: $iiifManifestUrl, ')
+          ..write('license: $license, ')
+          ..write('attribution: $attribution, ')
+          ..write('notes: $notes, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SourceImagesTable extends SourceImages
+    with TableInfo<$SourceImagesTable, SourceImage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SourceImagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workIdMeta = const VerificationMeta('workId');
+  @override
+  late final GeneratedColumn<String> workId = GeneratedColumn<String>(
+    'work_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _folioMeta = const VerificationMeta('folio');
+  @override
+  late final GeneratedColumn<String> folio = GeneratedColumn<String>(
+    'folio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _folioKindMeta = const VerificationMeta(
+    'folioKind',
+  );
+  @override
+  late final GeneratedColumn<String> folioKind = GeneratedColumn<String>(
+    'folio_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _matchKeyMeta = const VerificationMeta(
+    'matchKey',
+  );
+  @override
+  late final GeneratedColumn<String> matchKey = GeneratedColumn<String>(
+    'match_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _physIndexMeta = const VerificationMeta(
+    'physIndex',
+  );
+  @override
+  late final GeneratedColumn<int> physIndex = GeneratedColumn<int>(
+    'phys_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _canvasLabelMeta = const VerificationMeta(
+    'canvasLabel',
+  );
+  @override
+  late final GeneratedColumn<String> canvasLabel = GeneratedColumn<String>(
+    'canvas_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iiifServiceUrlMeta = const VerificationMeta(
+    'iiifServiceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> iiifServiceUrl = GeneratedColumn<String>(
+    'iiif_service_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _thumbnailUrlMeta = const VerificationMeta(
+    'thumbnailUrl',
+  );
+  @override
+  late final GeneratedColumn<String> thumbnailUrl = GeneratedColumn<String>(
+    'thumbnail_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseMeta = const VerificationMeta(
+    'license',
+  );
+  @override
+  late final GeneratedColumn<String> license = GeneratedColumn<String>(
+    'license',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attributionMeta = const VerificationMeta(
+    'attribution',
+  );
+  @override
+  late final GeneratedColumn<String> attribution = GeneratedColumn<String>(
+    'attribution',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceObjectUrlMeta = const VerificationMeta(
+    'sourceObjectUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceObjectUrl = GeneratedColumn<String>(
+    'source_object_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _institutionObjectUrlMeta =
+      const VerificationMeta('institutionObjectUrl');
+  @override
+  late final GeneratedColumn<String> institutionObjectUrl =
+      GeneratedColumn<String>(
+        'institution_object_url',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentVersionMeta = const VerificationMeta(
+    'contentVersion',
+  );
+  @override
+  late final GeneratedColumn<int> contentVersion = GeneratedColumn<int>(
+    'content_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    workId,
+    folio,
+    folioKind,
+    matchKey,
+    physIndex,
+    canvasLabel,
+    iiifServiceUrl,
+    thumbnailUrl,
+    license,
+    attribution,
+    sourceObjectUrl,
+    institutionObjectUrl,
+    updatedAt,
+    contentVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'source_images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SourceImage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('work_id')) {
+      context.handle(
+        _workIdMeta,
+        workId.isAcceptableOrUnknown(data['work_id']!, _workIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_workIdMeta);
+    }
+    if (data.containsKey('folio')) {
+      context.handle(
+        _folioMeta,
+        folio.isAcceptableOrUnknown(data['folio']!, _folioMeta),
+      );
+    }
+    if (data.containsKey('folio_kind')) {
+      context.handle(
+        _folioKindMeta,
+        folioKind.isAcceptableOrUnknown(data['folio_kind']!, _folioKindMeta),
+      );
+    }
+    if (data.containsKey('match_key')) {
+      context.handle(
+        _matchKeyMeta,
+        matchKey.isAcceptableOrUnknown(data['match_key']!, _matchKeyMeta),
+      );
+    }
+    if (data.containsKey('phys_index')) {
+      context.handle(
+        _physIndexMeta,
+        physIndex.isAcceptableOrUnknown(data['phys_index']!, _physIndexMeta),
+      );
+    }
+    if (data.containsKey('canvas_label')) {
+      context.handle(
+        _canvasLabelMeta,
+        canvasLabel.isAcceptableOrUnknown(
+          data['canvas_label']!,
+          _canvasLabelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('iiif_service_url')) {
+      context.handle(
+        _iiifServiceUrlMeta,
+        iiifServiceUrl.isAcceptableOrUnknown(
+          data['iiif_service_url']!,
+          _iiifServiceUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('thumbnail_url')) {
+      context.handle(
+        _thumbnailUrlMeta,
+        thumbnailUrl.isAcceptableOrUnknown(
+          data['thumbnail_url']!,
+          _thumbnailUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('license')) {
+      context.handle(
+        _licenseMeta,
+        license.isAcceptableOrUnknown(data['license']!, _licenseMeta),
+      );
+    }
+    if (data.containsKey('attribution')) {
+      context.handle(
+        _attributionMeta,
+        attribution.isAcceptableOrUnknown(
+          data['attribution']!,
+          _attributionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_object_url')) {
+      context.handle(
+        _sourceObjectUrlMeta,
+        sourceObjectUrl.isAcceptableOrUnknown(
+          data['source_object_url']!,
+          _sourceObjectUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('institution_object_url')) {
+      context.handle(
+        _institutionObjectUrlMeta,
+        institutionObjectUrl.isAcceptableOrUnknown(
+          data['institution_object_url']!,
+          _institutionObjectUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('content_version')) {
+      context.handle(
+        _contentVersionMeta,
+        contentVersion.isAcceptableOrUnknown(
+          data['content_version']!,
+          _contentVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SourceImage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SourceImage(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      workId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work_id'],
+      )!,
+      folio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folio'],
+      ),
+      folioKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folio_kind'],
+      ),
+      matchKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}match_key'],
+      ),
+      physIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}phys_index'],
+      ),
+      canvasLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canvas_label'],
+      ),
+      iiifServiceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}iiif_service_url'],
+      ),
+      thumbnailUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}thumbnail_url'],
+      ),
+      license: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license'],
+      ),
+      attribution: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attribution'],
+      ),
+      sourceObjectUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_object_url'],
+      ),
+      institutionObjectUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}institution_object_url'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      contentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}content_version'],
+      )!,
+    );
+  }
+
+  @override
+  $SourceImagesTable createAlias(String alias) {
+    return $SourceImagesTable(attachedDatabase, alias);
+  }
+}
+
+class SourceImage extends DataClass implements Insertable<SourceImage> {
+  final String id;
+  final String workId;
+  final String? folio;
+  final String? folioKind;
+  final String? matchKey;
+  final int? physIndex;
+  final String? canvasLabel;
+  final String? iiifServiceUrl;
+  final String? thumbnailUrl;
+  final String? license;
+  final String? attribution;
+  final String? sourceObjectUrl;
+  final String? institutionObjectUrl;
+  final DateTime? updatedAt;
+  final int contentVersion;
+  const SourceImage({
+    required this.id,
+    required this.workId,
+    this.folio,
+    this.folioKind,
+    this.matchKey,
+    this.physIndex,
+    this.canvasLabel,
+    this.iiifServiceUrl,
+    this.thumbnailUrl,
+    this.license,
+    this.attribution,
+    this.sourceObjectUrl,
+    this.institutionObjectUrl,
+    this.updatedAt,
+    required this.contentVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['work_id'] = Variable<String>(workId);
+    if (!nullToAbsent || folio != null) {
+      map['folio'] = Variable<String>(folio);
+    }
+    if (!nullToAbsent || folioKind != null) {
+      map['folio_kind'] = Variable<String>(folioKind);
+    }
+    if (!nullToAbsent || matchKey != null) {
+      map['match_key'] = Variable<String>(matchKey);
+    }
+    if (!nullToAbsent || physIndex != null) {
+      map['phys_index'] = Variable<int>(physIndex);
+    }
+    if (!nullToAbsent || canvasLabel != null) {
+      map['canvas_label'] = Variable<String>(canvasLabel);
+    }
+    if (!nullToAbsent || iiifServiceUrl != null) {
+      map['iiif_service_url'] = Variable<String>(iiifServiceUrl);
+    }
+    if (!nullToAbsent || thumbnailUrl != null) {
+      map['thumbnail_url'] = Variable<String>(thumbnailUrl);
+    }
+    if (!nullToAbsent || license != null) {
+      map['license'] = Variable<String>(license);
+    }
+    if (!nullToAbsent || attribution != null) {
+      map['attribution'] = Variable<String>(attribution);
+    }
+    if (!nullToAbsent || sourceObjectUrl != null) {
+      map['source_object_url'] = Variable<String>(sourceObjectUrl);
+    }
+    if (!nullToAbsent || institutionObjectUrl != null) {
+      map['institution_object_url'] = Variable<String>(institutionObjectUrl);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['content_version'] = Variable<int>(contentVersion);
+    return map;
+  }
+
+  SourceImagesCompanion toCompanion(bool nullToAbsent) {
+    return SourceImagesCompanion(
+      id: Value(id),
+      workId: Value(workId),
+      folio: folio == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folio),
+      folioKind: folioKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folioKind),
+      matchKey: matchKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(matchKey),
+      physIndex: physIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(physIndex),
+      canvasLabel: canvasLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(canvasLabel),
+      iiifServiceUrl: iiifServiceUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iiifServiceUrl),
+      thumbnailUrl: thumbnailUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(thumbnailUrl),
+      license: license == null && nullToAbsent
+          ? const Value.absent()
+          : Value(license),
+      attribution: attribution == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attribution),
+      sourceObjectUrl: sourceObjectUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceObjectUrl),
+      institutionObjectUrl: institutionObjectUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(institutionObjectUrl),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      contentVersion: Value(contentVersion),
+    );
+  }
+
+  factory SourceImage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SourceImage(
+      id: serializer.fromJson<String>(json['id']),
+      workId: serializer.fromJson<String>(json['workId']),
+      folio: serializer.fromJson<String?>(json['folio']),
+      folioKind: serializer.fromJson<String?>(json['folioKind']),
+      matchKey: serializer.fromJson<String?>(json['matchKey']),
+      physIndex: serializer.fromJson<int?>(json['physIndex']),
+      canvasLabel: serializer.fromJson<String?>(json['canvasLabel']),
+      iiifServiceUrl: serializer.fromJson<String?>(json['iiifServiceUrl']),
+      thumbnailUrl: serializer.fromJson<String?>(json['thumbnailUrl']),
+      license: serializer.fromJson<String?>(json['license']),
+      attribution: serializer.fromJson<String?>(json['attribution']),
+      sourceObjectUrl: serializer.fromJson<String?>(json['sourceObjectUrl']),
+      institutionObjectUrl: serializer.fromJson<String?>(
+        json['institutionObjectUrl'],
+      ),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      contentVersion: serializer.fromJson<int>(json['contentVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workId': serializer.toJson<String>(workId),
+      'folio': serializer.toJson<String?>(folio),
+      'folioKind': serializer.toJson<String?>(folioKind),
+      'matchKey': serializer.toJson<String?>(matchKey),
+      'physIndex': serializer.toJson<int?>(physIndex),
+      'canvasLabel': serializer.toJson<String?>(canvasLabel),
+      'iiifServiceUrl': serializer.toJson<String?>(iiifServiceUrl),
+      'thumbnailUrl': serializer.toJson<String?>(thumbnailUrl),
+      'license': serializer.toJson<String?>(license),
+      'attribution': serializer.toJson<String?>(attribution),
+      'sourceObjectUrl': serializer.toJson<String?>(sourceObjectUrl),
+      'institutionObjectUrl': serializer.toJson<String?>(institutionObjectUrl),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'contentVersion': serializer.toJson<int>(contentVersion),
+    };
+  }
+
+  SourceImage copyWith({
+    String? id,
+    String? workId,
+    Value<String?> folio = const Value.absent(),
+    Value<String?> folioKind = const Value.absent(),
+    Value<String?> matchKey = const Value.absent(),
+    Value<int?> physIndex = const Value.absent(),
+    Value<String?> canvasLabel = const Value.absent(),
+    Value<String?> iiifServiceUrl = const Value.absent(),
+    Value<String?> thumbnailUrl = const Value.absent(),
+    Value<String?> license = const Value.absent(),
+    Value<String?> attribution = const Value.absent(),
+    Value<String?> sourceObjectUrl = const Value.absent(),
+    Value<String?> institutionObjectUrl = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    int? contentVersion,
+  }) => SourceImage(
+    id: id ?? this.id,
+    workId: workId ?? this.workId,
+    folio: folio.present ? folio.value : this.folio,
+    folioKind: folioKind.present ? folioKind.value : this.folioKind,
+    matchKey: matchKey.present ? matchKey.value : this.matchKey,
+    physIndex: physIndex.present ? physIndex.value : this.physIndex,
+    canvasLabel: canvasLabel.present ? canvasLabel.value : this.canvasLabel,
+    iiifServiceUrl: iiifServiceUrl.present
+        ? iiifServiceUrl.value
+        : this.iiifServiceUrl,
+    thumbnailUrl: thumbnailUrl.present ? thumbnailUrl.value : this.thumbnailUrl,
+    license: license.present ? license.value : this.license,
+    attribution: attribution.present ? attribution.value : this.attribution,
+    sourceObjectUrl: sourceObjectUrl.present
+        ? sourceObjectUrl.value
+        : this.sourceObjectUrl,
+    institutionObjectUrl: institutionObjectUrl.present
+        ? institutionObjectUrl.value
+        : this.institutionObjectUrl,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    contentVersion: contentVersion ?? this.contentVersion,
+  );
+  SourceImage copyWithCompanion(SourceImagesCompanion data) {
+    return SourceImage(
+      id: data.id.present ? data.id.value : this.id,
+      workId: data.workId.present ? data.workId.value : this.workId,
+      folio: data.folio.present ? data.folio.value : this.folio,
+      folioKind: data.folioKind.present ? data.folioKind.value : this.folioKind,
+      matchKey: data.matchKey.present ? data.matchKey.value : this.matchKey,
+      physIndex: data.physIndex.present ? data.physIndex.value : this.physIndex,
+      canvasLabel: data.canvasLabel.present
+          ? data.canvasLabel.value
+          : this.canvasLabel,
+      iiifServiceUrl: data.iiifServiceUrl.present
+          ? data.iiifServiceUrl.value
+          : this.iiifServiceUrl,
+      thumbnailUrl: data.thumbnailUrl.present
+          ? data.thumbnailUrl.value
+          : this.thumbnailUrl,
+      license: data.license.present ? data.license.value : this.license,
+      attribution: data.attribution.present
+          ? data.attribution.value
+          : this.attribution,
+      sourceObjectUrl: data.sourceObjectUrl.present
+          ? data.sourceObjectUrl.value
+          : this.sourceObjectUrl,
+      institutionObjectUrl: data.institutionObjectUrl.present
+          ? data.institutionObjectUrl.value
+          : this.institutionObjectUrl,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      contentVersion: data.contentVersion.present
+          ? data.contentVersion.value
+          : this.contentVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SourceImage(')
+          ..write('id: $id, ')
+          ..write('workId: $workId, ')
+          ..write('folio: $folio, ')
+          ..write('folioKind: $folioKind, ')
+          ..write('matchKey: $matchKey, ')
+          ..write('physIndex: $physIndex, ')
+          ..write('canvasLabel: $canvasLabel, ')
+          ..write('iiifServiceUrl: $iiifServiceUrl, ')
+          ..write('thumbnailUrl: $thumbnailUrl, ')
+          ..write('license: $license, ')
+          ..write('attribution: $attribution, ')
+          ..write('sourceObjectUrl: $sourceObjectUrl, ')
+          ..write('institutionObjectUrl: $institutionObjectUrl, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    workId,
+    folio,
+    folioKind,
+    matchKey,
+    physIndex,
+    canvasLabel,
+    iiifServiceUrl,
+    thumbnailUrl,
+    license,
+    attribution,
+    sourceObjectUrl,
+    institutionObjectUrl,
+    updatedAt,
+    contentVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SourceImage &&
+          other.id == this.id &&
+          other.workId == this.workId &&
+          other.folio == this.folio &&
+          other.folioKind == this.folioKind &&
+          other.matchKey == this.matchKey &&
+          other.physIndex == this.physIndex &&
+          other.canvasLabel == this.canvasLabel &&
+          other.iiifServiceUrl == this.iiifServiceUrl &&
+          other.thumbnailUrl == this.thumbnailUrl &&
+          other.license == this.license &&
+          other.attribution == this.attribution &&
+          other.sourceObjectUrl == this.sourceObjectUrl &&
+          other.institutionObjectUrl == this.institutionObjectUrl &&
+          other.updatedAt == this.updatedAt &&
+          other.contentVersion == this.contentVersion);
+}
+
+class SourceImagesCompanion extends UpdateCompanion<SourceImage> {
+  final Value<String> id;
+  final Value<String> workId;
+  final Value<String?> folio;
+  final Value<String?> folioKind;
+  final Value<String?> matchKey;
+  final Value<int?> physIndex;
+  final Value<String?> canvasLabel;
+  final Value<String?> iiifServiceUrl;
+  final Value<String?> thumbnailUrl;
+  final Value<String?> license;
+  final Value<String?> attribution;
+  final Value<String?> sourceObjectUrl;
+  final Value<String?> institutionObjectUrl;
+  final Value<DateTime?> updatedAt;
+  final Value<int> contentVersion;
+  final Value<int> rowid;
+  const SourceImagesCompanion({
+    this.id = const Value.absent(),
+    this.workId = const Value.absent(),
+    this.folio = const Value.absent(),
+    this.folioKind = const Value.absent(),
+    this.matchKey = const Value.absent(),
+    this.physIndex = const Value.absent(),
+    this.canvasLabel = const Value.absent(),
+    this.iiifServiceUrl = const Value.absent(),
+    this.thumbnailUrl = const Value.absent(),
+    this.license = const Value.absent(),
+    this.attribution = const Value.absent(),
+    this.sourceObjectUrl = const Value.absent(),
+    this.institutionObjectUrl = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.contentVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SourceImagesCompanion.insert({
+    required String id,
+    required String workId,
+    this.folio = const Value.absent(),
+    this.folioKind = const Value.absent(),
+    this.matchKey = const Value.absent(),
+    this.physIndex = const Value.absent(),
+    this.canvasLabel = const Value.absent(),
+    this.iiifServiceUrl = const Value.absent(),
+    this.thumbnailUrl = const Value.absent(),
+    this.license = const Value.absent(),
+    this.attribution = const Value.absent(),
+    this.sourceObjectUrl = const Value.absent(),
+    this.institutionObjectUrl = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int contentVersion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       workId = Value(workId),
+       contentVersion = Value(contentVersion);
+  static Insertable<SourceImage> custom({
+    Expression<String>? id,
+    Expression<String>? workId,
+    Expression<String>? folio,
+    Expression<String>? folioKind,
+    Expression<String>? matchKey,
+    Expression<int>? physIndex,
+    Expression<String>? canvasLabel,
+    Expression<String>? iiifServiceUrl,
+    Expression<String>? thumbnailUrl,
+    Expression<String>? license,
+    Expression<String>? attribution,
+    Expression<String>? sourceObjectUrl,
+    Expression<String>? institutionObjectUrl,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? contentVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workId != null) 'work_id': workId,
+      if (folio != null) 'folio': folio,
+      if (folioKind != null) 'folio_kind': folioKind,
+      if (matchKey != null) 'match_key': matchKey,
+      if (physIndex != null) 'phys_index': physIndex,
+      if (canvasLabel != null) 'canvas_label': canvasLabel,
+      if (iiifServiceUrl != null) 'iiif_service_url': iiifServiceUrl,
+      if (thumbnailUrl != null) 'thumbnail_url': thumbnailUrl,
+      if (license != null) 'license': license,
+      if (attribution != null) 'attribution': attribution,
+      if (sourceObjectUrl != null) 'source_object_url': sourceObjectUrl,
+      if (institutionObjectUrl != null)
+        'institution_object_url': institutionObjectUrl,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (contentVersion != null) 'content_version': contentVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SourceImagesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? workId,
+    Value<String?>? folio,
+    Value<String?>? folioKind,
+    Value<String?>? matchKey,
+    Value<int?>? physIndex,
+    Value<String?>? canvasLabel,
+    Value<String?>? iiifServiceUrl,
+    Value<String?>? thumbnailUrl,
+    Value<String?>? license,
+    Value<String?>? attribution,
+    Value<String?>? sourceObjectUrl,
+    Value<String?>? institutionObjectUrl,
+    Value<DateTime?>? updatedAt,
+    Value<int>? contentVersion,
+    Value<int>? rowid,
+  }) {
+    return SourceImagesCompanion(
+      id: id ?? this.id,
+      workId: workId ?? this.workId,
+      folio: folio ?? this.folio,
+      folioKind: folioKind ?? this.folioKind,
+      matchKey: matchKey ?? this.matchKey,
+      physIndex: physIndex ?? this.physIndex,
+      canvasLabel: canvasLabel ?? this.canvasLabel,
+      iiifServiceUrl: iiifServiceUrl ?? this.iiifServiceUrl,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      license: license ?? this.license,
+      attribution: attribution ?? this.attribution,
+      sourceObjectUrl: sourceObjectUrl ?? this.sourceObjectUrl,
+      institutionObjectUrl: institutionObjectUrl ?? this.institutionObjectUrl,
+      updatedAt: updatedAt ?? this.updatedAt,
+      contentVersion: contentVersion ?? this.contentVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workId.present) {
+      map['work_id'] = Variable<String>(workId.value);
+    }
+    if (folio.present) {
+      map['folio'] = Variable<String>(folio.value);
+    }
+    if (folioKind.present) {
+      map['folio_kind'] = Variable<String>(folioKind.value);
+    }
+    if (matchKey.present) {
+      map['match_key'] = Variable<String>(matchKey.value);
+    }
+    if (physIndex.present) {
+      map['phys_index'] = Variable<int>(physIndex.value);
+    }
+    if (canvasLabel.present) {
+      map['canvas_label'] = Variable<String>(canvasLabel.value);
+    }
+    if (iiifServiceUrl.present) {
+      map['iiif_service_url'] = Variable<String>(iiifServiceUrl.value);
+    }
+    if (thumbnailUrl.present) {
+      map['thumbnail_url'] = Variable<String>(thumbnailUrl.value);
+    }
+    if (license.present) {
+      map['license'] = Variable<String>(license.value);
+    }
+    if (attribution.present) {
+      map['attribution'] = Variable<String>(attribution.value);
+    }
+    if (sourceObjectUrl.present) {
+      map['source_object_url'] = Variable<String>(sourceObjectUrl.value);
+    }
+    if (institutionObjectUrl.present) {
+      map['institution_object_url'] = Variable<String>(
+        institutionObjectUrl.value,
+      );
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (contentVersion.present) {
+      map['content_version'] = Variable<int>(contentVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SourceImagesCompanion(')
+          ..write('id: $id, ')
+          ..write('workId: $workId, ')
+          ..write('folio: $folio, ')
+          ..write('folioKind: $folioKind, ')
+          ..write('matchKey: $matchKey, ')
+          ..write('physIndex: $physIndex, ')
+          ..write('canvasLabel: $canvasLabel, ')
+          ..write('iiifServiceUrl: $iiifServiceUrl, ')
+          ..write('thumbnailUrl: $thumbnailUrl, ')
+          ..write('license: $license, ')
+          ..write('attribution: $attribution, ')
+          ..write('sourceObjectUrl: $sourceObjectUrl, ')
+          ..write('institutionObjectUrl: $institutionObjectUrl, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('contentVersion: $contentVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LocalSyncMetaTable extends LocalSyncMeta
     with TableInfo<$LocalSyncMetaTable, LocalSyncMetaData> {
   @override
@@ -22144,6 +23792,8 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
       $GlossaryTranslationsTable(this);
   late final $ImagesTable images = $ImagesTable(this);
   late final $PassageImagesTable passageImages = $PassageImagesTable(this);
+  late final $SourceWorksTable sourceWorks = $SourceWorksTable(this);
+  late final $SourceImagesTable sourceImages = $SourceImagesTable(this);
   late final $LocalSyncMetaTable localSyncMeta = $LocalSyncMetaTable(this);
   late final $LocalTrainingSessionsTable localTrainingSessions =
       $LocalTrainingSessionsTable(this);
@@ -22193,6 +23843,8 @@ abstract class _$HemaDatabase extends GeneratedDatabase {
     glossaryTranslations,
     images,
     passageImages,
+    sourceWorks,
+    sourceImages,
     localSyncMeta,
     localTrainingSessions,
     localSessionEntries,
@@ -29398,6 +31050,773 @@ typedef $$PassageImagesTableProcessedTableManager =
       PassageImage,
       PrefetchHooks Function()
     >;
+typedef $$SourceWorksTableCreateCompanionBuilder =
+    SourceWorksCompanion Function({
+      required String workId,
+      Value<String?> manuscriptId,
+      required String title,
+      Value<String?> shelfmark,
+      Value<String?> institution,
+      Value<String?> sourceObjectUrl,
+      Value<String?> iiifManifestUrl,
+      Value<String?> license,
+      Value<String?> attribution,
+      Value<String?> notes,
+      Value<DateTime?> updatedAt,
+      required int contentVersion,
+      Value<int> rowid,
+    });
+typedef $$SourceWorksTableUpdateCompanionBuilder =
+    SourceWorksCompanion Function({
+      Value<String> workId,
+      Value<String?> manuscriptId,
+      Value<String> title,
+      Value<String?> shelfmark,
+      Value<String?> institution,
+      Value<String?> sourceObjectUrl,
+      Value<String?> iiifManifestUrl,
+      Value<String?> license,
+      Value<String?> attribution,
+      Value<String?> notes,
+      Value<DateTime?> updatedAt,
+      Value<int> contentVersion,
+      Value<int> rowid,
+    });
+
+class $$SourceWorksTableFilterComposer
+    extends Composer<_$HemaDatabase, $SourceWorksTable> {
+  $$SourceWorksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get workId => $composableBuilder(
+    column: $table.workId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shelfmark => $composableBuilder(
+    column: $table.shelfmark,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get institution => $composableBuilder(
+    column: $table.institution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceObjectUrl => $composableBuilder(
+    column: $table.sourceObjectUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iiifManifestUrl => $composableBuilder(
+    column: $table.iiifManifestUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get license => $composableBuilder(
+    column: $table.license,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attribution => $composableBuilder(
+    column: $table.attribution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SourceWorksTableOrderingComposer
+    extends Composer<_$HemaDatabase, $SourceWorksTable> {
+  $$SourceWorksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get workId => $composableBuilder(
+    column: $table.workId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shelfmark => $composableBuilder(
+    column: $table.shelfmark,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get institution => $composableBuilder(
+    column: $table.institution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceObjectUrl => $composableBuilder(
+    column: $table.sourceObjectUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iiifManifestUrl => $composableBuilder(
+    column: $table.iiifManifestUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get license => $composableBuilder(
+    column: $table.license,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attribution => $composableBuilder(
+    column: $table.attribution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SourceWorksTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $SourceWorksTable> {
+  $$SourceWorksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get workId =>
+      $composableBuilder(column: $table.workId, builder: (column) => column);
+
+  GeneratedColumn<String> get manuscriptId => $composableBuilder(
+    column: $table.manuscriptId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get shelfmark =>
+      $composableBuilder(column: $table.shelfmark, builder: (column) => column);
+
+  GeneratedColumn<String> get institution => $composableBuilder(
+    column: $table.institution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceObjectUrl => $composableBuilder(
+    column: $table.sourceObjectUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get iiifManifestUrl => $composableBuilder(
+    column: $table.iiifManifestUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get license =>
+      $composableBuilder(column: $table.license, builder: (column) => column);
+
+  GeneratedColumn<String> get attribution => $composableBuilder(
+    column: $table.attribution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$SourceWorksTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $SourceWorksTable,
+          SourceWork,
+          $$SourceWorksTableFilterComposer,
+          $$SourceWorksTableOrderingComposer,
+          $$SourceWorksTableAnnotationComposer,
+          $$SourceWorksTableCreateCompanionBuilder,
+          $$SourceWorksTableUpdateCompanionBuilder,
+          (
+            SourceWork,
+            BaseReferences<_$HemaDatabase, $SourceWorksTable, SourceWork>,
+          ),
+          SourceWork,
+          PrefetchHooks Function()
+        > {
+  $$SourceWorksTableTableManager(_$HemaDatabase db, $SourceWorksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SourceWorksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SourceWorksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SourceWorksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> workId = const Value.absent(),
+                Value<String?> manuscriptId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> shelfmark = const Value.absent(),
+                Value<String?> institution = const Value.absent(),
+                Value<String?> sourceObjectUrl = const Value.absent(),
+                Value<String?> iiifManifestUrl = const Value.absent(),
+                Value<String?> license = const Value.absent(),
+                Value<String?> attribution = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> contentVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SourceWorksCompanion(
+                workId: workId,
+                manuscriptId: manuscriptId,
+                title: title,
+                shelfmark: shelfmark,
+                institution: institution,
+                sourceObjectUrl: sourceObjectUrl,
+                iiifManifestUrl: iiifManifestUrl,
+                license: license,
+                attribution: attribution,
+                notes: notes,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String workId,
+                Value<String?> manuscriptId = const Value.absent(),
+                required String title,
+                Value<String?> shelfmark = const Value.absent(),
+                Value<String?> institution = const Value.absent(),
+                Value<String?> sourceObjectUrl = const Value.absent(),
+                Value<String?> iiifManifestUrl = const Value.absent(),
+                Value<String?> license = const Value.absent(),
+                Value<String?> attribution = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                required int contentVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => SourceWorksCompanion.insert(
+                workId: workId,
+                manuscriptId: manuscriptId,
+                title: title,
+                shelfmark: shelfmark,
+                institution: institution,
+                sourceObjectUrl: sourceObjectUrl,
+                iiifManifestUrl: iiifManifestUrl,
+                license: license,
+                attribution: attribution,
+                notes: notes,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SourceWorksTable, SourceWork>(table),
+                  BaseReferences<_$HemaDatabase, $SourceWorksTable, SourceWork>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SourceWorksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $SourceWorksTable,
+      SourceWork,
+      $$SourceWorksTableFilterComposer,
+      $$SourceWorksTableOrderingComposer,
+      $$SourceWorksTableAnnotationComposer,
+      $$SourceWorksTableCreateCompanionBuilder,
+      $$SourceWorksTableUpdateCompanionBuilder,
+      (
+        SourceWork,
+        BaseReferences<_$HemaDatabase, $SourceWorksTable, SourceWork>,
+      ),
+      SourceWork,
+      PrefetchHooks Function()
+    >;
+typedef $$SourceImagesTableCreateCompanionBuilder =
+    SourceImagesCompanion Function({
+      required String id,
+      required String workId,
+      Value<String?> folio,
+      Value<String?> folioKind,
+      Value<String?> matchKey,
+      Value<int?> physIndex,
+      Value<String?> canvasLabel,
+      Value<String?> iiifServiceUrl,
+      Value<String?> thumbnailUrl,
+      Value<String?> license,
+      Value<String?> attribution,
+      Value<String?> sourceObjectUrl,
+      Value<String?> institutionObjectUrl,
+      Value<DateTime?> updatedAt,
+      required int contentVersion,
+      Value<int> rowid,
+    });
+typedef $$SourceImagesTableUpdateCompanionBuilder =
+    SourceImagesCompanion Function({
+      Value<String> id,
+      Value<String> workId,
+      Value<String?> folio,
+      Value<String?> folioKind,
+      Value<String?> matchKey,
+      Value<int?> physIndex,
+      Value<String?> canvasLabel,
+      Value<String?> iiifServiceUrl,
+      Value<String?> thumbnailUrl,
+      Value<String?> license,
+      Value<String?> attribution,
+      Value<String?> sourceObjectUrl,
+      Value<String?> institutionObjectUrl,
+      Value<DateTime?> updatedAt,
+      Value<int> contentVersion,
+      Value<int> rowid,
+    });
+
+class $$SourceImagesTableFilterComposer
+    extends Composer<_$HemaDatabase, $SourceImagesTable> {
+  $$SourceImagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workId => $composableBuilder(
+    column: $table.workId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folio => $composableBuilder(
+    column: $table.folio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folioKind => $composableBuilder(
+    column: $table.folioKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get matchKey => $composableBuilder(
+    column: $table.matchKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get physIndex => $composableBuilder(
+    column: $table.physIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get canvasLabel => $composableBuilder(
+    column: $table.canvasLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iiifServiceUrl => $composableBuilder(
+    column: $table.iiifServiceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get thumbnailUrl => $composableBuilder(
+    column: $table.thumbnailUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get license => $composableBuilder(
+    column: $table.license,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attribution => $composableBuilder(
+    column: $table.attribution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceObjectUrl => $composableBuilder(
+    column: $table.sourceObjectUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get institutionObjectUrl => $composableBuilder(
+    column: $table.institutionObjectUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SourceImagesTableOrderingComposer
+    extends Composer<_$HemaDatabase, $SourceImagesTable> {
+  $$SourceImagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workId => $composableBuilder(
+    column: $table.workId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get folio => $composableBuilder(
+    column: $table.folio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get folioKind => $composableBuilder(
+    column: $table.folioKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get matchKey => $composableBuilder(
+    column: $table.matchKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get physIndex => $composableBuilder(
+    column: $table.physIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get canvasLabel => $composableBuilder(
+    column: $table.canvasLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iiifServiceUrl => $composableBuilder(
+    column: $table.iiifServiceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get thumbnailUrl => $composableBuilder(
+    column: $table.thumbnailUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get license => $composableBuilder(
+    column: $table.license,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attribution => $composableBuilder(
+    column: $table.attribution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceObjectUrl => $composableBuilder(
+    column: $table.sourceObjectUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get institutionObjectUrl => $composableBuilder(
+    column: $table.institutionObjectUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SourceImagesTableAnnotationComposer
+    extends Composer<_$HemaDatabase, $SourceImagesTable> {
+  $$SourceImagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workId =>
+      $composableBuilder(column: $table.workId, builder: (column) => column);
+
+  GeneratedColumn<String> get folio =>
+      $composableBuilder(column: $table.folio, builder: (column) => column);
+
+  GeneratedColumn<String> get folioKind =>
+      $composableBuilder(column: $table.folioKind, builder: (column) => column);
+
+  GeneratedColumn<String> get matchKey =>
+      $composableBuilder(column: $table.matchKey, builder: (column) => column);
+
+  GeneratedColumn<int> get physIndex =>
+      $composableBuilder(column: $table.physIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get canvasLabel => $composableBuilder(
+    column: $table.canvasLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get iiifServiceUrl => $composableBuilder(
+    column: $table.iiifServiceUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get thumbnailUrl => $composableBuilder(
+    column: $table.thumbnailUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get license =>
+      $composableBuilder(column: $table.license, builder: (column) => column);
+
+  GeneratedColumn<String> get attribution => $composableBuilder(
+    column: $table.attribution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceObjectUrl => $composableBuilder(
+    column: $table.sourceObjectUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get institutionObjectUrl => $composableBuilder(
+    column: $table.institutionObjectUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get contentVersion => $composableBuilder(
+    column: $table.contentVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$SourceImagesTableTableManager
+    extends
+        RootTableManager<
+          _$HemaDatabase,
+          $SourceImagesTable,
+          SourceImage,
+          $$SourceImagesTableFilterComposer,
+          $$SourceImagesTableOrderingComposer,
+          $$SourceImagesTableAnnotationComposer,
+          $$SourceImagesTableCreateCompanionBuilder,
+          $$SourceImagesTableUpdateCompanionBuilder,
+          (
+            SourceImage,
+            BaseReferences<_$HemaDatabase, $SourceImagesTable, SourceImage>,
+          ),
+          SourceImage,
+          PrefetchHooks Function()
+        > {
+  $$SourceImagesTableTableManager(_$HemaDatabase db, $SourceImagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SourceImagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SourceImagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SourceImagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> workId = const Value.absent(),
+                Value<String?> folio = const Value.absent(),
+                Value<String?> folioKind = const Value.absent(),
+                Value<String?> matchKey = const Value.absent(),
+                Value<int?> physIndex = const Value.absent(),
+                Value<String?> canvasLabel = const Value.absent(),
+                Value<String?> iiifServiceUrl = const Value.absent(),
+                Value<String?> thumbnailUrl = const Value.absent(),
+                Value<String?> license = const Value.absent(),
+                Value<String?> attribution = const Value.absent(),
+                Value<String?> sourceObjectUrl = const Value.absent(),
+                Value<String?> institutionObjectUrl = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> contentVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SourceImagesCompanion(
+                id: id,
+                workId: workId,
+                folio: folio,
+                folioKind: folioKind,
+                matchKey: matchKey,
+                physIndex: physIndex,
+                canvasLabel: canvasLabel,
+                iiifServiceUrl: iiifServiceUrl,
+                thumbnailUrl: thumbnailUrl,
+                license: license,
+                attribution: attribution,
+                sourceObjectUrl: sourceObjectUrl,
+                institutionObjectUrl: institutionObjectUrl,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String workId,
+                Value<String?> folio = const Value.absent(),
+                Value<String?> folioKind = const Value.absent(),
+                Value<String?> matchKey = const Value.absent(),
+                Value<int?> physIndex = const Value.absent(),
+                Value<String?> canvasLabel = const Value.absent(),
+                Value<String?> iiifServiceUrl = const Value.absent(),
+                Value<String?> thumbnailUrl = const Value.absent(),
+                Value<String?> license = const Value.absent(),
+                Value<String?> attribution = const Value.absent(),
+                Value<String?> sourceObjectUrl = const Value.absent(),
+                Value<String?> institutionObjectUrl = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                required int contentVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => SourceImagesCompanion.insert(
+                id: id,
+                workId: workId,
+                folio: folio,
+                folioKind: folioKind,
+                matchKey: matchKey,
+                physIndex: physIndex,
+                canvasLabel: canvasLabel,
+                iiifServiceUrl: iiifServiceUrl,
+                thumbnailUrl: thumbnailUrl,
+                license: license,
+                attribution: attribution,
+                sourceObjectUrl: sourceObjectUrl,
+                institutionObjectUrl: institutionObjectUrl,
+                updatedAt: updatedAt,
+                contentVersion: contentVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SourceImagesTable, SourceImage>(table),
+                  BaseReferences<
+                    _$HemaDatabase,
+                    $SourceImagesTable,
+                    SourceImage
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SourceImagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HemaDatabase,
+      $SourceImagesTable,
+      SourceImage,
+      $$SourceImagesTableFilterComposer,
+      $$SourceImagesTableOrderingComposer,
+      $$SourceImagesTableAnnotationComposer,
+      $$SourceImagesTableCreateCompanionBuilder,
+      $$SourceImagesTableUpdateCompanionBuilder,
+      (
+        SourceImage,
+        BaseReferences<_$HemaDatabase, $SourceImagesTable, SourceImage>,
+      ),
+      SourceImage,
+      PrefetchHooks Function()
+    >;
 typedef $$LocalSyncMetaTableCreateCompanionBuilder =
     LocalSyncMetaCompanion Function({
       Value<int> id,
@@ -33447,6 +35866,10 @@ class $HemaDatabaseManager {
       $$ImagesTableTableManager(_db, _db.images);
   $$PassageImagesTableTableManager get passageImages =>
       $$PassageImagesTableTableManager(_db, _db.passageImages);
+  $$SourceWorksTableTableManager get sourceWorks =>
+      $$SourceWorksTableTableManager(_db, _db.sourceWorks);
+  $$SourceImagesTableTableManager get sourceImages =>
+      $$SourceImagesTableTableManager(_db, _db.sourceImages);
   $$LocalSyncMetaTableTableManager get localSyncMeta =>
       $$LocalSyncMetaTableTableManager(_db, _db.localSyncMeta);
   $$LocalTrainingSessionsTableTableManager get localTrainingSessions =>

@@ -11,6 +11,7 @@ import 'package:hema_app/ui/widgets/ai_generated_label.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
+import 'package:hema_app/ui/widgets/facsimile_widget.dart';
 import 'package:hema_app/ui/widgets/passage_image_widget.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
 import 'package:hema_app/data/local/own_sources_repository.dart';
@@ -140,8 +141,17 @@ class ChapterDetailScreen extends ConsumerWidget {
                 ChapterTreeTile(workId: workId, chapter: child),
             ],
             const SizedBox(height: 16),
+            if (data.facsimile != null) ...[
+              FacsimileStrip(info: data.facsimile!),
+              const SizedBox(height: 16),
+            ],
             if (data.passages.isEmpty)
-              Text(l10n.emptyPassages)
+              Text(
+                data.facsimile != null
+                    ? l10n.facsimileNoText
+                    : l10n.emptyPassages,
+                key: const Key('chapter-no-passages'),
+              )
             else
               for (final p in data.passages) ...[
                 if (p.id == focusPassageId)

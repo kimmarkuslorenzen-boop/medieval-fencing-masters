@@ -2084,6 +2084,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{name}” contains {blocks, plural, =1{1 block} other{{blocks} blocks}}. What should happen to them? Catalog, favourites and progress stay.'**
   String folderDeleteNonEmptyFlat(String name, int blocks);
+
+  /// No description provided for @facsimileHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Facsimile: {count, plural, =1{1 page} other{{count} pages}} of this chapter'**
+  String facsimileHeading(int count);
+
+  /// No description provided for @facsimilePageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'fol. {folio}'**
+  String facsimilePageLabel(String folio);
+
+  /// No description provided for @facsimileOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'View folio {folio} larger'**
+  String facsimileOpenPage(String folio);
+
+  /// No description provided for @facsimileSourceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String facsimileSourceLine(String source);
+
+  /// No description provided for @facsimileLicenseLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence: {license}'**
+  String facsimileLicenseLine(String license);
+
+  /// No description provided for @facsimileLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages are loaded from the museum at reduced size only as you scroll (internet needed). The rest of the app works offline.'**
+  String get facsimileLoadHint;
+
+  /// No description provided for @facsimileNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'This chapter has no text yet. The facsimile pages show the source.'**
+  String get facsimileNoText;
+
+  /// No description provided for @facsimileWorkSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Digitised: {count, plural, =1{1 page} other{{count} pages}} · {license}'**
+  String facsimileWorkSummary(int count, String license);
+
+  /// No description provided for @facsimileWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital facsimile'**
+  String get facsimileWorkTitle;
+
+  /// No description provided for @attributionLicenseLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open licence'**
+  String get attributionLicenseLink;
 }
 
 class _AppLocalizationsDelegate

@@ -62,3 +62,11 @@ Training: nested folders, reorder, rename, delete (8 Dec 2026, local web release
 - `web_training_rename_dialog.png`: rename dialog (pencil icon in the app bar, or ⋮ on a folder in the list).
 - `web_training_delete_dialog.png`: delete dialog for a folder with content: Abbrechen / Inhalt verschieben nach … / Alles löschen.
 
+
+Fiore dei Liberi und Getty-Faksimile (9 Dec 2026, local web release build against the live catalog):
+
+- `web_fiore_masters.png`: Bücher-Tab with "Fiore dei Liberi · Italienische Schule" and its source line.
+- `web_fiore_master.png`: master view with biography (Wiktenauer, CC BY-SA 4.0), the four manuscripts (BnF and Morgan have no chapters, link-only) and the Getty chapters.
+- `web_fiore_work_tree.png`: work tree of Ms. Ludwig XV 13 with the "Digitalisat" card (92 pages, CC0 1.0, source) and 13 chapters.
+- `web_fiore_chapter.png`: chapter "Dolch (9r – 18v, 38r – 38v)": 22 facsimile pages, source and licence above the strip; the chapter has no text yet.
+- `web_fiore_getty_image.png`: folio 9r enlarged, with Getty attribution, "Lizenz: CC0 1.0" and links to licence and source.

@@ -4,6 +4,7 @@ import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/data/local/own_sources_repository.dart'
     show kOwnWorkId;
 import 'package:hema_app/data/repositories/content_models.dart';
+import 'package:hema_app/data/repositories/folio_ranges.dart';
 
 /// UI reads only from the local Drift database (single source of truth).
 class ContentRepository {
@@ -152,6 +153,62 @@ class ContentRepository {
       exemplars: exemplars,
       chapters: chapters,
       unchapteredCount: loose.length,
+      facsimile: await facsimileForManuscript(id),
+    );
+  }
+
+  /// Published facsimile of a book. Without [chapterTitle] only the
+  /// provenance and the page count are returned; with it the pages whose
+  /// folio lies in the title's ranges ("… (9r – 18v, 38r – 38v)") are
+  /// included, in leaf order. Null when the book has no published pages.
+  Future<FacsimileInfo?> facsimileForManuscript(
+    String manuscriptId, {
+    String? chapterTitle,
+  }) async {
+    final work = await (_db.select(
+      _db.sourceWorks,
+    )..where((t) => t.manuscriptId.equals(manuscriptId))).getSingleOrNull();
+    if (work == null) return null;
+    final rows = await (_db.select(
+      _db.sourceImages,
+    )..where((t) => t.workId.equals(work.workId))).get();
+    if (rows.isEmpty) return null;
+    final pages = <MapEntry<FolioKey, FacsimilePage>>[];
+    if (chapterTitle != null) {
+      final ranges = parseFolioRanges(chapterTitle);
+      for (final r in rows) {
+        final key = FolioKey.tryParse(r.matchKey ?? r.folio);
+        final service = (r.iiifServiceUrl ?? '').trim();
+        if (key == null || service.isEmpty) continue;
+        if (!ranges.any((range) => range.contains(key))) continue;
+        pages.add(
+          MapEntry(
+            key,
+            FacsimilePage(
+              id: r.id,
+              folio: key.toString(),
+              thumbnailUrl: (r.thumbnailUrl ?? '').trim().isNotEmpty
+                  ? r.thumbnailUrl!
+                  : '$service/full/,300/0/default.jpg',
+              imageUrl: '$service/full/,1400/0/default.jpg',
+              attribution: r.attribution ?? work.attribution,
+              licenseUrl: r.license ?? work.license,
+              sourceUrl: r.institutionObjectUrl ?? r.sourceObjectUrl,
+            ),
+          ),
+        );
+      }
+      pages.sort((a, b) => a.key.compareTo(b.key));
+    }
+    return FacsimileInfo(
+      workId: work.workId,
+      title: work.title,
+      institution: work.institution,
+      attribution: work.attribution,
+      licenseUrl: work.license,
+      sourceUrl: work.sourceObjectUrl,
+      pageCount: rows.length,
+      pages: [for (final p in pages) p.value],
     );
   }
 
@@ -385,6 +442,11 @@ class ContentRepository {
       children: chapter.children,
       passages: passages,
       exemplars: exemplars,
+      facsimile: await _chapterFacsimile(
+        row.manuscriptId,
+        chapter.title,
+        chapter.titleSource,
+      ),
       siblings: at < 0
           ? const []
           : [
@@ -395,6 +457,21 @@ class ContentRepository {
       next: at >= 0 && at + 1 < order.length ? order[at + 1] : null,
       firstReading: firstReading,
     );
+  }
+
+  Future<FacsimileInfo?> _chapterFacsimile(
+    String manuscriptId,
+    String title,
+    String? titleSource,
+  ) async {
+    var info = await facsimileForManuscript(manuscriptId, chapterTitle: title);
+    if ((info?.pages.isEmpty ?? true) && titleSource != null) {
+      info = await facsimileForManuscript(
+        manuscriptId,
+        chapterTitle: titleSource,
+      );
+    }
+    return (info == null || info.pages.isEmpty) ? null : info;
   }
 
   Future<PassageView> _passageView(TextPassage p, String lang) async {

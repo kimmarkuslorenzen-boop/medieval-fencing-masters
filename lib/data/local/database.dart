@@ -29,6 +29,8 @@ part 'database.g.dart';
     GlossaryTranslations,
     Images,
     PassageImages,
+    SourceWorks,
+    SourceImages,
     LocalSyncMeta,
     LocalTrainingSessions,
     LocalSessionEntries,
@@ -53,7 +55,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -203,6 +205,23 @@ class HemaDatabase extends _$HemaDatabase {
           await m.addColumn(
             localTrainingFolders,
             localTrainingFolders.parentId,
+          );
+        }
+      }
+      if (from < 13) {
+        // Facsimile tables (works, source_images; additive, e.g. Fiore dei
+        // Liberi / Getty). Their server rows got a content_version only
+        // after other clients had passed it, so the watermark is reset once:
+        // the next sync is a full pull and cannot miss them.
+        if (!await _hasTable('source_works')) {
+          await m.createTable(sourceWorks);
+        }
+        if (!await _hasTable('source_images')) {
+          await m.createTable(sourceImages);
+        }
+        if (await _hasTable('local_sync_meta')) {
+          await customStatement(
+            'UPDATE local_sync_meta SET last_content_version = 0',
           );
         }
       }

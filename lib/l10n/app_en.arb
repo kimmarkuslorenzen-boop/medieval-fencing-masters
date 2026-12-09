@@ -810,5 +810,60 @@
         "type": "int"
       }
     }
-  }
+  },
+  "facsimileHeading": "Facsimile: {count, plural, =1{1 page} other{{count} pages}} of this chapter",
+  "@facsimileHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "facsimilePageLabel": "fol. {folio}",
+  "@facsimilePageLabel": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileOpenPage": "View folio {folio} larger",
+  "@facsimileOpenPage": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileSourceLine": "Source: {source}",
+  "@facsimileSourceLine": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileLicenseLine": "Licence: {license}",
+  "@facsimileLicenseLine": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileLoadHint": "Pages are loaded from the museum at reduced size only as you scroll (internet needed). The rest of the app works offline.",
+  "facsimileNoText": "This chapter has no text yet. The facsimile pages show the source.",
+  "facsimileWorkSummary": "Digitised: {count, plural, =1{1 page} other{{count} pages}} · {license}",
+  "@facsimileWorkSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileWorkTitle": "Digital facsimile",
+  "attributionLicenseLink": "Open licence"
 }

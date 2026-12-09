@@ -29,6 +29,8 @@ const kSyncedTables = <String>[
   'glossary_translations',
   'images',
   'passage_images',
+  'works',
+  'source_images',
 ];
 
 typedef RowUpserter = Future<void> Function(List<Map<String, dynamic>> rows);
@@ -55,6 +57,7 @@ const kCatalogTables = <String>{
   'digital_exemplars',
   'glossary_terms',
   'glossary_translations',
+  'works',
 };
 
 /// Explicit column lists (exactly what [ContentMapper] reads), so new or
@@ -125,8 +128,20 @@ const kSyncColumns = <String, String>{
   'passage_images':
       'id,passage_id,image_id,figure_label,sort_order,assignment_confidence,'
       'notes,review_status,created_at,updated_at,content_version',
+  // Facsimile provenance (works) and published folios (source_images). Only
+  // the columns the app shows; image bytes stay at the holding institution.
+  'works':
+      'work_id,manuscript_id,title,shelfmark,institution,source_object_url,'
+      'iiif_manifest_url,license,attribution,notes,updated_at,content_version',
+  'source_images':
+      'id,work_id,folio,folio_kind,match_key,phys_index,canvas_label,'
+      'institution_iiif_service_url,thumbnail_url,license,attribution,'
+      'source_object_url,institution_object_url,updated_at,content_version',
   'content_deletions': 'id,table_name,row_id,content_version',
 };
+
+/// Keyset column per table (default `id`); `works` has a text key.
+const kSyncKeyColumns = <String, String>{'works': 'work_id'};
 
 /// Pull order: catalog first (masters/books/chapters), heavy text tables last.
 const kSyncPriority = <String>[
@@ -152,6 +167,8 @@ const kSyncPriority = <String>[
   'passage_translations',
   'images',
   'passage_images',
+  'works',
+  'source_images',
 ];
 
 enum SyncPhase { checking, deletions, catalog, texts, indexing, done }
@@ -262,6 +279,8 @@ class ContentSyncService {
       ),
       'images': up(_db.images, mapper.image),
       'passage_images': up(_db.passageImages, mapper.passageImage),
+      'works': up(_db.sourceWorks, mapper.sourceWork),
+      'source_images': up(_db.sourceImages, mapper.sourceImage),
     };
   }
 
@@ -513,6 +532,8 @@ class ContentSyncService {
         await (_db.delete(
           _db.passageImages,
         )..where((t) => t.id.isIn(ids))).go();
+      case 'source_images':
+        await (_db.delete(_db.sourceImages)..where((t) => t.id.isIn(ids))).go();
       default:
         break;
     }
@@ -544,20 +565,23 @@ class ContentSyncService {
   ) async {
     String? lastId;
     final columns = kSyncColumns[table] ?? '*';
+    final keyColumn = kSyncKeyColumns[table] ?? 'id';
     while (true) {
       var query = _client
           .from(table)
           .select(columns)
           .gt('content_version', sinceVersion)
           .lte('content_version', untilVersion);
-      if (lastId != null) query = query.gt('id', lastId);
-      final rows = await query.order('id', ascending: true).limit(pageSize);
+      if (lastId != null) query = query.gt(keyColumn, lastId);
+      final rows = await query
+          .order(keyColumn, ascending: true)
+          .limit(pageSize);
       final list = (rows as List)
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
       if (list.isNotEmpty) {
         await onPage(list);
-        lastId = list.last['id'] as String?;
+        lastId = list.last[keyColumn] as String?;
       }
       if (list.length < pageSize || lastId == null) break;
     }

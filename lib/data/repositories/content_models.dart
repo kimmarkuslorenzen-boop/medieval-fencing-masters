@@ -87,6 +87,75 @@ class WorkListItem {
   final AttributionView? attribution;
 }
 
+/// One facsimile page that stays at the holding institution (IIIF). Only
+/// reduced renditions are requested.
+class FacsimilePage {
+  const FacsimilePage({
+    required this.id,
+    required this.folio,
+    required this.thumbnailUrl,
+    required this.imageUrl,
+    this.attribution,
+    this.licenseUrl,
+    this.sourceUrl,
+  });
+
+  final String id;
+  final String folio;
+
+  /// Small rendition for the page strip (about 300 px high).
+  final String thumbnailUrl;
+
+  /// Reduced rendition for the zoom viewer (about 1400 px high).
+  final String imageUrl;
+  final String? attribution;
+  final String? licenseUrl;
+  final String? sourceUrl;
+
+  String get licenseLabel => facsimileLicenseLabel(licenseUrl);
+}
+
+/// Readable short licence name for a licence URL (e.g. CC0 1.0).
+String facsimileLicenseLabel(String? url) {
+  final u = (url ?? '').toLowerCase();
+  if (u.isEmpty) return '';
+  if (u.contains('publicdomain/zero')) return 'CC0 1.0';
+  if (u.contains('publicdomain/mark')) return 'Public Domain Mark 1.0';
+  final m = RegExp(r'licenses/([a-z\-]+)/([0-9.]+)').firstMatch(u);
+  if (m != null) return 'CC ${m.group(1)!.toUpperCase()} ${m.group(2)}';
+  return url!;
+}
+
+/// Facsimile of a digitised work (provenance) with the pages that belong to
+/// the chapter in question (all published pages for a work overview).
+class FacsimileInfo {
+  const FacsimileInfo({
+    required this.workId,
+    required this.title,
+    required this.pageCount,
+    required this.pages,
+    this.institution,
+    this.attribution,
+    this.licenseUrl,
+    this.sourceUrl,
+  });
+
+  final String workId;
+  final String title;
+  final String? institution;
+  final String? attribution;
+  final String? licenseUrl;
+  final String? sourceUrl;
+
+  /// All published pages of the work.
+  final int pageCount;
+
+  /// Pages of the chapter (empty for the work overview).
+  final List<FacsimilePage> pages;
+
+  String get licenseLabel => facsimileLicenseLabel(licenseUrl);
+}
+
 class PassageView {
   const PassageView({
     required this.id,
@@ -294,9 +363,13 @@ class WorkDetail {
     required this.exemplars,
     this.chapters = const [],
     this.unchapteredCount = 0,
+    this.facsimile,
   });
 
   final WorkListItem work;
+
+  /// Published facsimile (e.g. Getty CC0) of this book, if any.
+  final FacsimileInfo? facsimile;
   final List<PassageView> passages;
 
   /// Passages directly under the work (no chapter), e.g. Coburg Hz. 014.
@@ -377,9 +450,13 @@ class ChapterDetail {
     this.previous,
     this.next,
     this.firstReading,
+    this.facsimile,
   });
 
   final ChapterListItem chapter;
+
+  /// Facsimile pages that belong to this chapter (by folio range).
+  final FacsimileInfo? facsimile;
   final WorkListItem work;
   final ChapterListItem? parent;
   final List<ChapterListItem> children;

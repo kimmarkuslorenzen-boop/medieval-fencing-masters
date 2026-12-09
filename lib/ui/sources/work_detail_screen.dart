@@ -8,6 +8,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
+import 'package:hema_app/ui/widgets/facsimile_widget.dart';
 import 'package:hema_app/ui/widgets/catalog_loading.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -58,6 +59,8 @@ class WorkDetailScreen extends ConsumerWidget {
             ],
             if (w.attribution != null)
               AttributionWidget(attribution: w.attribution!, compact: true),
+            if (data.facsimile != null)
+              FacsimileSummaryCard(info: data.facsimile!),
             if (data.exemplars.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(

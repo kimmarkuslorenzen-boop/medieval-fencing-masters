@@ -6,11 +6,18 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://pinnate-buffer-nr0gk.ship.place/**
+**https://hill-dive-xuoel.ship.place/**
 
-Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach solltest du drei Meister sehen (Talhoffer, Meyer, Liechtenauer). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
+Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach siehst du die Meister, unter anderem neu **Fiore dei Liberi** (Italienische Schule). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
-**Der Link ist temporär.** Er läuft voraussichtlich bis **Dienstag, 15. Dezember 2026, 18:50 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+**Der Link ist temporär.** Er läuft voraussichtlich bis **Mittwoch, 16. Dezember 2026, 21:09 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
+
+Neu am 9. Dez. 2026: Fiore dei Liberi (Italienische Schule) mit Getty-Faksimile:
+
+- **Bücher** → *Fiore dei Liberi* (Tradition „Italienische Schule“) → vier Handschriften: Getty Ms. Ludwig XV 13 mit 13 Kapiteln; Morgan M.383, BnF Latin 11269 und Pisani Dossi sind nur verlinkt (Bilder werden nie eingebettet).
+- Das Werk **Il Fior di Battaglia (Ms. Ludwig XV 13)** zeigt oben die Karte **Digitalisat** (92 Seiten, Getty Open Content, CC0 1.0, mit Quelle und Lizenz). Jedes Kapitel (z. B. *Dolch (9r – 18v, 38r – 38v)*) zeigt darunter die zugehörigen Faksimile-Seiten als Leiste; sie werden erst beim Blättern in reduzierter Größe (300 px Vorschau, 1400 px beim Vergrößern) von media.getty.edu geladen. Tippen öffnet die Seite zum Zoomen, mit Quelle, Lizenz und Link zur Getty-Objektseite.
+- Zu den Fiore-Kapiteln gibt es **noch keinen Text** (nur Titel mit Folio-Bereich; keine Transkription/Übersetzung in der Datenbank). Der Hinweis „Zu diesem Kapitel gibt es noch keinen Text“ erscheint, die Seiten zeigen die Quelle.
+- Technik: Tabellen `works` und `source_images` haben jetzt `content_version` (Migration `20261209210000_works_source_images_sync.sql`, live eingespielt); die App synchronisiert sie als lokale Tabellen `source_works` / `source_images` (Schema 13). Beim Update auf Schema 13 wird die Sync-Marke einmal zurückgesetzt, damit jedes Gerät alles neu lädt. Nur veröffentlichte Seiten (`source_images.is_published`) sind öffentlich lesbar; derzeit nur die 92 Fiore-Seiten.
 
 Neu am 8. Dez. 2026: Training, Ordner verschachteln, sortieren, umbenennen, löschen:
 

@@ -1280,4 +1280,60 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '„$name“ enthält $_temp0. Was soll damit passieren? Katalog, Favoriten und Fortschritt bleiben.';
   }
+
+  @override
+  String facsimileHeading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seiten',
+      one: '1 Seite',
+    );
+    return 'Faksimile: $_temp0 dieses Kapitels';
+  }
+
+  @override
+  String facsimilePageLabel(String folio) {
+    return 'Bl. $folio';
+  }
+
+  @override
+  String facsimileOpenPage(String folio) {
+    return 'Blatt $folio vergrößern';
+  }
+
+  @override
+  String facsimileSourceLine(String source) {
+    return 'Quelle: $source';
+  }
+
+  @override
+  String facsimileLicenseLine(String license) {
+    return 'Lizenz: $license';
+  }
+
+  @override
+  String get facsimileLoadHint =>
+      'Die Seiten werden erst beim Blättern in reduzierter Größe vom Museum geladen (Internet nötig). Der Rest der App funktioniert offline.';
+
+  @override
+  String get facsimileNoText =>
+      'Zu diesem Kapitel gibt es noch keinen Text. Die Faksimile-Seiten zeigen die Quelle.';
+
+  @override
+  String facsimileWorkSummary(int count, String license) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seiten',
+      one: '1 Seite',
+    );
+    return 'Digitalisat: $_temp0 · $license';
+  }
+
+  @override
+  String get facsimileWorkTitle => 'Digitalisat';
+
+  @override
+  String get attributionLicenseLink => 'Lizenz öffnen';
 }

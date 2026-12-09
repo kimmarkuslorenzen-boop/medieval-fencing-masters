@@ -529,5 +529,60 @@
         "type": "int"
       }
     }
-  }
+  },
+  "facsimileHeading": "Faksimile: {count, plural, =1{1 Seite} other{{count} Seiten}} dieses Kapitels",
+  "@facsimileHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "facsimilePageLabel": "Bl. {folio}",
+  "@facsimilePageLabel": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileOpenPage": "Blatt {folio} vergrößern",
+  "@facsimileOpenPage": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileSourceLine": "Quelle: {source}",
+  "@facsimileSourceLine": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileLicenseLine": "Lizenz: {license}",
+  "@facsimileLicenseLine": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileLoadHint": "Die Seiten werden erst beim Blättern in reduzierter Größe vom Museum geladen (Internet nötig). Der Rest der App funktioniert offline.",
+  "facsimileNoText": "Zu diesem Kapitel gibt es noch keinen Text. Die Faksimile-Seiten zeigen die Quelle.",
+  "facsimileWorkSummary": "Digitalisat: {count, plural, =1{1 Seite} other{{count} Seiten}} · {license}",
+  "@facsimileWorkSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "facsimileWorkTitle": "Digitalisat",
+  "attributionLicenseLink": "Lizenz öffnen"
 }
