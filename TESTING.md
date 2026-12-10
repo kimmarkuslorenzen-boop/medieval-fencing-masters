@@ -6,9 +6,9 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://hill-dive-xuoel.ship.place/**
+**https://ember-coil-0cd52.ship.place/**
 
-Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach siehst du die Meister, unter anderem neu **Fiore dei Liberi** (Italienische Schule). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
+Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach siehst du die Meister (Stand 10.12.2026, Link gültig bis 17.12.2026 19:59 MEZ), unter anderem neu **Fiore dei Liberi** (Italienische Schule). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
 **Der Link ist temporär.** Er läuft voraussichtlich bis **Mittwoch, 16. Dezember 2026, 21:09 Uhr (Europe/Berlin)** ab und ändert sich nicht, solange die Seite nicht neu veröffentlicht wird. Er hängt nicht an einem Prozess auf der Entwicklungsmaschine.
 

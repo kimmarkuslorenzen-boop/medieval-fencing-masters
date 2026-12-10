@@ -70,3 +70,12 @@ Fiore dei Liberi und Getty-Faksimile (9 Dec 2026, local web release build agains
 - `web_fiore_work_tree.png`: work tree of Ms. Ludwig XV 13 with the "Digitalisat" card (92 pages, CC0 1.0, source) and 13 chapters.
 - `web_fiore_chapter.png`: chapter "Dolch (9r – 18v, 38r – 38v)": 22 facsimile pages, source and licence above the strip; the chapter has no text yet.
 - `web_fiore_getty_image.png`: folio 9r enlarged, with Getty attribution, "Lizenz: CC0 1.0" and links to licence and source.
+
+Training, Plus und ⋮-Menü (10 Dec 2026, local web release build against the live catalog):
+
+- `web_training2_01_overview_menu.png`: overview (top level) with the ⋮ menu of a folder: Umbenennen, Löschen, Nach oben, Nach unten, In anderen Ordner verschieben … ("Nach oben" greyed out for the first entry).
+- `web_training2_02_technique_menu.png`: the same ⋮ menu on a technique block inside a folder.
+- `web_training2_03_plus_doppelrundstreich.png`: technique page "Doppel-Rundstreich" with "Zum Trainingsordner hinzufügen" (+) first in the top bar.
+- `web_training2_04_plus_fiore_master.png`: Fiore dei Liberi (master) with the same + at the top.
+- `web_training2_04b_plus_fiore_chapters.png`: tapping it lists the 13 Getty chapters, all checked; each becomes one block with source and licence.
+- `web_training2_05_after_new_folder.png`: overview right after "Neuer Ordner": the new folder is in the list, the view stays on the overview.
