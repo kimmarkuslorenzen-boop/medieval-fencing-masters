@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hema_app/ui/training/add_to_folder.dart';
 import 'package:hema_app/data/local/own_sources_repository.dart';
 import 'package:hema_app/data/local/own_sources_tree.dart';
 import 'package:hema_app/ui/widgets/own_source_badge.dart';
@@ -34,6 +35,10 @@ class MasterDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.masterDetailTitle),
         actions: [
+          TrainingAddAction.master(
+            masterId: masterId,
+            masterName: master.asData?.value?.name ?? '',
+          ),
           FavoriteStar(targetType: FavoriteTargets.master, targetId: masterId),
           const LocaleToggleButton(),
         ],

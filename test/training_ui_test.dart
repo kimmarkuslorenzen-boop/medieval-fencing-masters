@@ -130,7 +130,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  testWidgets('folder list: create a folder and open it', (tester) async {
+  testWidgets('folder list: create a folder and stay in the overview', (
+    tester,
+  ) async {
     await pumpApp(tester, '/training');
     expect(find.textContaining('Noch keine Trainingsordner'), findsOneWidget);
     expect(find.byKey(const Key('training-import')), findsOneWidget);
@@ -142,8 +144,11 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('folder-name-save')));
     await settle(tester);
+    // Stays in the overview: the new folder is in the list, not opened.
     expect(find.text('Montag'), findsOneWidget);
-    expect(find.textContaining('Dieser Ordner hat noch keine'), findsOneWidget);
+    expect(find.byKey(const Key('folder-list')), findsOneWidget);
+    expect(find.byKey(const Key('folder-new')), findsOneWidget);
+    expect(find.textContaining('Dieser Ordner hat noch keine'), findsNothing);
     expect((await repo.listFolders()).single.folder.name, 'Montag');
     await cleanup(tester);
   });
@@ -277,7 +282,6 @@ void main() {
     await pumpApp(tester, '/training/folders/${res.folderIds.single}');
     expect(find.byKey(const Key('imported-banner')), findsOneWidget);
     expect(find.text('Nicht im Katalog'), findsOneWidget);
-    expect(find.byKey(const Key('folder-menu')), findsNothing);
     await tester.tap(find.byKey(const Key('folder-adopt')));
     await settle(tester);
     expect(find.byKey(const Key('imported-banner')), findsNothing);
@@ -419,7 +423,9 @@ void main() {
 
     await tester.tap(find.byKey(Key('folder-${f.id}')));
     await settle(tester);
-    await tester.tap(find.byKey(const Key('folder-rename')));
+    await tester.tap(find.byKey(Key('folder-menu-${f.id}')));
+    await settle(tester);
+    await tester.tap(find.byKey(Key('folder-rename-${f.id}')));
     await settle(tester);
     await tester.enterText(
       find.byKey(const Key('folder-name-field')),
@@ -435,7 +441,9 @@ void main() {
       'delete everything', (tester) async {
     final t = await nestedTree();
     await pumpApp(tester, '/training/folders/${t['lang']}');
-    await tester.tap(find.byKey(const Key('folder-delete')));
+    await tester.tap(find.byKey(Key('folder-menu-${t['lang']}')));
+    await settle(tester);
+    await tester.tap(find.byKey(Key('folder-delete-${t['lang']}')));
     await settle(tester);
     expect(find.byKey(const Key('folder-delete-dialog')), findsOneWidget);
     expect(find.textContaining('2 Blöcke'), findsWidgets);
@@ -450,7 +458,9 @@ void main() {
     expect(find.text('Aus Unterordnern'), findsNothing);
 
     // Delete everything on the (now childless) parent.
-    await tester.tap(find.byKey(const Key('folder-delete')));
+    await tester.tap(find.byKey(Key('folder-menu-${t['root']}')));
+    await settle(tester);
+    await tester.tap(find.byKey(Key('folder-delete-${t['root']}')));
     await settle(tester);
     expect(find.byKey(const Key('folder-delete-dialog')), findsOneWidget);
     await tester.tap(find.byKey(const Key('folder-delete-all')));
@@ -485,13 +495,17 @@ void main() {
   testWidgets('empty folder: plain confirm; cancel keeps it', (tester) async {
     final f = await repo.createFolder('Leer');
     await pumpApp(tester, '/training/folders/${f.id}');
-    await tester.tap(find.byKey(const Key('folder-delete')));
+    await tester.tap(find.byKey(Key('folder-menu-${f.id}')));
+    await settle(tester);
+    await tester.tap(find.byKey(Key('folder-delete-${f.id}')));
     await settle(tester);
     expect(find.byKey(const Key('folder-delete-all')), findsNothing);
     await tester.tap(find.text('Abbrechen'));
     await settle(tester);
     expect(await repo.getFolder(f.id), isNotNull);
-    await tester.tap(find.byKey(const Key('folder-delete')));
+    await tester.tap(find.byKey(Key('folder-menu-${f.id}')));
+    await settle(tester);
+    await tester.tap(find.byKey(Key('folder-delete-${f.id}')));
     await settle(tester);
     await tester.tap(find.byKey(const Key('confirm-ok')));
     await settle(tester);

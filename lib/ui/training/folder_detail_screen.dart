@@ -8,6 +8,7 @@ import 'package:hema_app/data/training/training_transfer.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/providers/training_providers.dart';
+import 'package:hema_app/ui/training/entry_menu.dart';
 import 'package:hema_app/ui/training/folder_actions.dart';
 import 'package:hema_app/ui/training/training_transfer_ui.dart';
 import 'package:hema_app/ui/training/training_widgets.dart';
@@ -73,16 +74,8 @@ class FolderDetailScreen extends ConsumerWidget {
         );
         _sync(ref);
       case 'sub':
-        final id = await newSubfolderFlow(context, ref, folderId);
-        if (id != null) router.go('/training/folders/$id');
-      case 'move':
-        await moveFolderFlow(context, ref, d.folder);
-      case 'rename':
-        await renameFolderFlow(context, ref, d.folder);
-      case 'delete':
-        if (await deleteFolderFlow(context, ref, d.folder)) {
-          router.go(_upTarget(d.folder));
-        }
+        // Stay in this folder: the new subfolder appears in the list.
+        await newSubfolderFlow(context, ref, folderId);
     }
   }
 
@@ -164,60 +157,40 @@ class FolderDetailScreen extends ConsumerWidget {
                   selection.active ? c.clear() : c.start();
                 },
               ),
-              IconButton(
-                key: const Key('folder-rename'),
-                tooltip: l10n.folderRename,
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _menu(context, ref, d, 'rename'),
+              FolderMenuButton(
+                folder: d.folder,
+                onDeleted: () => context.go(_upTarget(d.folder)),
+                extras: imported
+                    ? const []
+                    : [
+                        (
+                          action: EntryAction.freeBlock,
+                          name: 'free-block',
+                          label: l10n.blockFreeAdd,
+                        ),
+                        (
+                          action: EntryAction.newSubfolder,
+                          name: 'new-subfolder',
+                          label: l10n.folderNewSub,
+                        ),
+                        (
+                          action: EntryAction.sortName,
+                          name: 'sort-name',
+                          label: '${l10n.sortOnce}: ${l10n.sortByName}',
+                        ),
+                        (
+                          action: EntryAction.sortMaster,
+                          name: 'sort-master',
+                          label: '${l10n.sortOnce}: ${l10n.sortByMaster}',
+                        ),
+                      ],
+                onExtra: (a) => _menu(context, ref, d, switch (a) {
+                  EntryAction.freeBlock => 'free',
+                  EntryAction.sortName => 'sort-name',
+                  EntryAction.sortMaster => 'sort-master',
+                  _ => 'sub',
+                }),
               ),
-              IconButton(
-                key: const Key('folder-delete'),
-                tooltip: l10n.folderDelete,
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _menu(context, ref, d, 'delete'),
-              ),
-              if (!imported)
-                PopupMenuButton<String>(
-                  key: const Key('folder-menu'),
-                  onSelected: (a) => _menu(context, ref, d, a),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      value: 'free',
-                      key: const Key('menu-free-block'),
-                      child: Text(l10n.blockFreeAdd),
-                    ),
-                    PopupMenuItem(
-                      value: 'sort-name',
-                      key: const Key('menu-sort-name'),
-                      child: Text('${l10n.sortOnce}: ${l10n.sortByName}'),
-                    ),
-                    PopupMenuItem(
-                      value: 'sort-master',
-                      key: const Key('menu-sort-master'),
-                      child: Text('${l10n.sortOnce}: ${l10n.sortByMaster}'),
-                    ),
-                    PopupMenuItem(
-                      value: 'sub',
-                      key: const Key('menu-new-subfolder'),
-                      child: Text(l10n.folderNewSub),
-                    ),
-                    PopupMenuItem(
-                      value: 'move',
-                      key: const Key('menu-move-folder'),
-                      child: Text(l10n.folderMove),
-                    ),
-                    PopupMenuItem(
-                      value: 'rename',
-                      key: const Key('menu-rename-folder'),
-                      child: Text(l10n.folderRename),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      key: const Key('menu-delete-folder'),
-                      child: Text(l10n.folderDelete),
-                    ),
-                  ],
-                ),
             ],
           ),
           bottomNavigationBar: const ExportSelectionBar(),
@@ -338,14 +311,7 @@ class _BlockList extends ConsumerWidget {
       selecting: selection.active,
       selected: selection.selection.blockIds.contains(b.block.id),
       reorderable: !readOnly,
-      isLast: i == detail.blocks.length - 1,
-      onMoveBy: (delta) async {
-        await ref
-            .read(trainingRepositoryProvider)
-            .moveBlockBy(b.block.id, delta);
-        ref.read(trainingSyncControllerProvider.notifier).sync();
-      },
-      onMoveToFolder: () => moveBlockFlow(context, ref, b.block.id, folderId),
+      count: detail.blocks.length,
       onTap: selection.active
           ? () => ref
                 .read(exportSelectionProvider.notifier)
@@ -393,14 +359,10 @@ class _BlockTile extends StatelessWidget {
     required this.selected,
     required this.reorderable,
     required this.onTap,
-    this.isLast = false,
-    this.onMoveBy,
-    this.onMoveToFolder,
+    required this.count,
   });
 
-  final bool isLast;
-  final void Function(int delta)? onMoveBy;
-  final VoidCallback? onMoveToFolder;
+  final int count;
 
   final int index;
   final BlockWithImages block;
@@ -519,39 +481,12 @@ class _BlockTile extends StatelessWidget {
                 ),
               ),
               if (reorderable && !selecting)
-                PopupMenuButton<String>(
-                  key: Key('block-menu-${block.block.id}'),
-                  padding: EdgeInsets.zero,
-                  tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-                  onSelected: (a) {
-                    switch (a) {
-                      case 'up':
-                        onMoveBy?.call(-1);
-                      case 'down':
-                        onMoveBy?.call(1);
-                      case 'move':
-                        onMoveToFolder?.call();
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    if (index > 0)
-                      PopupMenuItem(
-                        value: 'up',
-                        key: Key('block-up-${block.block.id}'),
-                        child: Text(l10n.blockMoveUp),
-                      ),
-                    if (!isLast)
-                      PopupMenuItem(
-                        value: 'down',
-                        key: Key('block-down-${block.block.id}'),
-                        child: Text(l10n.blockMoveDown),
-                      ),
-                    PopupMenuItem(
-                      value: 'move',
-                      key: Key('block-move-${block.block.id}'),
-                      child: Text(l10n.blockMoveToFolder),
-                    ),
-                  ],
+                BlockMenuButton(
+                  blockId: block.block.id,
+                  folderId: block.block.folderId,
+                  name: blockTitle(l10n, block),
+                  index: index,
+                  count: count,
                 ),
               if (reorderable)
                 ReorderableDragStartListener(
@@ -631,15 +566,8 @@ class _SubfolderSection extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               key: const Key('subfolder-new'),
-              onPressed: () async {
-                final router = GoRouter.of(context);
-                final id = await newSubfolderFlow(
-                  context,
-                  ref,
-                  detail.folder.id,
-                );
-                if (id != null) router.go('/training/folders/$id');
-              },
+              // Stay in this folder: the new subfolder shows up in the list.
+              onPressed: () => newSubfolderFlow(context, ref, detail.folder.id),
               icon: const Icon(Icons.create_new_folder_outlined),
               label: Text(l10n.folderNewSub),
             ),
@@ -704,10 +632,20 @@ class _NestedSection extends ConsumerWidget {
             count: g.blocks.length,
             onTap: () => context.go('/training/folders/${g.folder.id}'),
           ),
-          for (final b in g.blocks)
+          for (final (i, b) in g.blocks.indexed)
             BlockSummaryTile(
               key: Key('nested-block-${b.block.id}'),
               block: b,
+              trailing:
+                  selection.active || g.folder.origin == FolderOrigin.imported
+                  ? null
+                  : BlockMenuButton(
+                      blockId: b.block.id,
+                      folderId: g.folder.id,
+                      name: blockTitle(l10n, b),
+                      index: i,
+                      count: g.blocks.length,
+                    ),
               selecting: selection.active,
               selected: selection.selection.blockIds.contains(b.block.id),
               onTap: selection.active

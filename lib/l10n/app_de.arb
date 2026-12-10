@@ -584,5 +584,36 @@
     }
   },
   "facsimileWorkTitle": "Digitalisat",
-  "attributionLicenseLink": "Lizenz öffnen"
+  "attributionLicenseLink": "Lizenz öffnen",
+  "trainingAddNone": "Hier gibt es noch nichts, was sich als Trainingsblock hinzufügen lässt.",
+  "addWorkTitle": "Kapitel aus „{work}“",
+  "@addWorkTitle": {
+    "placeholders": {
+      "work": {
+        "type": "String"
+      }
+    }
+  },
+  "addMasterTitle": "Kapitel von „{master}“",
+  "@addMasterTitle": {
+    "placeholders": {
+      "master": {
+        "type": "String"
+      }
+    }
+  },
+  "addWorkHint": "Jedes Kapitel wird ein eigener Block mit Quelle und Lizenz. Abwählen, was du nicht brauchst:",
+  "addWorkConfirm": "{count, plural, =1{1 Kapitel hinzufügen} other{{count} Kapitel hinzufügen}}",
+  "@addWorkConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blockRename": "Umbenennen",
+  "blockRenameTitle": "Block umbenennen",
+  "blockNameLabel": "Name",
+  "entryRename": "Umbenennen",
+  "entryDelete": "Löschen"
 }

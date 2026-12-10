@@ -1336,4 +1336,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attributionLicenseLink => 'Lizenz öffnen';
+
+  @override
+  String get trainingAddNone =>
+      'Hier gibt es noch nichts, was sich als Trainingsblock hinzufügen lässt.';
+
+  @override
+  String addWorkTitle(String work) {
+    return 'Kapitel aus „$work“';
+  }
+
+  @override
+  String addMasterTitle(String master) {
+    return 'Kapitel von „$master“';
+  }
+
+  @override
+  String get addWorkHint =>
+      'Jedes Kapitel wird ein eigener Block mit Quelle und Lizenz. Abwählen, was du nicht brauchst:';
+
+  @override
+  String addWorkConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kapitel hinzufügen',
+      one: '1 Kapitel hinzufügen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blockRename => 'Umbenennen';
+
+  @override
+  String get blockRenameTitle => 'Block umbenennen';
+
+  @override
+  String get blockNameLabel => 'Name';
+
+  @override
+  String get entryRename => 'Umbenennen';
+
+  @override
+  String get entryDelete => 'Löschen';
 }

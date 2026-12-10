@@ -55,7 +55,7 @@ class HemaDatabase extends _$HemaDatabase {
   static const historicalText = HistoricalText();
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -222,6 +222,16 @@ class HemaDatabase extends _$HemaDatabase {
         if (await _hasTable('local_sync_meta')) {
           await customStatement(
             'UPDATE local_sync_meta SET last_content_version = 0',
+          );
+        }
+      }
+      if (from < 14) {
+        // Manual folder order (device-local, additive). A table created by
+        // step 10 of this same upgrade already has the column.
+        if (!await _hasColumn('local_training_folders', 'position')) {
+          await m.addColumn(
+            localTrainingFolders,
+            localTrainingFolders.position,
           );
         }
       }

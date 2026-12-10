@@ -422,6 +422,10 @@ class LocalTrainingFolders extends Table {
   /// arrive before its parent.
   TextColumn get parentId => text().nullable()();
   TextColumn get name => text()();
+
+  /// Manual order among siblings (⋮ → Nach oben/unten). Device-local: not
+  /// part of the remote row. Null = never ordered by hand (recency order).
+  IntColumn get position => integer().nullable()();
   TextColumn get notes => text().nullable()();
   TextColumn get origin => text().withDefault(const Constant('own'))();
   TextColumn get importedFrom => text().nullable()();

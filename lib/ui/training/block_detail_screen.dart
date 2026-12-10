@@ -11,6 +11,7 @@ import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/providers/training_providers.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart'
     show prepareLocalImage;
+import 'package:hema_app/ui/training/folder_actions.dart';
 import 'package:hema_app/ui/training/training_transfer_ui.dart';
 import 'package:hema_app/ui/training/training_widgets.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
@@ -117,36 +118,6 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
     }
   }
 
-  Future<void> _delete() async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.blockDelete),
-        content: Text(l10n.blockDeleteConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('confirm-ok'),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.blockDelete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    _debounce?.cancel();
-    await ref.read(trainingRepositoryProvider).deleteBlock(widget.blockId);
-    ref.read(trainingSyncControllerProvider.notifier).sync();
-    messenger.showSnackBar(SnackBar(content: Text(l10n.blockDeleted)));
-    router.go('/training/folders/${widget.folderId}');
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -197,11 +168,14 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
             ),
           ),
           if (!readOnly)
-            IconButton(
-              key: const Key('block-delete'),
-              tooltip: l10n.blockDelete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _delete,
+            BlockMenuButton(
+              blockId: b.block.id,
+              folderId: widget.folderId,
+              name: blockTitle(l10n, b),
+              index: d.blocks.indexWhere((x) => x.block.id == b.block.id),
+              count: d.blocks.length,
+              onDeleted: () =>
+                  context.go('/training/folders/${widget.folderId}'),
             ),
         ],
       ),

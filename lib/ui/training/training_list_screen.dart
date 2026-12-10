@@ -53,13 +53,12 @@ class _TrainingListScreenState extends ConsumerState<TrainingListScreen> {
   _OverviewView _view = _OverviewView.folders;
 
   Future<void> _newFolder(BuildContext context) async {
-    final router = GoRouter.of(context);
     final name = await askFolderName(context);
     if (name == null) return;
     final repo = ref.read(trainingRepositoryProvider);
-    final f = await repo.createFolder(await repo.uniqueFolderName(name));
+    await repo.createFolder(await repo.uniqueFolderName(name));
     ref.read(trainingSyncControllerProvider.notifier).sync();
-    router.go('/training/folders/${f.id}');
+    // Stay in the overview: the new folder shows up in the list.
   }
 
   /// "Alle Blöcke": every block of every folder, grouped by folder path.
@@ -90,10 +89,20 @@ class _TrainingListScreenState extends ConsumerState<TrainingListScreen> {
               count: g.blocks.length,
               onTap: () => context.go('/training/folders/${g.folder.id}'),
             ),
-            for (final b in g.blocks)
+            for (final (i, b) in g.blocks.indexed)
               BlockSummaryTile(
                 key: Key('all-block-${b.block.id}'),
                 block: b,
+                trailing:
+                    selection.active || g.folder.origin == FolderOrigin.imported
+                    ? null
+                    : BlockMenuButton(
+                        blockId: b.block.id,
+                        folderId: g.folder.id,
+                        name: blockTitle(l10n, b),
+                        index: i,
+                        count: g.blocks.length,
+                      ),
                 selecting: selection.active,
                 selected: selection.selection.blockIds.contains(b.block.id),
                 onTap: selection.active

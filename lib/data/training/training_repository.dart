@@ -1,6 +1,11 @@
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:hema_app/data/local/database.dart';
+import 'package:hema_app/data/repositories/content_models.dart'
+    show facsimileLicenseLabel;
+import 'package:hema_app/data/repositories/content_repository.dart';
+import 'package:hema_app/data/repositories/folio_ranges.dart';
+import 'package:hema_app/data/training/block_ref.dart';
 import 'package:uuid/uuid.dart';
 
 /// Where the technique of a block comes from.
@@ -100,7 +105,10 @@ class TechniqueSnapshot {
         if (blank(name)) 'name',
         if (blank(workTitle)) 'work',
         if (blank(chapterTitle)) 'chapter',
-        if (blank(folio)) 'folio',
+        // Chapter blocks without folio range in the title have no folio.
+        if (blank(folio) &&
+            BlockRef.parse(passageId!).kind == BlockRefKind.passage)
+          'folio',
         if (blank(sourceName)) 'source',
         if (blank(licenseCode)) 'license',
         if (blank(lang)) 'lang',
@@ -321,7 +329,7 @@ class TrainingRepository {
           pathLabel: pathOf(f),
         ),
     ];
-    list.sort(compareFoldersForList);
+    list.sort(compareFoldersManual);
     return list;
   }
 
@@ -352,6 +360,52 @@ class TrainingRepository {
     final c = ub.compareTo(ua);
     if (c != 0) return c;
     return a.folder.name.toLowerCase().compareTo(b.folder.name.toLowerCase());
+  }
+
+  /// List order: folders ordered by hand (⋮ → Nach oben/unten) by their
+  /// position; folders never ordered (new ones) come first by recency.
+  static int compareFoldersManual(FolderSummary a, FolderSummary b) {
+    final pa = a.folder.position;
+    final pb = b.folder.position;
+    if (pa == null && pb == null) return compareFoldersForList(a, b);
+    if (pa == null) return -1;
+    if (pb == null) return 1;
+    final c = pa.compareTo(pb);
+    return c != 0 ? c : compareFoldersForList(a, b);
+  }
+
+  /// The visible siblings of [id] (same parent; orphans count as top level)
+  /// in list order, [id] included.
+  Future<List<FolderSummary>> folderSiblings(String id) async {
+    final all = await listFolders();
+    final ids = {for (final f in all) f.folder.id};
+    String? parentKey(FolderSummary f) =>
+        f.parentId != null && ids.contains(f.parentId) ? f.parentId : null;
+    final self = all.firstWhereOrNull((f) => f.folder.id == id);
+    if (self == null) return const [];
+    final key = parentKey(self);
+    return [
+      for (final f in all)
+        if (parentKey(f) == key) f,
+    ];
+  }
+
+  /// ⋮ → Nach oben (-1) / Nach unten (+1) among the siblings. The order is
+  /// stored on this device only.
+  Future<void> moveFolderBy(String id, int delta) async {
+    final sibs = await folderSiblings(id);
+    final ids = [for (final f in sibs) f.folder.id];
+    final i = ids.indexOf(id);
+    final j = i + delta;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    ids.insert(j, ids.removeAt(i));
+    await _db.transaction(() async {
+      for (var k = 0; k < ids.length; k++) {
+        await (_db.update(_db.localTrainingFolders)
+              ..where((t) => t.id.equals(ids[k])))
+            .write(LocalTrainingFoldersCompanion(position: Value(k)));
+      }
+    });
   }
 
   Future<Map<String, int>> _blockCounts() async {
@@ -763,6 +817,7 @@ class TrainingRepository {
     )..where((t) => t.id.equals(id))).write(
       LocalTrainingFoldersCompanion(
         parentId: Value(newParentId),
+        position: const Value(null),
         name: Value(name),
         updatedAt: Value(_now()),
         pendingRemoteSync: const Value(true),
@@ -883,6 +938,22 @@ class TrainingRepository {
         );
       }
     });
+  }
+
+  /// ⋮ → Umbenennen: the displayed block name. Source and licence of the
+  /// block are unchanged.
+  Future<void> renameBlock(String blockId, String name) async {
+    final n = name.trim();
+    if (n.isEmpty) return;
+    await (_db.update(
+      _db.localTrainingBlocks,
+    )..where((t) => t.id.equals(blockId))).write(
+      LocalTrainingBlocksCompanion(
+        techniqueName: Value(n),
+        updatedAt: Value(_now()),
+        pendingRemoteSync: const Value(true),
+      ),
+    );
   }
 
   /// Saves a manual order. [orderedIds] is the full visible order.
@@ -1250,12 +1321,291 @@ class TrainingRepository {
     );
   }
 
+  String? _title(List<ChapterTranslation> tr, Chapter ch, String lang) =>
+      _pick(tr, (r) => r.lang, lang)?.title ?? ch.titleSource ?? ch.slug;
+
+  /// "9r – 18v, 38r – 38v" from a title like "Dolch (9r – 18v, 38r – 38v)".
+  static String? folioRangeText(String? title) {
+    final m = RegExp(r'\(([^()]*)\)\s*$').firstMatch((title ?? '').trim());
+    final t = m?.group(1)?.trim();
+    return t == null || t.isEmpty || parseFolioRanges(title).isEmpty ? null : t;
+  }
+
+  Future<(String? work, String? master)> _workAndMaster(
+    String manuscriptId,
+    String lang,
+  ) async {
+    final m = await (_db.select(
+      _db.manuscripts,
+    )..where((x) => x.id.equals(manuscriptId))).getSingleOrNull();
+    if (m == null) return (null, null);
+    final mtr = await (_db.select(
+      _db.manuscriptTranslations,
+    )..where((x) => x.manuscriptId.equals(m.id))).get();
+    final work = _pick(mtr, (r) => r.lang, lang)?.title ?? m.title;
+    String? master;
+    if (m.masterId != null) {
+      master = (await (_db.select(
+        _db.masters,
+      )..where((x) => x.id.equals(m.masterId!))).getSingleOrNull())?.name;
+    }
+    return (work, master);
+  }
+
+  Future<Attribution?> _attribution(String? id) async => id == null
+      ? null
+      : await (_db.select(
+          _db.attributions,
+        )..where((x) => x.id.equals(id))).getSingleOrNull();
+
+  /// Snapshot for any block reference (passage, chapter or facsimile page).
+  Future<TechniqueSnapshot?> snapshotForRef(String raw, {String lang = 'de'}) {
+    final ref = BlockRef.parse(raw);
+    return switch (ref.kind) {
+      BlockRefKind.passage => snapshotForPassage(ref.id, lang: lang),
+      BlockRefKind.chapter => snapshotForChapter(ref.id, lang: lang),
+      BlockRefKind.page => snapshotForFacsimilePage(ref.id, lang: lang),
+    };
+  }
+
+  /// A chapter as one training unit (for chapters without passages or
+  /// techniques, and for "Plus" on a work or master).
+  Future<TechniqueSnapshot?> snapshotForChapter(
+    String chapterId, {
+    String lang = 'de',
+  }) async {
+    final ch = await (_db.select(
+      _db.chapters,
+    )..where((x) => x.id.equals(chapterId))).getSingleOrNull();
+    if (ch == null) return null;
+    final ctr = await (_db.select(
+      _db.chapterTranslations,
+    )..where((x) => x.chapterId.equals(ch.id))).get();
+    final title = _title(ctr, ch, lang);
+    final (work, master) = await _workAndMaster(ch.manuscriptId, lang);
+    final attr = await _attribution(ch.attributionId);
+    return TechniqueSnapshot(
+      id: '',
+      passageId: BlockRef.chapter(ch.id),
+      name: title,
+      masterName: master,
+      chapterTitle: title,
+      workTitle: work,
+      folio: folioRangeText(title) ?? folioRangeText(ch.titleSource),
+      sourceName: attr?.sourceName,
+      sourceUrl: attr?.sourceUrl,
+      sourceAuthor: attr?.author,
+      licenseCode: attr?.licenseCode,
+      licenseUrl: attr?.licenseUrl,
+      lang: _pick(ctr, (r) => r.lang, lang)?.lang ?? lang,
+    );
+  }
+
+  /// The chapter of [manuscriptId] whose title lists [key] in its folio
+  /// ranges (first match in sort order), with its localized title.
+  Future<(Chapter, String)?> _chapterForFolio(
+    String manuscriptId,
+    FolioKey key,
+    String lang,
+  ) async {
+    final chapters =
+        await (_db.select(_db.chapters)
+              ..where((c) => c.manuscriptId.equals(manuscriptId))
+              ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]))
+            .get();
+    for (final ch in chapters) {
+      final ctr = await (_db.select(
+        _db.chapterTranslations,
+      )..where((x) => x.chapterId.equals(ch.id))).get();
+      final title = _title(ctr, ch, lang) ?? '';
+      final ranges = [
+        ...parseFolioRanges(title),
+        ...parseFolioRanges(ch.titleSource),
+      ];
+      if (ranges.any((r) => r.contains(key))) return (ch, title);
+    }
+    return null;
+  }
+
+  /// One published facsimile page (e.g. a Getty folio) as a training unit.
+  /// Source and licence are those of the image; never the image itself.
+  Future<TechniqueSnapshot?> snapshotForFacsimilePage(
+    String imageId, {
+    String lang = 'de',
+  }) async {
+    final img = await (_db.select(
+      _db.sourceImages,
+    )..where((x) => x.id.equals(imageId))).getSingleOrNull();
+    if (img == null) return null;
+    final work = await (_db.select(
+      _db.sourceWorks,
+    )..where((x) => x.workId.equals(img.workId))).getSingleOrNull();
+    final key = FolioKey.tryParse(img.matchKey ?? img.folio);
+    final folio = key?.toString() ?? (img.folio ?? '').trim();
+    String? chapter;
+    String? workTitle;
+    String? master;
+    if (work?.manuscriptId != null) {
+      (workTitle, master) = await _workAndMaster(work!.manuscriptId!, lang);
+      if (key != null) {
+        chapter = (await _chapterForFolio(work.manuscriptId!, key, lang))?.$2;
+      }
+    }
+    final licenseUrl = img.license ?? work?.license;
+    final name = [
+      if (folio.isNotEmpty) folio,
+      if (chapter != null) chapter,
+    ].join(' · ');
+    return TechniqueSnapshot(
+      id: '',
+      passageId: BlockRef.page(img.id),
+      name: name.isEmpty ? (work?.title ?? img.id) : name,
+      masterName: master,
+      chapterTitle: chapter ?? work?.title,
+      workTitle: workTitle ?? work?.title,
+      folio: folio.isEmpty ? null : folio,
+      sourceName: work?.institution ?? work?.title,
+      sourceUrl: img.institutionObjectUrl ?? img.sourceObjectUrl,
+      licenseCode: facsimileLicenseLabel(licenseUrl),
+      licenseUrl: licenseUrl,
+      lang: lang,
+    );
+  }
+
+  /// Facsimile pages that belong to a chapter (by the folio ranges in its
+  /// title), for "Plus am Kapitel" when it has neither techniques nor
+  /// passages. Ids are page block references.
+  Future<List<ChapterPassage>> facsimilePagesForChapter(
+    String chapterId, {
+    String lang = 'de',
+  }) async {
+    final ch = await (_db.select(
+      _db.chapters,
+    )..where((x) => x.id.equals(chapterId))).getSingleOrNull();
+    if (ch == null) return const [];
+    final ctr = await (_db.select(
+      _db.chapterTranslations,
+    )..where((x) => x.chapterId.equals(ch.id))).get();
+    final content = ContentRepository(_db);
+    for (final title in [_title(ctr, ch, lang), ch.titleSource]) {
+      final info = await content.facsimileForManuscript(
+        ch.manuscriptId,
+        chapterTitle: title,
+      );
+      if (info != null && info.pages.isNotEmpty) {
+        return [
+          for (final p in info.pages)
+            ChapterPassage(
+              id: BlockRef.page(p.id),
+              label: p.folio,
+              folio: p.folio,
+            ),
+        ];
+      }
+    }
+    return const [];
+  }
+
+  /// Top-level chapters of a work, each addable as one chapter block.
+  Future<List<ChapterPassage>> chapterUnitsForWork(
+    String manuscriptId, {
+    String lang = 'de',
+    String? subtitle,
+  }) async {
+    final all =
+        await (_db.select(_db.chapters)
+              ..where((c) => c.manuscriptId.equals(manuscriptId))
+              ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]))
+            .get();
+    final ids = {for (final c in all) c.id};
+    final out = <ChapterPassage>[];
+    for (final ch in all) {
+      if (ch.parentId != null && ids.contains(ch.parentId)) continue;
+      final ctr = await (_db.select(
+        _db.chapterTranslations,
+      )..where((x) => x.chapterId.equals(ch.id))).get();
+      out.add(
+        ChapterPassage(
+          id: BlockRef.chapter(ch.id),
+          label: _title(ctr, ch, lang) ?? ch.slug,
+          folio: subtitle,
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// Chapter units of every work of a master (subtitle = work title).
+  Future<List<ChapterPassage>> chapterUnitsForMaster(
+    String masterId, {
+    String lang = 'de',
+  }) async {
+    final works =
+        await (_db.select(_db.manuscripts)
+              ..where((m) => m.masterId.equals(masterId))
+              ..orderBy([(m) => OrderingTerm.asc(m.title)]))
+            .get();
+    final out = <ChapterPassage>[];
+    for (final m in works) {
+      final (title, _) = await _workAndMaster(m.id, lang);
+      out.addAll(await chapterUnitsForWork(m.id, lang: lang, subtitle: title));
+    }
+    return out;
+  }
+
+  /// Passages directly under a work (no chapter), in reading order.
+  Future<List<ChapterPassage>> loosePassagesForWork(String manuscriptId) async {
+    final rows =
+        await (_db.select(_db.textPassages)
+              ..where(
+                (p) =>
+                    p.manuscriptId.equals(manuscriptId) & p.chapterId.isNull(),
+              )
+              ..orderBy([(p) => OrderingTerm.asc(p.sortOrder)]))
+            .get();
+    return [
+      for (final p in rows)
+        ChapterPassage(
+          id: p.id,
+          label: _folioLabel(p.folioStart, p.folioEnd).isEmpty
+              ? '#${p.sortOrder}'
+              : _folioLabel(p.folioStart, p.folioEnd),
+          folio: p.folioStart,
+        ),
+    ];
+  }
+
   /// Reader route of a catalog passage (chapter page with the passage
   /// focused, or the work's unchaptered list); null when not local.
   Future<String?> readerRouteForPassage(String passageId) async {
+    final ref = BlockRef.parse(passageId);
+    if (ref.kind == BlockRefKind.chapter) {
+      final ch = await (_db.select(
+        _db.chapters,
+      )..where((x) => x.id.equals(ref.id))).getSingleOrNull();
+      return ch == null
+          ? null
+          : '/sources/works/${ch.manuscriptId}/chapters/${ch.id}';
+    }
+    if (ref.kind == BlockRefKind.page) {
+      final img = await (_db.select(
+        _db.sourceImages,
+      )..where((x) => x.id.equals(ref.id))).getSingleOrNull();
+      if (img == null) return null;
+      final work = await (_db.select(
+        _db.sourceWorks,
+      )..where((x) => x.workId.equals(img.workId))).getSingleOrNull();
+      final ms = work?.manuscriptId;
+      if (ms == null) return null;
+      final key = FolioKey.tryParse(img.matchKey ?? img.folio);
+      final hit = key == null ? null : await _chapterForFolio(ms, key, 'de');
+      return hit == null
+          ? '/sources/works/$ms'
+          : '/sources/works/$ms/chapters/${hit.$1.id}';
+    }
     final p = await (_db.select(
       _db.textPassages,
-    )..where((x) => x.id.equals(passageId))).getSingleOrNull();
+    )..where((x) => x.id.equals(ref.id))).getSingleOrNull();
     if (p == null) return null;
     if (p.chapterId == null) return '/sources/works/${p.manuscriptId}/passages';
     return '/sources/works/${p.manuscriptId}/chapters/${p.chapterId}'

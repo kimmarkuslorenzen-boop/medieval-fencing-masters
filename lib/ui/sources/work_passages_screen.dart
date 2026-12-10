@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hema_app/ui/training/add_to_folder.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
@@ -27,7 +28,14 @@ class WorkPassagesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(work?.work.title ?? l10n.unchapteredPassagesTitle),
-        actions: const [LocaleToggleButton()],
+        actions: [
+          TrainingAddAction.work(
+            workId: workId,
+            workTitle: work?.work.title ?? '',
+            loosePassagesOnly: true,
+          ),
+          const LocaleToggleButton(),
+        ],
       ),
       body: passages.when(
         loading: () => const Center(child: CircularProgressIndicator()),

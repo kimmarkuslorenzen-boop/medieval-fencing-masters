@@ -59,6 +59,8 @@ class BlockAttributionLine extends StatelessWidget {
 
 String blockTitle(AppLocalizations l10n, BlockWithImages b) {
   if (b.isFree) {
+    final own = b.block.techniqueName?.trim();
+    if (own != null && own.isNotEmpty) return own;
     final note = b.block.note?.trim();
     if (note != null && note.isNotEmpty) {
       final first = note.split('\n').first;
@@ -154,12 +156,16 @@ class BlockSummaryTile extends StatelessWidget {
     required this.onTap,
     this.selecting = false,
     this.selected = false,
+    this.trailing,
   });
 
   final BlockWithImages block;
   final VoidCallback onTap;
   final bool selecting;
   final bool selected;
+
+  /// Usually the block's ⋮ menu.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +193,7 @@ class BlockSummaryTile extends StatelessWidget {
               ),
         title: Text(blockTitle(l10n, block)),
         subtitle: BlockAttributionLine(block: block),
+        trailing: trailing,
       ),
     );
   }

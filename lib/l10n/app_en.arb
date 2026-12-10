@@ -865,5 +865,36 @@
     }
   },
   "facsimileWorkTitle": "Digital facsimile",
-  "attributionLicenseLink": "Open licence"
+  "attributionLicenseLink": "Open licence",
+  "trainingAddNone": "There is nothing here yet that can be added as a training block.",
+  "addWorkTitle": "Chapters from “{work}”",
+  "@addWorkTitle": {
+    "placeholders": {
+      "work": {
+        "type": "String"
+      }
+    }
+  },
+  "addMasterTitle": "Chapters by “{master}”",
+  "@addMasterTitle": {
+    "placeholders": {
+      "master": {
+        "type": "String"
+      }
+    }
+  },
+  "addWorkHint": "Each chapter becomes its own block with source and licence. Uncheck what you do not need:",
+  "addWorkConfirm": "{count, plural, =1{Add 1 chapter} other{Add {count} chapters}}",
+  "@addWorkConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blockRename": "Rename",
+  "blockRenameTitle": "Rename block",
+  "blockNameLabel": "Name",
+  "entryRename": "Rename",
+  "entryDelete": "Delete"
 }

@@ -30,7 +30,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.techniqueDetailTitle),
         actions: [
-          AddToFolderButton(techniqueId: techniqueId),
+          TrainingAddAction.technique(techniqueId: techniqueId),
           IconButton(
             key: const Key('technique-share'),
             tooltip: l10n.shareThis,

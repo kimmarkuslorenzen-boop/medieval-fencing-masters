@@ -2144,6 +2144,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open licence'**
   String get attributionLicenseLink;
+
+  /// No description provided for @trainingAddNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing here yet that can be added as a training block.'**
+  String get trainingAddNone;
+
+  /// No description provided for @addWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters from “{work}”'**
+  String addWorkTitle(String work);
+
+  /// No description provided for @addMasterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters by “{master}”'**
+  String addMasterTitle(String master);
+
+  /// No description provided for @addWorkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each chapter becomes its own block with source and licence. Uncheck what you do not need:'**
+  String get addWorkHint;
+
+  /// No description provided for @addWorkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 chapter} other{Add {count} chapters}}'**
+  String addWorkConfirm(int count);
+
+  /// No description provided for @blockRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get blockRename;
+
+  /// No description provided for @blockRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename block'**
+  String get blockRenameTitle;
+
+  /// No description provided for @blockNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get blockNameLabel;
+
+  /// No description provided for @entryRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get entryRename;
+
+  /// No description provided for @entryDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get entryDelete;
 }
 
 class _AppLocalizationsDelegate

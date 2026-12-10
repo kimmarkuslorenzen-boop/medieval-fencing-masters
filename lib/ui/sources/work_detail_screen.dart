@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hema_app/ui/training/add_to_folder.dart';
 import 'package:hema_app/data/local/own_sources_tree.dart';
 import 'package:hema_app/ui/widgets/own_source_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +33,13 @@ class WorkDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.workDetailTitle),
-        actions: const [LocaleToggleButton()],
+        actions: [
+          TrainingAddAction.work(
+            workId: workId,
+            workTitle: detail.asData?.value?.work.title ?? '',
+          ),
+          const LocaleToggleButton(),
+        ],
       ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),

@@ -256,9 +256,49 @@ Future<List<String>?> _confirmChecklist(
   ];
 }
 
-/// Plus on a chapter: the chapter's techniques as single blocks, after a
-/// confirmation with every technique checked (uncheckable). A chapter
-/// without techniques offers its passages (pages/sections) instead.
+/// Checklist of units (all checked, each uncheckable) -> folder picker ->
+/// one block per unit. Units are block references (passage, chapter, page).
+Future<void> _addUnits(
+  BuildContext context,
+  WidgetRef ref, {
+  required String title,
+  required String hint,
+  required List<ChapterPassage> units,
+  required String Function(int count) confirmLabel,
+  required String keyPrefix,
+}) async {
+  final lang = ref.read(localeLangProvider);
+  final repo = ref.read(trainingRepositoryProvider);
+  final ids = await _confirmChecklist(
+    context,
+    title: title,
+    hint: hint,
+    confirmLabel: confirmLabel,
+    items: [for (final u in units) (u.id, u.label, u.folio)],
+    keyPrefix: keyPrefix,
+  );
+  if (ids == null || !context.mounted) return;
+  final folderId = await pickTargetFolder(context, ref);
+  if (folderId == null || !context.mounted) return;
+  final snaps = <TechniqueSnapshot>[];
+  for (final id in ids) {
+    final s = await repo.snapshotForRef(id, lang: lang);
+    if (s != null) snaps.add(s);
+  }
+  if (!context.mounted) return;
+  await _addSnapshots(context, ref, folderId, snaps, passages: true);
+}
+
+void _nothingToAdd(BuildContext context) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(AppLocalizations.of(context).trainingAddNone)),
+  );
+}
+
+/// Plus on a chapter, the one rule for every book: the chapter's techniques
+/// as single blocks; without techniques its pages/sections (passages); then
+/// its facsimile pages; if there is none of that, the chapter itself as one
+/// block. Always after a checklist with everything checked (uncheckable).
 Future<void> addChapterToFolder(
   BuildContext context,
   WidgetRef ref, {
@@ -271,31 +311,29 @@ Future<void> addChapterToFolder(
   final techniques = await repo.techniquesForChapter(chapterId, lang: lang);
   if (!context.mounted) return;
   if (techniques.isEmpty) {
-    final passages = await repo.passagesForChapter(chapterId);
+    var units = await repo.passagesForChapter(chapterId);
+    if (units.isEmpty) {
+      units = await repo.facsimilePagesForChapter(chapterId, lang: lang);
+    }
     if (!context.mounted) return;
-    if (passages.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.chapterAddNone)));
+    if (units.isEmpty) {
+      // Nothing smaller than the chapter: the chapter is the unit.
+      final folderId = await pickTargetFolder(context, ref);
+      if (folderId == null || !context.mounted) return;
+      final snap = await repo.snapshotForChapter(chapterId, lang: lang);
+      if (snap == null || !context.mounted) return;
+      await _addSnapshots(context, ref, folderId, [snap], passages: true);
       return;
     }
-    final ids = await _confirmChecklist(
+    await _addUnits(
       context,
+      ref,
       title: l10n.chapterAddPassagesTitle(chapterTitle),
       hint: l10n.chapterAddPassagesHint,
+      units: units,
       confirmLabel: l10n.chapterAddPassagesConfirm,
-      items: [for (final p in passages) (p.id, p.label, null)],
       keyPrefix: 'chapter-passage',
     );
-    if (ids == null || !context.mounted) return;
-    final folderId = await pickTargetFolder(context, ref);
-    if (folderId == null || !context.mounted) return;
-    final snaps = <TechniqueSnapshot>[];
-    for (final id in ids) {
-      final s = await repo.snapshotForPassage(id, lang: lang);
-      if (s != null) snaps.add(s);
-    }
-    if (!context.mounted) return;
-    await _addSnapshots(context, ref, folderId, snaps, passages: true);
     return;
   }
   final ids = await _confirmChecklist(
@@ -315,6 +353,136 @@ Future<void> addChapterToFolder(
   }
   if (!context.mounted) return;
   await _addSnapshots(context, ref, folderId, snaps);
+}
+
+/// Plus on a work: its chapters as single blocks (a work without chapters
+/// offers its loose passages). [loosePassagesOnly] is for the page list of
+/// a work's passages without chapter.
+Future<void> addWorkToFolder(
+  BuildContext context,
+  WidgetRef ref, {
+  required String workId,
+  required String workTitle,
+  bool loosePassagesOnly = false,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final lang = ref.read(localeLangProvider);
+  final repo = ref.read(trainingRepositoryProvider);
+  final chapters = loosePassagesOnly
+      ? const <ChapterPassage>[]
+      : await repo.chapterUnitsForWork(workId, lang: lang);
+  if (chapters.isNotEmpty) {
+    if (!context.mounted) return;
+    return _addUnits(
+      context,
+      ref,
+      title: l10n.addWorkTitle(workTitle),
+      hint: l10n.addWorkHint,
+      units: chapters,
+      confirmLabel: l10n.addWorkConfirm,
+      keyPrefix: 'work-chapter',
+    );
+  }
+  final loose = await repo.loosePassagesForWork(workId);
+  if (!context.mounted) return;
+  if (loose.isEmpty) return _nothingToAdd(context);
+  await _addUnits(
+    context,
+    ref,
+    title: l10n.chapterAddPassagesTitle(workTitle),
+    hint: l10n.chapterAddPassagesHint,
+    units: loose,
+    confirmLabel: l10n.chapterAddPassagesConfirm,
+    keyPrefix: 'work-passage',
+  );
+}
+
+/// Plus on a master: the chapters of all his works, each as one block.
+Future<void> addMasterToFolder(
+  BuildContext context,
+  WidgetRef ref, {
+  required String masterId,
+  required String masterName,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final lang = ref.read(localeLangProvider);
+  final units = await ref
+      .read(trainingRepositoryProvider)
+      .chapterUnitsForMaster(masterId, lang: lang);
+  if (!context.mounted) return;
+  if (units.isEmpty) return _nothingToAdd(context);
+  await _addUnits(
+    context,
+    ref,
+    title: l10n.addMasterTitle(masterName),
+    hint: l10n.addWorkHint,
+    units: units,
+    confirmLabel: l10n.addWorkConfirm,
+    keyPrefix: 'master-chapter',
+  );
+}
+
+/// The one "Zum Training hinzufügen" action for the top bar of every detail
+/// page that has something to train (technique, chapter, work, master, page
+/// list). Same icon, key, tooltip and place everywhere; the page only says
+/// what it adds. Always first in the AppBar actions.
+class TrainingAddAction extends ConsumerWidget {
+  const TrainingAddAction({super.key, required this.onAdd});
+
+  /// Technique page.
+  TrainingAddAction.technique({super.key, required String techniqueId})
+    : onAdd = ((context, ref) =>
+          addTechniqueToFolder(context, ref, techniqueId));
+
+  /// Chapter page.
+  TrainingAddAction.chapter({
+    super.key,
+    required String chapterId,
+    required String chapterTitle,
+  }) : onAdd = ((context, ref) => addChapterToFolder(
+         context,
+         ref,
+         chapterId: chapterId,
+         chapterTitle: chapterTitle,
+       ));
+
+  /// Work page, or the page list of a work's loose passages.
+  TrainingAddAction.work({
+    super.key,
+    required String workId,
+    required String workTitle,
+    bool loosePassagesOnly = false,
+  }) : onAdd = ((context, ref) => addWorkToFolder(
+         context,
+         ref,
+         workId: workId,
+         workTitle: workTitle,
+         loosePassagesOnly: loosePassagesOnly,
+       ));
+
+  /// Master page.
+  TrainingAddAction.master({
+    super.key,
+    required String masterId,
+    required String masterName,
+  }) : onAdd = ((context, ref) => addMasterToFolder(
+         context,
+         ref,
+         masterId: masterId,
+         masterName: masterName,
+       ));
+
+  final Future<void> Function(BuildContext context, WidgetRef ref) onAdd;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return IconButton(
+      key: const Key('training-add'),
+      tooltip: AppLocalizations.of(context).addToFolder,
+      icon: const Icon(Icons.add_circle_outline),
+      onPressed: () => onAdd(context, ref),
+    );
+  }
 }
 
 /// Plus on a passage card in the chapter reader.

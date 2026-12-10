@@ -51,16 +51,9 @@ class ChapterDetailScreen extends ConsumerWidget {
         title: Text(l10n.chapterDetailTitle),
         actions: [
           if (detail.asData?.value != null)
-            IconButton(
-              key: const Key('chapter-add-to-folder'),
-              tooltip: l10n.addToFolder,
-              icon: const Icon(Icons.playlist_add),
-              onPressed: () => addChapterToFolder(
-                context,
-                ref,
-                chapterId: chapterId,
-                chapterTitle: detail.asData!.value!.chapter.title,
-              ),
+            TrainingAddAction.chapter(
+              chapterId: chapterId,
+              chapterTitle: detail.asData!.value!.chapter.title,
             ),
           const LocaleToggleButton(),
         ],

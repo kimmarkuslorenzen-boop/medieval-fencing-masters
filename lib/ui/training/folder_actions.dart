@@ -6,6 +6,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/providers/training_providers.dart';
 import 'package:hema_app/ui/training/add_to_folder.dart';
+import 'package:hema_app/ui/training/entry_menu.dart';
 
 /// Result of [pickFolderTarget]: [folderId] null = top level.
 typedef FolderPick = ({String? folderId});
@@ -297,64 +298,176 @@ Future<void> moveBlockFlow(
   );
 }
 
-/// ⋮ menu of one folder (list rows and subfolder rows): subfolder, rename,
-/// move, delete. [onDeleted] runs after a delete (e.g. leave the screen).
+/// "Umbenennen" of a block: the displayed name (source and licence stay).
+Future<bool> renameBlockFlow(
+  BuildContext context,
+  WidgetRef ref,
+  String blockId,
+  String currentName,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final name = await askFolderName(
+    context,
+    initial: currentName,
+    title: l10n.blockRenameTitle,
+  );
+  if (name == null || name == currentName) return false;
+  await ref.read(trainingRepositoryProvider).renameBlock(blockId, name);
+  _sync(ref);
+  return true;
+}
+
+/// Delete a technique/block after a confirmation. True when deleted.
+Future<bool> deleteBlockFlow(
+  BuildContext context,
+  WidgetRef ref,
+  String blockId,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final ok =
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          key: const Key('block-delete-dialog'),
+          title: Text(l10n.blockDelete),
+          content: Text(l10n.blockDeleteConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: const Key('confirm-ok'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.blockDelete),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+  if (!ok) return false;
+  await ref.read(trainingRepositoryProvider).deleteBlock(blockId);
+  _sync(ref);
+  messenger.showSnackBar(SnackBar(content: Text(l10n.blockDeleted)));
+  return true;
+}
+
+/// ⋮ menu of a block (technique, passage, chapter, free block): the same
+/// entry menu as for folders. [index]/[count] are its place in its folder.
+class BlockMenuButton extends ConsumerWidget {
+  const BlockMenuButton({
+    super.key,
+    required this.blockId,
+    required this.folderId,
+    required this.name,
+    required this.index,
+    required this.count,
+    this.onDeleted,
+  });
+
+  final VoidCallback? onDeleted;
+  final String blockId;
+  final String folderId;
+  final String name;
+  final int index;
+  final int count;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return EntryMenuButton(
+      kind: 'block',
+      id: blockId,
+      canMoveUp: index > 0,
+      canMoveDown: index < count - 1,
+      onAction: (a) async {
+        final repo = ref.read(trainingRepositoryProvider);
+        switch (a) {
+          case EntryAction.rename:
+            await renameBlockFlow(context, ref, blockId, name);
+          case EntryAction.delete:
+            if (await deleteBlockFlow(context, ref, blockId)) onDeleted?.call();
+          case EntryAction.up:
+            await repo.moveBlockBy(blockId, -1);
+            _sync(ref);
+          case EntryAction.down:
+            await repo.moveBlockBy(blockId, 1);
+            _sync(ref);
+          case EntryAction.move:
+            await moveBlockFlow(context, ref, blockId, folderId);
+          case EntryAction.freeBlock ||
+              EntryAction.sortName ||
+              EntryAction.sortMaster ||
+              EntryAction.newSubfolder:
+            break;
+        }
+      },
+    );
+  }
+}
+
+/// ⋮ menu of one folder (overview rows, subfolder rows): the same entry menu
+/// as for blocks. Up/down order the folder among its siblings; "verschieben"
+/// changes the parent (never into itself or below itself).
+/// [onDeleted] runs after a delete (e.g. leave the screen).
 class FolderMenuButton extends ConsumerWidget {
   const FolderMenuButton({
     super.key,
     required this.folder,
     this.onDeleted,
     this.onRenamed,
+    this.extras = const [],
+    this.onExtra,
   });
 
   final TrainingFolder folder;
   final VoidCallback? onDeleted;
   final VoidCallback? onRenamed;
 
+  /// Extra items for a folder's own top-bar menu, and their handler.
+  final List<EntryExtra> extras;
+  final void Function(EntryAction action)? onExtra;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final id = folder.id;
+    final all = ref.watch(trainingFoldersProvider).asData?.value ?? const [];
+    final ids = {for (final f in all) f.folder.id};
+    String? parentKey(String? p) => p != null && ids.contains(p) ? p : null;
+    final key = parentKey(folder.parentId);
+    final sibs = [
+      for (final f in all)
+        if (parentKey(f.parentId) == key) f.folder.id,
+    ];
+    final i = sibs.indexOf(id);
     final own = folder.origin != FolderOrigin.imported;
-    return PopupMenuButton<String>(
-      key: Key('folder-menu-$id'),
-      tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-      onSelected: (a) async {
+    return EntryMenuButton(
+      kind: 'folder',
+      id: id,
+      canMoveUp: i > 0,
+      canMoveDown: i >= 0 && i < sibs.length - 1,
+      canMove: own,
+      extras: extras,
+      onAction: (a) async {
+        final repo = ref.read(trainingRepositoryProvider);
         switch (a) {
-          case 'sub':
-            await newSubfolderFlow(context, ref, id);
-          case 'rename':
+          case EntryAction.rename:
             if (await renameFolderFlow(context, ref, folder)) onRenamed?.call();
-          case 'move':
-            await moveFolderFlow(context, ref, folder);
-          case 'delete':
+          case EntryAction.delete:
             if (await deleteFolderFlow(context, ref, folder)) onDeleted?.call();
+          case EntryAction.up:
+            await repo.moveFolderBy(id, -1);
+          case EntryAction.down:
+            await repo.moveFolderBy(id, 1);
+          case EntryAction.move:
+            await moveFolderFlow(context, ref, folder);
+          case EntryAction.freeBlock ||
+              EntryAction.sortName ||
+              EntryAction.sortMaster ||
+              EntryAction.newSubfolder:
+            onExtra?.call(a);
         }
       },
-      itemBuilder: (_) => [
-        if (own)
-          PopupMenuItem(
-            value: 'sub',
-            key: Key('folder-newsub-$id'),
-            child: Text(l10n.folderNewSub),
-          ),
-        PopupMenuItem(
-          value: 'rename',
-          key: Key('folder-rename-$id'),
-          child: Text(l10n.folderRename),
-        ),
-        if (own)
-          PopupMenuItem(
-            value: 'move',
-            key: Key('folder-move-$id'),
-            child: Text(l10n.folderMove),
-          ),
-        PopupMenuItem(
-          value: 'delete',
-          key: Key('folder-delete-$id'),
-          child: Text(l10n.folderDelete),
-        ),
-      ],
     );
   }
 }

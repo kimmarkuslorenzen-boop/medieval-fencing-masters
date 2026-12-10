@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/data/local/own_sources_repository.dart';
+import 'package:hema_app/data/training/block_ref.dart';
 import 'package:hema_app/data/training/training_repository.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
@@ -579,6 +580,28 @@ class TrainingImporter {
 
   /// Resolves a ref against the local catalog only (offline): by id, then
   /// by stable id (slug). Unknown -> placeholder, never dropped.
+  /// Is the passage/chapter/page a block refers to in the local catalog?
+  Future<bool> _passageRefExists(String raw) async {
+    final ref = BlockRef.parse(raw);
+    return switch (ref.kind) {
+      BlockRefKind.passage =>
+        await (_db.select(
+              _db.textPassages,
+            )..where((t) => t.id.equals(ref.id))).getSingleOrNull() !=
+            null,
+      BlockRefKind.chapter =>
+        await (_db.select(
+              _db.chapters,
+            )..where((t) => t.id.equals(ref.id))).getSingleOrNull() !=
+            null,
+      BlockRefKind.page =>
+        await (_db.select(
+              _db.sourceImages,
+            )..where((t) => t.id.equals(ref.id))).getSingleOrNull() !=
+            null,
+    };
+  }
+
   Future<(String origin, TechniqueSnapshot snap)> _resolve(
     TechniqueSnapshot ref,
   ) async {
@@ -645,13 +668,11 @@ class TrainingImporter {
       } else if (b.passage != null) {
         // Resolved by id in the local catalog only (offline); unknown ->
         // placeholder with the file's snapshot.
-        final hit = await (_db.select(
-          _db.textPassages,
-        )..where((t) => t.id.equals(b.passage!.passageId!))).getSingleOrNull();
-        final origin = hit == null
+        final hit = await _passageRefExists(b.passage!.passageId!);
+        final origin = !hit
             ? TechniqueOrigin.passageMissing
             : TechniqueOrigin.passage;
-        if (hit == null) placeholders++;
+        if (!hit) placeholders++;
         companion = b.passage!.applyTo(
           companion.copyWith(techniqueOrigin: Value(origin)),
         );
