@@ -12,6 +12,7 @@ import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/providers/training_providers.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart'
     show prepareLocalImage;
+import 'package:hema_app/ui/pose/pose_editor_screen.dart';
 import 'package:hema_app/ui/training/folder_actions.dart';
 import 'package:hema_app/ui/training/training_transfer_ui.dart';
 import 'package:hema_app/ui/training/training_widgets.dart';
@@ -291,6 +292,17 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
                         )
                       : const Icon(Icons.add_photo_alternate_outlined),
                   label: Text(l10n.blockAddImage),
+                ),
+              if (!readOnly)
+                TextButton.icon(
+                  key: const Key('block-pose'),
+                  onPressed: () => openPoseEditor(
+                    context,
+                    BlockPoseTarget(b.block.id),
+                    subtitle: blockTitle(l10n, b),
+                  ),
+                  icon: const Icon(Icons.accessibility_new),
+                  label: Text(l10n.poseButton),
                 ),
             ],
           ),

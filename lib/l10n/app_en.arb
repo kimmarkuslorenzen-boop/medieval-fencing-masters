@@ -1015,5 +1015,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "poseEditorTitle": "HEMA pose",
+  "poseSave": "Save",
+  "poseSaved": "Pose saved as a private picture",
+  "poseButton": "Pose",
+  "poseButtonHint": "Draw the stance as a 3D figure – saved as a private picture"
 }

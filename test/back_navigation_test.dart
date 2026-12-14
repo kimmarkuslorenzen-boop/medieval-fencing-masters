@@ -118,9 +118,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     });
     await settle(tester);
+    // Pose button on the block (next to the own photos).
+    expect(find.byKey(const Key('block-pose')), findsOneWidget);
     await tester.tap(find.byKey(const Key('block-open-technique')));
     await settle(tester);
     expect(find.byType(TechniqueDetailScreen), findsOneWidget);
+    // ... and on the technique, next to the note pictures.
+    expect(
+      find.byKey(const Key('technique-pose'), skipOffstage: false),
+      findsOneWidget,
+    );
     expect(
       router.routerDelegate.currentConfiguration.last.matchedLocation,
       '/training/folders/${f.id}/blocks/${ids.single}/technique/t1',

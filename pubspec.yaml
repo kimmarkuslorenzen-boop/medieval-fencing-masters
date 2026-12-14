@@ -31,6 +31,7 @@ dependencies:
   file_picker: ^13.4.1
   share_plus: ^13.3.1
   webview_flutter: ^4.14.1
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:
@@ -45,4 +46,7 @@ flutter:
   generate: true
   assets:
     - assets/branding/app_icon.png
+    - assets/pose/pose.html
+    - assets/pose/pose.js
+    - assets/pose/LICENSE-three.txt
   uses-material-design: true

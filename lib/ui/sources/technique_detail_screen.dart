@@ -174,7 +174,10 @@ class TechniqueDetailScreen extends ConsumerWidget {
                   ),
                 ),
               const SizedBox(height: 24),
-              LocalNotesPanel.technique(techniqueId: t.id),
+              LocalNotesPanel.technique(
+                techniqueId: t.id,
+                poseSubtitle: t.modernName,
+              ),
             ],
           );
         },

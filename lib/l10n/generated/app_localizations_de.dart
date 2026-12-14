@@ -1526,4 +1526,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String importSessions(int count) {
     return 'Trainingsverlauf ($count Sessions)';
   }
+
+  @override
+  String get poseEditorTitle => 'HEMA-Pose';
+
+  @override
+  String get poseSave => 'Speichern';
+
+  @override
+  String get poseSaved => 'Pose als privates Bild gespeichert';
+
+  @override
+  String get poseButton => 'Pose';
+
+  @override
+  String get poseButtonHint =>
+      'Stellung als 3D-Figur zeichnen – wird als privates Bild gespeichert';
 }

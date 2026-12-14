@@ -9,6 +9,7 @@ import 'package:hema_app/data/local/local_notes_repository.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/theme/app_theme.dart';
+import 'package:hema_app/ui/pose/pose_editor_screen.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Editable personal notes that sit under a chapter or technique.
@@ -18,18 +19,26 @@ class LocalNotesPanel extends ConsumerStatefulWidget {
     super.key,
     required this.targetType,
     required this.targetId,
+    this.poseSubtitle,
   });
 
   const LocalNotesPanel.chapter({super.key, required String chapterId})
     : targetType = NoteTargets.chapter,
-      targetId = chapterId;
+      targetId = chapterId,
+      poseSubtitle = null;
 
-  const LocalNotesPanel.technique({super.key, required String techniqueId})
-    : targetType = NoteTargets.technique,
-      targetId = techniqueId;
+  const LocalNotesPanel.technique({
+    super.key,
+    required String techniqueId,
+    this.poseSubtitle,
+  }) : targetType = NoteTargets.technique,
+       targetId = techniqueId;
 
   final String targetType;
   final String targetId;
+
+  /// Shown under the pose editor title (technique name).
+  final String? poseSubtitle;
 
   @override
   ConsumerState<LocalNotesPanel> createState() => _LocalNotesPanelState();
@@ -211,11 +220,31 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
               padding: EdgeInsets.only(bottom: 8),
               child: LinearProgressIndicator(),
             ),
-          OutlinedButton.icon(
-            key: Key('$_keyPrefix-add-image'),
-            onPressed: _savingImage ? null : _confirmAddImage,
-            icon: const Icon(Icons.add_photo_alternate_outlined),
-            label: Text(l10n.addNoteImage),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                key: Key('$_keyPrefix-add-image'),
+                onPressed: _savingImage ? null : _confirmAddImage,
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: Text(l10n.addNoteImage),
+              ),
+              if (widget.targetType == NoteTargets.technique)
+                Tooltip(
+                  message: l10n.poseButtonHint,
+                  child: OutlinedButton.icon(
+                    key: const Key('technique-pose'),
+                    onPressed: () => openPoseEditor(
+                      context,
+                      TechniquePoseTarget(widget.targetId),
+                      subtitle: widget.poseSubtitle,
+                    ),
+                    icon: const Icon(Icons.accessibility_new),
+                    label: Text(l10n.poseButton),
+                  ),
+                ),
+            ],
           ),
           if (kIsWeb) ...[
             const SizedBox(height: 8),

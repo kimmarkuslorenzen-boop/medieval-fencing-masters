@@ -734,5 +734,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "poseEditorTitle": "HEMA-Pose",
+  "poseSave": "Speichern",
+  "poseSaved": "Pose als privates Bild gespeichert",
+  "poseButton": "Pose",
+  "poseButtonHint": "Stellung als 3D-Figur zeichnen – wird als privates Bild gespeichert"
 }

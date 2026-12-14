@@ -2366,6 +2366,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Training history ({count} sessions)'**
   String importSessions(int count);
+
+  /// No description provided for @poseEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HEMA pose'**
+  String get poseEditorTitle;
+
+  /// No description provided for @poseSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get poseSave;
+
+  /// No description provided for @poseSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Pose saved as a private picture'**
+  String get poseSaved;
+
+  /// No description provided for @poseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pose'**
+  String get poseButton;
+
+  /// No description provided for @poseButtonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the stance as a 3D figure – saved as a private picture'**
+  String get poseButtonHint;
 }
 
 class _AppLocalizationsDelegate
