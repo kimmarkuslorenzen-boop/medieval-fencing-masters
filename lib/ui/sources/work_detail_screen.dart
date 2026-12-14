@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hema_app/routing/source_links.dart';
 import 'package:hema_app/ui/training/add_to_folder.dart';
 import 'package:hema_app/data/local/own_sources_tree.dart';
 import 'package:hema_app/ui/widgets/own_source_badge.dart';
@@ -176,7 +177,9 @@ class UnchapteredPassagesTile extends StatelessWidget {
         title: Text(l10n.unchapteredPassagesTitle),
         subtitle: Text(l10n.unchapteredPassagesCount(count)),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push('/sources/works/$workId/passages'),
+        onTap: () => context.push(
+          sourceLink(context, '/sources/works/$workId/passages'),
+        ),
       ),
     );
   }
@@ -266,8 +269,12 @@ class _ChapterTreeTileState extends State<ChapterTreeTile> {
         child: ListTile(
           title: titleRow,
           subtitle: subtitle.isEmpty ? null : Text(subtitle),
-          onTap: () =>
-              context.push('/sources/works/$workId/chapters/${chapter.id}'),
+          onTap: () => context.push(
+            sourceLink(
+              context,
+              '/sources/works/$workId/chapters/${chapter.id}',
+            ),
+          ),
         ),
       );
     }
@@ -287,7 +294,10 @@ class _ChapterTreeTileState extends State<ChapterTreeTile> {
                     leading: const Icon(Icons.menu_book_outlined),
                     title: Text(l10n.chapterDetailTitle),
                     onTap: () => context.push(
-                      '/sources/works/$workId/chapters/${chapter.id}',
+                      sourceLink(
+                        context,
+                        '/sources/works/$workId/chapters/${chapter.id}',
+                      ),
                     ),
                   ),
                   for (final child in chapter.children)

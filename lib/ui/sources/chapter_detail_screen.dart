@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hema_app/routing/source_links.dart';
 import 'package:hema_app/ui/training/add_to_folder.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -87,7 +88,10 @@ class ChapterDetailScreen extends ConsumerWidget {
             if (data.parent != null)
               TextButton(
                 onPressed: () => context.push(
-                  '/sources/works/$workId/chapters/${data.parent!.id}',
+                  sourceLink(
+                    context,
+                    '/sources/works/$workId/chapters/${data.parent!.id}',
+                  ),
                 ),
                 child: Text(data.parent!.title),
               ),
@@ -118,7 +122,10 @@ class ChapterDetailScreen extends ConsumerWidget {
                     ),
                   ),
                   onPressed: () => context.push(
-                    '/sources/works/$workId/chapters/${data.firstReading!.id}',
+                    sourceLink(
+                      context,
+                      '/sources/works/$workId/chapters/${data.firstReading!.id}',
+                    ),
                   ),
                 ),
               ),
@@ -447,7 +454,9 @@ class PassageTextBlock extends StatelessWidget {
 /// Opens another reading unit of the same work in place (no growing
 /// back stack while paging).
 void openReaderEntry(BuildContext context, String workId, String chapterId) {
-  context.pushReplacement('/sources/works/$workId/chapters/$chapterId');
+  context.pushReplacement(
+    sourceLink(context, '/sources/works/$workId/chapters/$chapterId'),
+  );
 }
 
 String _navLabel(String title, String folio) {
@@ -472,8 +481,12 @@ class ReaderNavBar extends StatelessWidget {
       _navLabel(c.title, c.folioLabel),
       if (i > 0 && detail.siblings.length > 1) '$i/${detail.siblings.length}',
     ].join(' · ');
+    // Sits directly on the tab bar (the shell removes the system inset, see
+    // ShellContentInsets), slim so it hides as little text as possible.
     return BottomAppBar(
-      height: 64,
+      key: const Key('reader-nav-bar'),
+      height: 52,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(
         children: [
           IconButton(

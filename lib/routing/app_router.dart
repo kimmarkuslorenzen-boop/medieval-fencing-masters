@@ -155,6 +155,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           folderId: state.pathParameters['id']!,
                           blockId: state.pathParameters['blockId']!,
                         ),
+                        routes: blockSourceRoutes,
                       ),
                     ],
                   ),
@@ -173,3 +174,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Catalog pages opened from a training block (see source_links.dart):
+/// flat children of the block route, so "back" leads to the block.
+final List<RouteBase> blockSourceRoutes = [
+  GoRoute(
+    path: 'technique/:techniqueId',
+    builder: (context, state) => TechniqueDetailScreen(
+      techniqueId: state.pathParameters['techniqueId']!,
+    ),
+  ),
+  GoRoute(
+    path: 'work/:workId',
+    builder: (context, state) => WorkDetailScreen(
+      workId: state.pathParameters['workId']!,
+      focusChapterId: state.uri.queryParameters['chapter'],
+    ),
+  ),
+  GoRoute(
+    path: 'passages/:workId',
+    builder: (context, state) => WorkPassagesScreen(
+      workId: state.pathParameters['workId']!,
+      focusPassageId: state.uri.queryParameters['passage'],
+    ),
+  ),
+  GoRoute(
+    path: 'chapter/:workId/:chapterId',
+    builder: (context, state) => ChapterDetailScreen(
+      workId: state.pathParameters['workId']!,
+      chapterId: state.pathParameters['chapterId']!,
+      focusPassageId: state.uri.queryParameters['passage'],
+    ),
+  ),
+];

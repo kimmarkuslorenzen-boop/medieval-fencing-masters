@@ -1,3 +1,4 @@
+import 'package:hema_app/routing/source_links.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -154,9 +155,12 @@ class TechniqueDetailScreen extends ConsumerWidget {
                             (s.chapterId != null || s.passage != null))
                           TextButton.icon(
                             onPressed: () => context.push(
-                              '/sources/works/${s.workId}/'
-                              '${s.chapterId != null ? 'chapters/${s.chapterId}' : 'passages'}'
-                              '${s.passage == null ? '' : '?passage=${Uri.encodeQueryComponent(s.passage!.id)}'}',
+                              sourceLink(
+                                context,
+                                '/sources/works/${s.workId}/'
+                                '${s.chapterId != null ? 'chapters/${s.chapterId}' : 'passages'}'
+                                '${s.passage == null ? '' : '?passage=${Uri.encodeQueryComponent(s.passage!.id)}'}',
+                              ),
                             ),
                             icon: const Icon(
                               Icons.menu_book_outlined,

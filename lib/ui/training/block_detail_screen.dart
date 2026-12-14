@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hema_app/routing/source_links.dart';
 import 'package:hema_app/data/training/training_repository.dart';
 import 'package:hema_app/data/training/training_transfer.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
@@ -217,8 +218,14 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 key: const Key('block-open-technique'),
-                onPressed: () =>
-                    context.go('/sources/techniques/${b.block.techniqueId}'),
+                // Nested under this block: "back" returns here.
+                onPressed: () => context.push(
+                  trainingSourceLocation(
+                    widget.folderId,
+                    widget.blockId,
+                    '/sources/techniques/${b.block.techniqueId}',
+                  )!,
+                ),
                 icon: const Icon(Icons.open_in_new),
                 label: Text(l10n.blockOpenTechnique),
               ),
@@ -233,7 +240,15 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
                   final route = await ref
                       .read(trainingRepositoryProvider)
                       .readerRouteForPassage(b.block.passageId!);
-                  if (route != null) router.go(route);
+                  if (route == null) return;
+                  router.push(
+                    trainingSourceLocation(
+                          widget.folderId,
+                          widget.blockId,
+                          route,
+                        ) ??
+                        route,
+                  );
                 },
                 icon: const Icon(Icons.auto_stories_outlined),
                 label: Text(l10n.blockOpenPage),

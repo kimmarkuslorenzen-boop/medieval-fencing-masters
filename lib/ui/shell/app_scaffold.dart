@@ -43,15 +43,10 @@ class AppScaffold extends ConsumerWidget {
               ),
             Expanded(
               child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final mq = MediaQuery.of(context);
-                  return MediaQuery(
-                    data: mq.copyWith(
-                      size: Size(constraints.maxWidth, constraints.maxHeight),
-                    ),
-                    child: ClipRect(child: navigationShell),
-                  );
-                },
+                builder: (context, constraints) => ShellContentInsets(
+                  size: Size(constraints.maxWidth, constraints.maxHeight),
+                  child: ClipRect(child: navigationShell),
+                ),
               ),
             ),
             NavigationBar(
@@ -81,6 +76,38 @@ class AppScaffold extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Media query for the tab content above the [NavigationBar]: the bar
+/// already sits on the system navigation area (3-button bar or gesture
+/// handle), so the content must not reserve that inset a second time.
+/// Without this, FABs ("Neuer Ordner", "Session starten") and bottom bars
+/// (chapter arrows) float one system-bar height too high and cover list
+/// entries, most visibly with Android's 3-button navigation.
+class ShellContentInsets extends StatelessWidget {
+  const ShellContentInsets({
+    super.key,
+    required this.size,
+    required this.child,
+  });
+
+  final Size size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return MediaQuery(
+      data: mq.copyWith(
+        size: size,
+        padding: mq.padding.copyWith(bottom: 0),
+        viewPadding: mq.viewPadding.copyWith(bottom: 0),
+        // The outer scaffold already shrinks for the keyboard.
+        viewInsets: mq.viewInsets.copyWith(bottom: 0),
+      ),
+      child: child,
     );
   }
 }
