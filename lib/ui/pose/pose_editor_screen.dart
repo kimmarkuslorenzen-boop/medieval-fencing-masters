@@ -156,20 +156,24 @@ String? jsonEncodeSafe(Object? v) {
   }
 }
 
-/// Opens the editor (starting from the latest pose saved on [target], if
-/// any) and stores the PNG as a private picture under the target.
+/// Opens the editor and stores the PNG as a private picture under the
+/// target. A new pose always starts blank and is saved as a NEW picture;
+/// with [editImageId]/[editImageBytes] the editor opens that pose and a save
+/// replaces exactly that picture (nothing else is touched).
 /// Returns true when a picture was saved.
 Future<bool> openPoseEditor(
   BuildContext context,
   PoseTarget target, {
   String? subtitle,
+  String? editImageId,
+  Uint8List? editImageBytes,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   // Root navigator: full screen above the tab bar.
   final navigator = Navigator.of(context, rootNavigator: true);
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context);
-  final initial = await latestPoseJson(container, target);
+  final initial = editImageBytes == null ? null : readPoseJson(editImageBytes);
   final result = await navigator.push<PoseResult>(
     MaterialPageRoute(
       fullscreenDialog: true,
@@ -178,11 +182,35 @@ Future<bool> openPoseEditor(
     ),
   );
   if (result == null) return false;
-  await savePoseImage(container, target, result.png);
+  if (editImageId != null) {
+    await replacePoseImage(container, target, editImageId, result.png);
+  } else {
+    await savePoseImage(container, target, result.png);
+  }
   messenger.showSnackBar(
     SnackBar(key: const Key('pose-saved'), content: Text(l10n.poseSaved)),
   );
   return true;
+}
+
+/// Editing an existing pose: updates that one picture only.
+Future<void> replacePoseImage(
+  ProviderContainer container,
+  PoseTarget target,
+  String imageId,
+  Uint8List png,
+) async {
+  switch (target) {
+    case TechniquePoseTarget():
+      await container
+          .read(localNotesRepositoryProvider)
+          .replaceImage(imageId, png);
+    case BlockPoseTarget():
+      await container
+          .read(trainingRepositoryProvider)
+          .replaceBlockImage(imageId, png);
+      container.read(trainingSyncControllerProvider.notifier).sync();
+  }
 }
 
 /// The private picture: technique -> note image, block -> block photo.
@@ -207,35 +235,4 @@ Future<void> savePoseImage(
           .addBlockImage(blockId, png, mimeType: 'image/png');
       container.read(trainingSyncControllerProvider.notifier).sync();
   }
-}
-
-/// Newest pose saved on [target] (read from the PNG chunk), for re-editing.
-Future<String?> latestPoseJson(
-  ProviderContainer container,
-  PoseTarget target,
-) async {
-  final List<List<int>> images = switch (target) {
-    TechniquePoseTarget(:final techniqueId) => [
-      for (final i
-          in (await container
-                  .read(localNotesRepositoryProvider)
-                  .get(NoteTargets.technique, techniqueId))
-              .images)
-        i.bytes,
-    ],
-    BlockPoseTarget(:final blockId) => [
-      for (final i
-          in (await container
-                      .read(trainingRepositoryProvider)
-                      .getBlock(blockId))
-                  ?.images ??
-              const [])
-        i.bytes,
-    ],
-  };
-  for (final bytes in images.reversed) {
-    final json = readPoseJson(bytes);
-    if (json != null) return json;
-  }
-  return null;
 }

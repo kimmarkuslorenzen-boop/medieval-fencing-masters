@@ -60,17 +60,24 @@ class LocalNotesRepository {
       )
       ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
 
-    return db.select(db.localNotes).watch().asyncMap((_) async {
-      final note = await noteQuery.getSingleOrNull();
-      final images = await imagesQuery.get();
-      return LocalNoteBundle(
-        targetType: targetType,
-        targetId: targetId,
-        body: note?.body ?? '',
-        images: images,
-        updatedAt: note?.updatedAt,
-      );
-    });
+    // Re-emit when the note OR its pictures change (add, delete, edit).
+    return db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: {db.localNotes, db.localNoteImages},
+        )
+        .watch()
+        .asyncMap((_) async {
+          final note = await noteQuery.getSingleOrNull();
+          final images = await imagesQuery.get();
+          return LocalNoteBundle(
+            targetType: targetType,
+            targetId: targetId,
+            body: note?.body ?? '',
+            images: images,
+            updatedAt: note?.updatedAt,
+          );
+        });
   }
 
   Future<LocalNoteBundle> get(String targetType, String targetId) async {
@@ -144,6 +151,24 @@ class LocalNotesRepository {
     final current = await get(targetType, targetId);
     await saveBody(targetType, targetId, current.body);
     return row;
+  }
+
+  /// Replaces the bytes of exactly this picture (editing an existing pose).
+  Future<bool> replaceImage(
+    String imageId,
+    Uint8List bytes, {
+    String mimeType = 'image/png',
+  }) async {
+    final n =
+        await (db.update(
+          db.localNoteImages,
+        )..where((t) => t.id.equals(imageId))).write(
+          LocalNoteImagesCompanion(
+            bytes: Value(bytes),
+            mimeType: Value(mimeType),
+          ),
+        );
+    return n > 0;
   }
 
   Future<void> deleteImage(String imageId) async {

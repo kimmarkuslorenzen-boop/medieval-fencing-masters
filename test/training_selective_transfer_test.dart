@@ -67,6 +67,7 @@ void main() {
       'folders': 2,
       'blocks': 2,
       'userImages': true,
+      'poses': 0,
       'sessions': true,
     });
     final preview = TrainingImporter.parse(jsonEncode(json));

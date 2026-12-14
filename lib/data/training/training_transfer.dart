@@ -5,6 +5,7 @@ import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/data/local/own_sources_repository.dart';
 import 'package:hema_app/data/training/block_ref.dart';
 import 'package:hema_app/data/training/training_repository.dart';
+import 'package:hema_app/ui/pose/pose_png.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
@@ -85,8 +86,13 @@ class TrainingExportPlan {
     required this.looseTechniques,
     required this.excluded,
     required this.userImageCount,
+    this.poseCount = 0,
     this.sessions = const {},
   });
+
+  /// Pose drawings (PNG made in the pose editor): not photos of people or
+  /// places, so they always travel with the block.
+  final int poseCount;
 
   /// Sessions per exported folder id (only written with opt-in).
   final Map<String, List<(LocalTrainingSession, List<LocalSessionEntry>)>>
@@ -134,6 +140,13 @@ class TrainingExporter {
     final excluded = <ExcludedTechnique>[];
     final coveredBlocks = <String>{};
     var images = 0;
+    var poses = 0;
+    void countImages(BlockWithImages b) {
+      for (final i in b.images) {
+        readPoseJson(i.bytes) != null ? poses++ : images++;
+      }
+    }
+
     // Selected folders plus everything below them, parents first.
     final folderOrder = <String>[];
     final sessions =
@@ -159,7 +172,7 @@ class TrainingExporter {
         coveredBlocks.add(b.block.id);
         if (_blockExportable(b.block)) {
           ok.add(b);
-          images += b.images.length;
+          countImages(b);
         } else {
           excluded.add(_excluded(b.block, d.folder.name));
         }
@@ -175,7 +188,7 @@ class TrainingExporter {
       if (b == null) continue;
       if (_blockExportable(b.block)) {
         loose.add(b);
-        images += b.images.length;
+        countImages(b);
       } else {
         excluded.add(_excluded(b.block, null));
       }
@@ -197,6 +210,7 @@ class TrainingExporter {
       looseTechniques: techniques,
       excluded: excluded,
       userImageCount: images,
+      poseCount: poses,
       sessions: sessions,
     );
   }
@@ -267,10 +281,11 @@ class TrainingExporter {
       else if (!isFree)
         'technique': techniqueRef(TechniqueSnapshot.fromBlock(b.block)),
       if (b.block.note != null) 'note': b.block.note,
-      if (includeImages && b.images.isNotEmpty)
+      if (b.images.any((i) => includeImages || readPoseJson(i.bytes) != null))
         'userImages': [
           for (final img in b.images)
-            {'mimeType': img.mimeType, 'data': base64Encode(img.bytes)},
+            if (includeImages || readPoseJson(img.bytes) != null)
+              {'mimeType': img.mimeType, 'data': base64Encode(img.bytes)},
         ],
     };
   }
@@ -332,6 +347,7 @@ class TrainingExporter {
         'folders': plan.folderCount,
         'blocks': plan.blockCount,
         'userImages': includeUserImages,
+        'poses': plan.poseCount,
         'sessions': includeSessions && plan.sessionCount > 0,
       },
       'folders': [
@@ -449,7 +465,11 @@ class TrainingImportPreview {
     required this.looseBlocks,
     this.exportedBy,
     this.exportedAt,
+    this.photosNotIncluded = false,
   });
+
+  /// The exporter left the photos out (policy `not-included`).
+  final bool photosNotIncluded;
 
   final List<ImportedFolder> folders;
 
@@ -739,6 +759,9 @@ class TrainingImporter {
       looseBlocks: loose,
       exportedBy: _str(data['exportedBy'], 'exportedBy'),
       exportedAt: exportedAt == null ? null : DateTime.tryParse(exportedAt),
+      photosNotIncluded:
+          data['policy'] is Map &&
+          (data['policy'] as Map)['userImages'] == 'not-included',
     );
   }
 

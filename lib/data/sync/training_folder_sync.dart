@@ -336,10 +336,13 @@ class TrainingFolderSync {
   // ----------------------------------------------------------- block photos
 
   Future<void> _images(String uid, FolderSyncCounts c) async {
-    final remoteRows = await remote.selectAll('training_block_images');
-    final remoteById = {for (final r in remoteRows) r['id'] as String: r};
+    // Local first, remote second: a picture that is marked as uploaded in
+    // the local snapshot is then guaranteed to be in the remote snapshot.
+    // (The other order deleted a freshly uploaded picture locally.)
     final local = await _db.select(_db.localTrainingBlockImages).get();
     final localById = {for (final i in local) i.id: i};
+    final remoteRows = await remote.selectAll('training_block_images');
+    final remoteById = {for (final r in remoteRows) r['id'] as String: r};
     final syncedBlocks = {
       for (final b in await _db.select(_db.localTrainingBlocks).get())
         if (b.remoteId != null && !b.pendingRemoteDelete) b.id,
@@ -358,6 +361,12 @@ class TrainingFolderSync {
         c.deletedRemote++;
       } else if (l != null && r == null) {
         if (l.remoteId != null && !l.pendingRemoteSync) {
+          // Deleted on another device. Re-read: never drop a picture that
+          // changed locally while this run was talking to the server.
+          final fresh = await (_db.select(
+            _db.localTrainingBlockImages,
+          )..where((t) => t.id.equals(id))).getSingleOrNull();
+          if (fresh == null || fresh.pendingRemoteSync) continue;
           await (_db.delete(
             _db.localTrainingBlockImages,
           )..where((t) => t.id.equals(id))).go();
@@ -378,15 +387,51 @@ class TrainingFolderSync {
           'created_at': _iso(l.createdAt),
           'updated_at': _iso(l.updatedAt),
         });
+        // Deleted by the user while the upload ran: take it back off the
+        // server instead of letting it come back as a "new" picture.
+        final after = await (_db.select(
+          _db.localTrainingBlockImages,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        if (after == null) {
+          await remote.removeObjects([path]);
+          await remote.deleteWhere('training_block_images', {'id': id});
+          continue;
+        }
         await (_db.update(
           _db.localTrainingBlockImages,
         )..where((t) => t.id.equals(id))).write(
           LocalTrainingBlockImagesCompanion(
             storagePath: Value(path),
             remoteId: Value(id),
-            pendingRemoteSync: const Value(false),
+            pendingRemoteSync: Value(after.updatedAt.isAfter(l.updatedAt)),
           ),
         );
+        c.imagesUploaded++;
+      } else if (l != null && r != null && l.pendingRemoteSync) {
+        // Edited locally (a pose was changed): upload the new bytes.
+        final ext = l.mimeType == 'image/png' ? 'png' : 'jpg';
+        final path =
+            (r['storage_path'] as String?) ?? '$uid/${l.blockId}/${l.id}.$ext';
+        await remote.uploadObject(path, l.bytes, l.mimeType);
+        await remote.upsert('training_block_images', {
+          'id': l.id,
+          'user_id': uid,
+          'block_id': l.blockId,
+          'storage_path': path,
+          'mime_type': l.mimeType,
+          'sort_order': l.sortOrder,
+          'created_at': _iso(l.createdAt),
+          'updated_at': _iso(l.updatedAt),
+        });
+        await (_db.update(_db.localTrainingBlockImages)
+              ..where((t) => t.id.equals(id) & t.updatedAt.equals(l.updatedAt)))
+            .write(
+              LocalTrainingBlockImagesCompanion(
+                storagePath: Value(path),
+                remoteId: Value(id),
+                pendingRemoteSync: const Value(false),
+              ),
+            );
         c.imagesUploaded++;
       } else if (l == null && r != null) {
         final blockId = r['block_id'] as String;

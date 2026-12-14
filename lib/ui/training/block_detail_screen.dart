@@ -13,6 +13,7 @@ import 'package:hema_app/providers/training_providers.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart'
     show prepareLocalImage;
 import 'package:hema_app/ui/pose/pose_editor_screen.dart';
+import 'package:hema_app/ui/pose/pose_png.dart';
 import 'package:hema_app/ui/training/folder_actions.dart';
 import 'package:hema_app/ui/training/training_transfer_ui.dart';
 import 'package:hema_app/ui/training/training_widgets.dart';
@@ -43,6 +44,10 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
   bool _bound = false;
   bool _savingImage = false;
 
+  /// Pictures the user just removed: hidden at once, before the database
+  /// stream has re-emitted.
+  final Set<String> _removed = {};
+
   @override
   void dispose() {
     final pending = _debounce?.isActive ?? false;
@@ -64,6 +69,25 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
       _saveNote();
       ref.read(trainingSyncControllerProvider.notifier).sync();
     });
+  }
+
+  Future<void> _deleteImage(String id) async {
+    // Immediately gone from the screen; then the database (the stream
+    // confirms), then the sync marks/removes the remote copy.
+    setState(() => _removed.add(id));
+    final repo = ref.read(trainingRepositoryProvider);
+    final sync = ref.read(trainingSyncControllerProvider.notifier);
+    try {
+      await repo.deleteBlockImage(id);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _removed.remove(id));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+      return;
+    }
+    unawaited(sync.sync());
   }
 
   Future<void> _addImage() async {
@@ -271,39 +295,49 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
           ),
           const SizedBox(height: 20),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.lock_outline, size: 18),
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: Icon(Icons.lock_outline, size: 18),
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   l10n.blockOwnImages,
-                  style: theme.textTheme.titleMedium,
+                  key: const Key('block-images-label'),
+                  style: theme.textTheme.titleSmall,
                 ),
               ),
-              if (!readOnly)
-                TextButton.icon(
-                  key: const Key('block-add-image'),
-                  onPressed: _savingImage ? null : _addImage,
-                  icon: _savingImage
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.add_photo_alternate_outlined),
-                  label: Text(l10n.blockAddImage),
+            ],
+          ),
+          // Own pictures and poses are the user's private additions; they
+          // are allowed on imported (read-only) blocks as well.
+          Wrap(
+            spacing: 4,
+            children: [
+              TextButton.icon(
+                key: const Key('block-add-image'),
+                onPressed: _savingImage ? null : _addImage,
+                icon: _savingImage
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.add_photo_alternate_outlined),
+                label: Text(l10n.blockAddImage),
+              ),
+              TextButton.icon(
+                key: const Key('block-pose'),
+                onPressed: () => openPoseEditor(
+                  context,
+                  BlockPoseTarget(b.block.id),
+                  subtitle: blockTitle(l10n, b),
                 ),
-              if (!readOnly)
-                TextButton.icon(
-                  key: const Key('block-pose'),
-                  onPressed: () => openPoseEditor(
-                    context,
-                    BlockPoseTarget(b.block.id),
-                    subtitle: blockTitle(l10n, b),
-                  ),
-                  icon: const Icon(Icons.accessibility_new),
-                  label: Text(l10n.poseButton),
-                ),
+                icon: const Icon(Icons.accessibility_new),
+                label: Text(l10n.poseButton),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -312,36 +346,52 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
             runSpacing: 8,
             children: [
               for (final img in b.images)
-                Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.memory(
-                        img.bytes,
-                        width: 140,
-                        height: 140,
-                        fit: BoxFit.cover,
+                if (!_removed.contains(img.id))
+                  Stack(
+                    key: ValueKey('block-image-${img.id}'),
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.memory(
+                          img.bytes,
+                          key: ValueKey('block-image-bytes-${img.id}'),
+                          width: 140,
+                          height: 140,
+                          fit: BoxFit.cover,
+                          gaplessPlayback: false,
+                        ),
                       ),
-                    ),
-                    if (!readOnly)
                       Positioned(
                         right: 0,
                         top: 0,
                         child: IconButton.filledTonal(
+                          key: Key('block-image-delete-${img.id}'),
                           iconSize: 18,
+                          tooltip: l10n.deleteNoteImage,
                           icon: const Icon(Icons.close),
-                          onPressed: () async {
-                            await ref
-                                .read(trainingRepositoryProvider)
-                                .deleteBlockImage(img.id);
-                            ref
-                                .read(trainingSyncControllerProvider.notifier)
-                                .sync();
-                          },
+                          onPressed: () => _deleteImage(img.id),
                         ),
                       ),
-                  ],
-                ),
+                      if (readPoseJson(img.bytes) != null)
+                        Positioned(
+                          left: 0,
+                          top: 0,
+                          child: IconButton.filledTonal(
+                            key: Key('block-image-edit-${img.id}'),
+                            iconSize: 18,
+                            tooltip: l10n.poseEdit,
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => openPoseEditor(
+                              context,
+                              BlockPoseTarget(b.block.id),
+                              subtitle: blockTitle(l10n, b),
+                              editImageId: img.id,
+                              editImageBytes: img.bytes,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
             ],
           ),
         ],

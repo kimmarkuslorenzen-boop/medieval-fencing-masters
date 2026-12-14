@@ -308,6 +308,15 @@ class _TrainingImportDialogState extends State<TrainingImportDialog> {
                 onChanged: (v) => setState(() => loose = v ?? false),
                 title: Text(l10n.importLooseBlocks(preview.looseBlocks.length)),
               ),
+            if (preview.imageCount == 0 && preview.photosNotIncluded)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.importNoImagesInFile,
+                  key: const Key('import-no-images'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             if (preview.imageCount > 0)
               CheckboxListTile(
                 key: const Key('import-images'),
@@ -445,6 +454,14 @@ class _ExportConfirmDialogState extends State<_ExportConfirmDialog> {
                   key: Key('export-excluded-${e.name}'),
                 ),
             ],
+            if (plan.poseCount > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.exportPosesIncluded(plan.poseCount),
+                  key: const Key('export-poses-note'),
+                ),
+              ),
             if (plan.userImageCount > 0)
               SwitchListTile(
                 key: const Key('export-user-images'),

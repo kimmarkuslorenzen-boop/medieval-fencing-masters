@@ -797,7 +797,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get blockDetailTitle => 'Block';
 
   @override
-  String get blockOwnImages => 'Eigene Bilder (privat)';
+  String get blockOwnImages =>
+      'Eigene Bilder (nur auf diesem Gerät, nicht im öffentlichen Katalog)';
 
   @override
   String get blockAddImage => 'Bild hinzufügen';
@@ -1519,7 +1520,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String importImages(int count) {
-    return 'Eigene Fotos ($count)';
+    return 'Eigene Bilder und Posen ($count)';
   }
 
   @override
@@ -1542,4 +1543,20 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get poseButtonHint =>
       'Stellung als 3D-Figur zeichnen – wird als privates Bild gespeichert';
+
+  @override
+  String get ownImagesLabel =>
+      'Eigene Bilder (nur auf diesem Gerät, nicht im öffentlichen Katalog)';
+
+  @override
+  String get poseEdit => 'Pose bearbeiten';
+
+  @override
+  String get importNoImagesInFile =>
+      'Die Datei enthält keine Bilder – beim Export war „Eigene Bilder mitsenden“ aus.';
+
+  @override
+  String exportPosesIncluded(int count) {
+    return 'Posen-Zeichnungen ($count) werden immer mitgesendet.';
+  }
 }

@@ -1470,7 +1470,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockOwnImages.
   ///
   /// In en, this message translates to:
-  /// **'Own images (private)'**
+  /// **'Own images (only on this device, not in the public catalog)'**
   String get blockOwnImages;
 
   /// No description provided for @blockAddImage.
@@ -2358,7 +2358,7 @@ abstract class AppLocalizations {
   /// No description provided for @importImages.
   ///
   /// In en, this message translates to:
-  /// **'Own photos ({count})'**
+  /// **'Own images and poses ({count})'**
   String importImages(int count);
 
   /// No description provided for @importSessions.
@@ -2396,6 +2396,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw the stance as a 3D figure – saved as a private picture'**
   String get poseButtonHint;
+
+  /// No description provided for @ownImagesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Own images (only on this device, not in the public catalog)'**
+  String get ownImagesLabel;
+
+  /// No description provided for @poseEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pose'**
+  String get poseEdit;
+
+  /// No description provided for @importNoImagesInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains no pictures – “Include own images” was off when it was exported.'**
+  String get importNoImagesInFile;
+
+  /// No description provided for @exportPosesIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Pose drawings ({count}) are always included.'**
+  String exportPosesIncluded(int count);
 }
 
 class _AppLocalizationsDelegate

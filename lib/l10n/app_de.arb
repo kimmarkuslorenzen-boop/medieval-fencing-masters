@@ -370,7 +370,7 @@
   "blockDeleteConfirm": "Nur diesen Block entfernen? Die Technik bleibt im Katalog und in anderen Blöcken.",
   "blockDeleted": "Block entfernt",
   "blockDetailTitle": "Block",
-  "blockOwnImages": "Eigene Bilder (privat)",
+  "blockOwnImages": "Eigene Bilder (nur auf diesem Gerät, nicht im öffentlichen Katalog)",
   "blockAddImage": "Bild hinzufügen",
   "blockOpenTechnique": "Technik öffnen",
   "blockMove": "Ziehen zum Umsortieren",
@@ -719,7 +719,7 @@
       }
     }
   },
-  "importImages": "Eigene Fotos ({count})",
+  "importImages": "Eigene Bilder und Posen ({count})",
   "@importImages": {
     "placeholders": {
       "count": {
@@ -739,5 +739,16 @@
   "poseSave": "Speichern",
   "poseSaved": "Pose als privates Bild gespeichert",
   "poseButton": "Pose",
-  "poseButtonHint": "Stellung als 3D-Figur zeichnen – wird als privates Bild gespeichert"
+  "poseButtonHint": "Stellung als 3D-Figur zeichnen – wird als privates Bild gespeichert",
+  "ownImagesLabel": "Eigene Bilder (nur auf diesem Gerät, nicht im öffentlichen Katalog)",
+  "poseEdit": "Pose bearbeiten",
+  "importNoImagesInFile": "Die Datei enthält keine Bilder – beim Export war „Eigene Bilder mitsenden“ aus.",
+  "exportPosesIncluded": "Posen-Zeichnungen ({count}) werden immer mitgesendet.",
+  "@exportPosesIncluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

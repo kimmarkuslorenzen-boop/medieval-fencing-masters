@@ -1059,12 +1059,15 @@ class TrainingRepository {
 
   // ----------------------------------------------------------- block photos
 
-  Future<void> addBlockImage(
+  /// Adds a NEW private picture to the block and returns its id. Never
+  /// touches existing pictures.
+  Future<String> addBlockImage(
     String blockId,
     Uint8List bytes, {
     String mimeType = 'image/jpeg',
   }) async {
     final now = _now();
+    final newId = _uuid.v4();
     final row = await _db
         .customSelect(
           'SELECT COALESCE(MAX(sort_order), -1) AS p '
@@ -1076,7 +1079,7 @@ class TrainingRepository {
         .into(_db.localTrainingBlockImages)
         .insert(
           LocalTrainingBlockImagesCompanion.insert(
-            id: _uuid.v4(),
+            id: newId,
             blockId: blockId,
             bytes: bytes,
             mimeType: Value(mimeType),
@@ -1088,6 +1091,29 @@ class TrainingRepository {
     await (_db.update(_db.localTrainingBlocks)
           ..where((t) => t.id.equals(blockId)))
         .write(LocalTrainingBlocksCompanion(updatedAt: Value(now)));
+    return newId;
+  }
+
+  /// Replaces the bytes of exactly this picture (editing an existing pose).
+  /// Other pictures of the block are untouched.
+  Future<bool> replaceBlockImage(
+    String imageId,
+    Uint8List bytes, {
+    String mimeType = 'image/png',
+  }) async {
+    final n =
+        await (_db.update(_db.localTrainingBlockImages)..where(
+              (t) => t.id.equals(imageId) & t.pendingRemoteDelete.equals(false),
+            ))
+            .write(
+              LocalTrainingBlockImagesCompanion(
+                bytes: Value(bytes),
+                mimeType: Value(mimeType),
+                pendingRemoteSync: const Value(true),
+                updatedAt: Value(_now()),
+              ),
+            );
+    return n > 0;
   }
 
   Future<void> deleteBlockImage(String imageId) async {

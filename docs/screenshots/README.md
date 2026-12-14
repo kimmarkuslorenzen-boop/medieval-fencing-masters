@@ -94,3 +94,14 @@ Version 1.0 „Medieval Fencing Masters“ (Playwright gegen Web-Release-Build, 
 - `v1_0_06b_pose_editor_panel.png` – Pose-Editor mit aufgeklapptem Einstellungs-Panel
 - `v1_0_07_pose_saved_technique.png` – gespeicherte Pose als privates Bild unter der Technik
 - `v1_0_08_about_version.png` – Über die App mit „Version 1.0“
+
+Version 1.01 (Playwright gegen Web-Release-Build, 412×892, 14. Dez. 2026):
+
+- `v1_01_01a_delete_immediately_gone.png` – ✕ auf dem Pose-Bild: sofort weg, die beiden anderen bleiben
+- `v1_01_01b_delete_still_gone_after_wait.png` – 2,5 s später unverändert
+- `v1_01_01c_delete_persists_after_reload.png` – nach Neuladen weiterhin gelöscht
+- `v1_01_02_imported_folder_images_visible.png` – importierter Ordner: mitexportierte Bilder sichtbar
+- `v1_01_03_imported_block_pose_button_new_label.png` – importierter Block: „Bild hinzufügen“, „Pose“, neue Beschriftung, Bilder mit ✎/✕
+- `v1_01_04_import_overview_images.png` – Import-Übersicht mit „Eigene Bilder und Posen (4)“
+- `v1_01_05_imported_technique_block_pose_button.png` – importierter Technik-Block mit Pose-Button und Pose-Bild
+- `v1_01_06_about_version_1_01.png` – Über die App: „Version 1.01“

@@ -464,7 +464,7 @@
   "blockDeleteConfirm": "Remove only this block? The technique stays in the catalog and in other blocks.",
   "blockDeleted": "Block removed",
   "blockDetailTitle": "Block",
-  "blockOwnImages": "Own images (private)",
+  "blockOwnImages": "Own images (only on this device, not in the public catalog)",
   "blockAddImage": "Add image",
   "blockOpenTechnique": "Open technique",
   "blockMove": "Drag to reorder",
@@ -1000,7 +1000,7 @@
       }
     }
   },
-  "importImages": "Own photos ({count})",
+  "importImages": "Own images and poses ({count})",
   "@importImages": {
     "placeholders": {
       "count": {
@@ -1020,5 +1020,16 @@
   "poseSave": "Save",
   "poseSaved": "Pose saved as a private picture",
   "poseButton": "Pose",
-  "poseButtonHint": "Draw the stance as a 3D figure – saved as a private picture"
+  "poseButtonHint": "Draw the stance as a 3D figure – saved as a private picture",
+  "ownImagesLabel": "Own images (only on this device, not in the public catalog)",
+  "poseEdit": "Edit pose",
+  "importNoImagesInFile": "The file contains no pictures – “Include own images” was off when it was exported.",
+  "exportPosesIncluded": "Pose drawings ({count}) are always included.",
+  "@exportPosesIncluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

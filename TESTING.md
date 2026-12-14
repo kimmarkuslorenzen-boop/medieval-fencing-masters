@@ -2,6 +2,14 @@
 
 Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulator, iOS-Simulator).
 
+## Version 1.01 (14. Dez. 2026)
+
+- **Bilder löschen:** Das ✕ am Bild (Training-Block, Technik-/Kapitel-Notizen) blendet das Bild sofort aus und löscht es dann in der lokalen Datenbank; ein Synchronisieren kann es nicht mehr zurückbringen oder ein frisch hinzugefügtes Bild entfernen (Sync-Läufe laufen nacheinander).
+- **Pose:** Eine neue Pose ist immer ein neues, zusätzliches Bild. Eine gespeicherte Pose öffnest du über den Stift (✎) am Bild; „Speichern“ ersetzt dann nur dieses eine Bild.
+- **Importierte Blöcke (nur ansehen):** Bild hinzufügen, Pose und ✕ funktionieren auch dort. Das sind private Ergänzungen; der importierte Inhalt bleibt unverändert.
+- **Eigene Bilder (nur auf diesem Gerät, nicht im öffentlichen Katalog):** so heißt der Abschnitt jetzt überall. Beim Training-Export reisen Posen immer mit, Fotos nur mit Häkchen „Eigene Bilder mitsenden“ (Standard aus). Ohne Häkchen enthält die Datei keine Fotos; der Import weist darauf hin. Importierte Bilder kommen als eigene Bilder an den neuen Block, nie in den Katalog; Import ändert nichts Vorhandenes.
+- Web-Preview 1.01: **https://glowing-shroud-hvva9.ship.place/** (gültig bis 21.12.2026 19:33 MEZ; neuer Link, weil anonyme ship.page-Drops sich nicht an Ort und Stelle ersetzen lassen). Der alte Link `cuboid-lemur-z5ewv` bleibt bis 21.12.2026 17:40 MEZ gültig.
+
 ## Version 1.0 – „Medieval Fencing Masters“ (14. Dez. 2026)
 
 - **Name und Version:** Die App heißt überall „Medieval Fencing Masters“ (Package-/Bundle-ID unverändert). **Über die App** zeigt „Version 1.0“ (Build 2); erreichbar über das ⓘ im Training-Tab und im Menü Importieren/Exportieren → **Über die App**. Versionsschema: `docs/VERSIONING.md`.
@@ -9,13 +17,13 @@ Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulato
 - **Training:** „Neuer Ordner“ und „Session starten“ sitzen unten an der gewohnten FAB-Position, auch bei Android-3-Tasten-Navigation. Die Pfeile ‹ › im Kapitel-Reader sitzen ebenfalls tiefer. Eine Technik oder Quelle, die aus einem Trainingsblock geöffnet wurde, führt mit „Zurück“ wieder zum selben Block.
 - **Eigene Inhalte:** Import überschreibt und verwirft nichts: Vorhandene Einträge bleiben, Neues kommt dazu, bei gleicher ID mit anderem Inhalt entsteht eine Kopie. Eine vorhandene Notiz bekommt den importierten Text unter einer Trennlinie mit Datum angehängt, Bilder kommen dazu. Export: Dialog mit Häkchen (Kommentare/Notizen, Bilder, neue eigene Meister mit Kapiteln, Ergänzungen zu vorhandenen Meistern). Import: Übersicht, was die Datei enthält (Anzahlen, Meisternamen), dann Auswahl. Format v3, alte Dateien v1/v2 werden weiter importiert.
 - **Training-Export/-Import:** Export mit optionalem Trainingsverlauf (Sessions). Import-Übersicht mit Häkchen je Ordner, einzelne Blöcke, eigene Fotos, Trainingsverlauf. Importierte Ordner werden immer als neue Ordner angelegt. Format v2, v1 wird weiter importiert.
-- **Pose:** **Pose** neben „Bild hinzufügen“ bei Technik-Notizen und bei Trainingsblöcken öffnet den HEMA-Pose-Editor (three.js lokal, offline). **Speichern** legt ein PNG als privates Bild ab. Auf dem Handy sind die Einstellungen ein einklappbares Panel unten. Erneutes Öffnen startet mit der zuletzt gespeicherten Pose (Pose-Daten im PNG eingebettet).
+- **Pose:** **Pose** neben „Bild hinzufügen“ bei Technik-Notizen und bei Trainingsblöcken öffnet den HEMA-Pose-Editor (three.js lokal, offline). **Speichern** legt ein PNG als privates Bild ab. Auf dem Handy sind die Einstellungen ein einklappbares Panel unten. Eine gespeicherte Pose öffnest du mit dem Stift am Bild (Pose-Daten im PNG eingebettet); ein neuer Pose-Aufruf startet leer (ab 1.01).
 
 ## 1. Web-Link (schnellster Weg)
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://cuboid-lemur-z5ewv.ship.place/**
+**https://glowing-shroud-hvva9.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach siehst du die Meister (Stand 10.12.2026, Link gültig bis 17.12.2026 19:59 MEZ), unter anderem neu **Fiore dei Liberi** (Italienische Schule). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 

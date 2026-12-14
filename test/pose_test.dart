@@ -159,22 +159,30 @@ void main() {
         .get(NoteTargets.technique, 'zorn');
     expect(note.images.single.mimeType, 'image/png');
     expect(await db.select(db.sourceImages).get(), isEmpty);
-    expect(
-      await latestPoseJson(container, const TechniquePoseTarget('zorn')),
-      '{"v":1,"headYaw":0.3}',
-    );
+    expect(readPoseJson(note.images.single.bytes), '{"v":1,"headYaw":0.3}');
 
     final repo = TrainingRepository(db);
     final f = await repo.createFolder('Montag');
     final b = await repo.addFreeBlock(f.id, note: 'Hut');
-    expect(await latestPoseJson(container, BlockPoseTarget(b)), isNull);
+    await savePoseImage(container, BlockPoseTarget(b), png);
+    // A second NEW pose is a second picture; the first stays.
     await savePoseImage(container, BlockPoseTarget(b), png);
     final block = (await repo.getBlock(b))!;
-    expect(block.images.single.mimeType, 'image/png');
-    expect(
-      await latestPoseJson(container, BlockPoseTarget(b)),
-      '{"v":1,"headYaw":0.3}',
+    expect(block.images, hasLength(2));
+    expect(block.images.first.mimeType, 'image/png');
+    expect(readPoseJson(block.images.first.bytes), '{"v":1,"headYaw":0.3}');
+    // Editing the first one replaces only that picture.
+    final edited = embedPoseJson(png, '{"v":1,"headYaw":0.9}');
+    await replacePoseImage(
+      container,
+      BlockPoseTarget(b),
+      block.images.first.id,
+      edited,
     );
+    final after = (await repo.getBlock(b))!;
+    expect(after.images, hasLength(2));
+    expect(readPoseJson(after.images.first.bytes), '{"v":1,"headYaw":0.9}');
+    expect(after.images.last.bytes, block.images.last.bytes);
   });
 }
 

@@ -352,13 +352,34 @@ class TrainingSyncController extends Notifier<AsyncValue<TrainingSyncReport?>> {
   @override
   AsyncValue<TrainingSyncReport?> build() => const AsyncValue.data(null);
 
-  Future<void> sync() async {
+  Future<void>? _running;
+  bool _again = false;
+
+  /// One sync at a time. Every add/delete/pose save asks for a sync; two
+  /// overlapping runs used to see a half-uploaded picture and delete it
+  /// locally. A request that arrives while a run is active queues exactly
+  /// one more run after it.
+  Future<void> sync() {
     final user = ref.read(currentUserProvider);
     final service = ref.read(trainingSyncServiceProvider);
-    if (user == null || service == null) return;
-    state = const AsyncValue.loading();
-    state = await AsyncValue.guard(service.sync);
-    ref.invalidate(trainingSessionsProvider);
+    if (user == null || service == null) return Future.value();
+    final running = _running;
+    if (running != null) {
+      _again = true;
+      return running;
+    }
+    final run = _drain(service);
+    _running = run;
+    return run.whenComplete(() => _running = null);
+  }
+
+  Future<void> _drain(TrainingSyncService service) async {
+    do {
+      _again = false;
+      state = const AsyncValue.loading();
+      state = await AsyncValue.guard(service.sync);
+      ref.invalidate(trainingSessionsProvider);
+    } while (_again);
   }
 }
 

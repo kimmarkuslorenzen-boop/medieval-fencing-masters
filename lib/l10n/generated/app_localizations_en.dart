@@ -794,7 +794,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockDetailTitle => 'Block';
 
   @override
-  String get blockOwnImages => 'Own images (private)';
+  String get blockOwnImages =>
+      'Own images (only on this device, not in the public catalog)';
 
   @override
   String get blockAddImage => 'Add image';
@@ -1519,7 +1520,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importImages(int count) {
-    return 'Own photos ($count)';
+    return 'Own images and poses ($count)';
   }
 
   @override
@@ -1542,4 +1543,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get poseButtonHint =>
       'Draw the stance as a 3D figure – saved as a private picture';
+
+  @override
+  String get ownImagesLabel =>
+      'Own images (only on this device, not in the public catalog)';
+
+  @override
+  String get poseEdit => 'Edit pose';
+
+  @override
+  String get importNoImagesInFile =>
+      'The file contains no pictures – “Include own images” was off when it was exported.';
+
+  @override
+  String exportPosesIncluded(int count) {
+    return 'Pose drawings ($count) are always included.';
+  }
 }

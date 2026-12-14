@@ -10,7 +10,7 @@ import 'package:hema_app/ui/about/about_screen.dart';
 
 void main() {
   test('version name is valid for Android and iOS', () {
-    expect(kAppVersionName, '1.0');
+    expect(kAppVersionName, '1.01');
     expect(isValidVersionName(kAppVersionName), isTrue);
     for (final ok in ['1.0', '1.01', '1.10', '2.0']) {
       expect(isValidVersionName(ok), isTrue, reason: ok);
@@ -63,11 +63,11 @@ void main() {
     );
   });
 
-  test('account UI is switched off for 1.0', () {
+  test('account UI is switched off since 1.0', () {
     expect(kShowAccount, isFalse);
   });
 
-  testWidgets('About shows "Version 1.0"', (tester) async {
+  testWidgets('About shows "Version 1.01"', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('de'),
@@ -82,7 +82,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Version 1.0'), findsOneWidget);
+    expect(find.text('Version 1.01'), findsOneWidget);
     expect(find.text('Medieval Fencing Masters'), findsOneWidget);
     expect(find.text('Über die App'), findsOneWidget);
   });

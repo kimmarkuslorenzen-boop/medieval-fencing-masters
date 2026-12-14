@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -10,6 +9,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/pose/pose_editor_screen.dart';
+import 'package:hema_app/ui/pose/pose_png.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Editable personal notes that sit under a chapter or technique.
@@ -57,6 +57,7 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
   String? _boundKey;
   bool _dirty = false;
   bool _savingImage = false;
+  final Set<String> _removed = {};
 
   String get _bindKey => '${widget.targetType}:${widget.targetId}';
 
@@ -90,6 +91,18 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
           .saveBody(widget.targetType, widget.targetId, value);
       if (mounted) setState(() => _dirty = false);
     });
+  }
+
+  Future<void> _deleteImage(String id) async {
+    setState(() => _removed.add(id));
+    try {
+      await ref.read(localNotesRepositoryProvider).deleteImage(id);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _removed.remove(id));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
+    }
   }
 
   Future<void> _addImage(ImageSource source) async {
@@ -199,19 +212,38 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
             ),
           ),
           const SizedBox(height: 12),
+          Text(
+            l10n.ownImagesLabel,
+            key: Key('$_keyPrefix-images-label'),
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 6),
           if (bundle != null && bundle.images.isNotEmpty)
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final img in bundle.images)
-                  _NoteImageThumb(
-                    bytes: Uint8List.fromList(img.bytes),
-                    onDelete: () => ref
-                        .read(localNotesRepositoryProvider)
-                        .deleteImage(img.id),
-                    deleteLabel: l10n.deleteNoteImage,
-                  ),
+                  if (!_removed.contains(img.id))
+                    _NoteImageThumb(
+                      key: ValueKey('note-image-${img.id}'),
+                      imageId: img.id,
+                      bytes: Uint8List.fromList(img.bytes),
+                      onDelete: () => _deleteImage(img.id),
+                      deleteLabel: l10n.deleteNoteImage,
+                      onEditPose:
+                          widget.targetType == NoteTargets.technique &&
+                              readPoseJson(img.bytes) != null
+                          ? () => openPoseEditor(
+                              context,
+                              TechniquePoseTarget(widget.targetId),
+                              subtitle: widget.poseSubtitle,
+                              editImageId: img.id,
+                              editImageBytes: img.bytes,
+                            )
+                          : null,
+                      editLabel: l10n.poseEdit,
+                    ),
               ],
             ),
           const SizedBox(height: 8),
@@ -295,10 +327,18 @@ Future<PreparedImage> prepareLocalImage(
 
 class _NoteImageThumb extends StatelessWidget {
   const _NoteImageThumb({
+    super.key,
+    required this.imageId,
     required this.bytes,
     required this.onDelete,
     required this.deleteLabel,
+    this.onEditPose,
+    this.editLabel = '',
   });
+
+  final String imageId;
+  final VoidCallback? onEditPose;
+  final String editLabel;
 
   final Uint8List bytes;
   final VoidCallback onDelete;
@@ -321,12 +361,25 @@ class _NoteImageThumb extends StatelessWidget {
           top: 0,
           right: 0,
           child: IconButton.filledTonal(
+            key: Key('note-image-delete-$imageId'),
             tooltip: deleteLabel,
             onPressed: onDelete,
             icon: const Icon(Icons.close, size: 18),
             visualDensity: VisualDensity.compact,
           ),
         ),
+        if (onEditPose != null)
+          Positioned(
+            top: 0,
+            left: 0,
+            child: IconButton.filledTonal(
+              key: Key('note-image-edit-$imageId'),
+              tooltip: editLabel,
+              onPressed: onEditPose,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
       ],
     );
   }
