@@ -1400,4 +1400,102 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get ownExportTitle => 'Eigene Inhalte exportieren';
+
+  @override
+  String get ownExportHint => 'Wähle, was in die Datei soll:';
+
+  @override
+  String get ownImportTitle => 'Datei importieren';
+
+  @override
+  String get ownImportHint =>
+      'Die Datei enthält das hier. Wähle, was übernommen wird. Es wird nichts überschrieben oder verworfen: Vorhandene Notizen bekommen den Text angehängt, Bilder kommen dazu, im Zweifel wird ein Eintrag doppelt angelegt.';
+
+  @override
+  String get ownPartNotes => 'Kommentare und Notizen';
+
+  @override
+  String ownPartNotesSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Notizen mit Text',
+      one: '1 Notiz mit Text',
+      zero: 'keine Notizen mit Text',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ownPartImages => 'Bilder';
+
+  @override
+  String ownPartImagesSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bilder',
+      one: '1 Bild',
+      zero: 'keine Bilder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ownPartOwnMasters => 'Neue eigene Meister (mit Kapiteln)';
+
+  @override
+  String ownPartOwnMastersSub(int masters, int chapters) {
+    String _temp0 = intl.Intl.pluralLogic(
+      masters,
+      locale: localeName,
+      other: '$masters Meister',
+      one: '1 Meister',
+      zero: 'keine eigenen Meister',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      chapters,
+      locale: localeName,
+      other: '$chapters Kapitel',
+      one: '1 Kapitel',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get ownPartAdditions => 'Ergänzungen zu vorhandenen Meistern';
+
+  @override
+  String ownPartAdditionsSub(int chapters, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      chapters,
+      locale: localeName,
+      other: '$chapters eigene Kapitel',
+      one: '1 eigenes Kapitel',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes Notizen/Bilder',
+      one: '1 Notiz/Bilder',
+    );
+    return '$_temp0, $_temp1 an Katalog-Kapiteln und -Techniken';
+  }
+
+  @override
+  String get exportConfirm => 'Exportieren';
+
+  @override
+  String get importConfirm => 'Importieren';
+
+  @override
+  String importDoneMerge(int added, int merged, int duplicated, int skipped) {
+    return 'Import: $added neu, $merged ergänzt, $duplicated doppelt angelegt, $skipped unverändert';
+  }
+
+  @override
+  String get importFileEmpty => 'Die Datei enthält nichts zum Importieren.';
 }

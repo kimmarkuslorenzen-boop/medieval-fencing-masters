@@ -46,9 +46,8 @@ void main() {
 
   test('app name everywhere, ids unchanged', () {
     expect(kAppName, 'Medieval Fencing Masters');
-    final manifest = File(
-      'android/app/src/main/AndroidManifest.xml',
-    ).readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
     expect(manifest, contains('android:label="Medieval Fencing Masters"'));
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     expect(gradle, contains('applicationId = "de.hema.app.hema_app"'));

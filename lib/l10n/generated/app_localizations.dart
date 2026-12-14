@@ -2234,6 +2234,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open-source licences'**
   String get aboutLicenses;
+
+  /// No description provided for @ownExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export your own content'**
+  String get ownExportTitle;
+
+  /// No description provided for @ownExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what goes into the file:'**
+  String get ownExportHint;
+
+  /// No description provided for @ownImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import file'**
+  String get ownImportTitle;
+
+  /// No description provided for @ownImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains the following. Choose what to take over. Nothing is overwritten or dropped: existing notes get the text appended, pictures are added, and in doubt an entry is created twice.'**
+  String get ownImportHint;
+
+  /// No description provided for @ownPartNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments and notes'**
+  String get ownPartNotes;
+
+  /// No description provided for @ownPartNotesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no notes with text} =1{1 note with text} other{{count} notes with text}}'**
+  String ownPartNotesSub(int count);
+
+  /// No description provided for @ownPartImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get ownPartImages;
+
+  /// No description provided for @ownPartImagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no pictures} =1{1 picture} other{{count} pictures}}'**
+  String ownPartImagesSub(int count);
+
+  /// No description provided for @ownPartOwnMasters.
+  ///
+  /// In en, this message translates to:
+  /// **'New own masters (with chapters)'**
+  String get ownPartOwnMasters;
+
+  /// No description provided for @ownPartOwnMastersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{masters, plural, =0{no own masters} =1{1 master} other{{masters} masters}}, {chapters, plural, =1{1 chapter} other{{chapters} chapters}}'**
+  String ownPartOwnMastersSub(int masters, int chapters);
+
+  /// No description provided for @ownPartAdditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Additions to existing masters'**
+  String get ownPartAdditions;
+
+  /// No description provided for @ownPartAdditionsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{chapters, plural, =1{1 own chapter} other{{chapters} own chapters}}, {notes, plural, =1{1 note/pictures} other{{notes} notes/pictures}} on catalog chapters and techniques'**
+  String ownPartAdditionsSub(int chapters, int notes);
+
+  /// No description provided for @exportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportConfirm;
+
+  /// No description provided for @importConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importConfirm;
+
+  /// No description provided for @importDoneMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Import: {added} new, {merged} added to, {duplicated} created twice, {skipped} unchanged'**
+  String importDoneMerge(int added, int merged, int duplicated, int skipped);
+
+  /// No description provided for @importFileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains nothing to import.'**
+  String get importFileEmpty;
 }
 
 class _AppLocalizationsDelegate

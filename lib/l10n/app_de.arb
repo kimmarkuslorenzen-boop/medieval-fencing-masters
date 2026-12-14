@@ -634,5 +634,71 @@
     }
   },
   "aboutText": "Historische Fechtquellen, Techniken und Training – offline nutzbar. Jeder Eintrag zeigt Quelle und Lizenz; KI-Inhalte sind als „(KI-generiert)“ gekennzeichnet. Eigene Notizen, Bilder und Posen bleiben privat auf diesem Gerät.",
-  "aboutLicenses": "Open-Source-Lizenzen"
+  "aboutLicenses": "Open-Source-Lizenzen",
+  "ownExportTitle": "Eigene Inhalte exportieren",
+  "ownExportHint": "Wähle, was in die Datei soll:",
+  "ownImportTitle": "Datei importieren",
+  "ownImportHint": "Die Datei enthält das hier. Wähle, was übernommen wird. Es wird nichts überschrieben oder verworfen: Vorhandene Notizen bekommen den Text angehängt, Bilder kommen dazu, im Zweifel wird ein Eintrag doppelt angelegt.",
+  "ownPartNotes": "Kommentare und Notizen",
+  "ownPartNotesSub": "{count, plural, =0{keine Notizen mit Text} =1{1 Notiz mit Text} other{{count} Notizen mit Text}}",
+  "@ownPartNotesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ownPartImages": "Bilder",
+  "ownPartImagesSub": "{count, plural, =0{keine Bilder} =1{1 Bild} other{{count} Bilder}}",
+  "@ownPartImagesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ownPartOwnMasters": "Neue eigene Meister (mit Kapiteln)",
+  "ownPartOwnMastersSub": "{masters, plural, =0{keine eigenen Meister} =1{1 Meister} other{{masters} Meister}}, {chapters, plural, =1{1 Kapitel} other{{chapters} Kapitel}}",
+  "@ownPartOwnMastersSub": {
+    "placeholders": {
+      "masters": {
+        "type": "int"
+      },
+      "chapters": {
+        "type": "int"
+      }
+    }
+  },
+  "ownPartAdditions": "Ergänzungen zu vorhandenen Meistern",
+  "ownPartAdditionsSub": "{chapters, plural, =1{1 eigenes Kapitel} other{{chapters} eigene Kapitel}}, {notes, plural, =1{1 Notiz/Bilder} other{{notes} Notizen/Bilder}} an Katalog-Kapiteln und -Techniken",
+  "@ownPartAdditionsSub": {
+    "placeholders": {
+      "chapters": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      }
+    }
+  },
+  "exportConfirm": "Exportieren",
+  "importConfirm": "Importieren",
+  "importDoneMerge": "Import: {added} neu, {merged} ergänzt, {duplicated} doppelt angelegt, {skipped} unverändert",
+  "@importDoneMerge": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "merged": {
+        "type": "int"
+      },
+      "duplicated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importFileEmpty": "Die Datei enthält nichts zum Importieren."
 }

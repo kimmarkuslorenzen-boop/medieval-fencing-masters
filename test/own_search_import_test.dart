@@ -136,13 +136,13 @@ void main() {
         );
         final file = await own.exportJsonString();
         final json = jsonDecode(file) as Map<String, dynamic>;
-        expect(json['formatVersion'], 2);
+        expect(json['formatVersion'], kOwnSourcesFormatVersion);
         expect((json['notes'] as List), hasLength(2));
 
         // Same file again on the same device: everything is a duplicate.
         final again = await own.importJsonString(file);
         expect(again.added, 0);
-        expect(again.updated, 0);
+        expect(again.merged, 0);
         expect(again.skipped, 4); // 1 master, 1 chapter, 2 notes
 
         // Fresh device.

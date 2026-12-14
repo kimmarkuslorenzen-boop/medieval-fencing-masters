@@ -9,6 +9,7 @@ import 'package:hema_app/data/training/training_repository.dart';
 import 'package:hema_app/data/training/training_transfer.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/ui/own/own_sources_io.dart';
 import 'package:hema_app/providers/training_providers.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -128,20 +129,11 @@ Future<void> handleOpenedFile(
   }
   switch (detectTransferFile(text)) {
     case TransferFileKind.ownSources:
-      try {
-        final r = await ref
-            .read(ownSourcesRepositoryProvider)
-            .importJsonString(text);
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(l10n.importDone(r.added, r.updated, r.skipped)),
-          ),
-        );
-      } catch (e) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.importFailed(e.toString()))),
-        );
-      }
+      await importOwnSourcesText(
+        context,
+        ProviderScope.containerOf(context, listen: false),
+        text,
+      );
       return;
     case TransferFileKind.unknown:
       String reason = 'wrong-format';

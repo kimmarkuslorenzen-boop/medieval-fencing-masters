@@ -915,5 +915,71 @@
     }
   },
   "aboutText": "Historical fencing sources, techniques and training – usable offline. Every entry shows its source and licence; AI content is marked “(AI-generated)”. Your own notes, pictures and poses stay private on this device.",
-  "aboutLicenses": "Open-source licences"
+  "aboutLicenses": "Open-source licences",
+  "ownExportTitle": "Export your own content",
+  "ownExportHint": "Choose what goes into the file:",
+  "ownImportTitle": "Import file",
+  "ownImportHint": "The file contains the following. Choose what to take over. Nothing is overwritten or dropped: existing notes get the text appended, pictures are added, and in doubt an entry is created twice.",
+  "ownPartNotes": "Comments and notes",
+  "ownPartNotesSub": "{count, plural, =0{no notes with text} =1{1 note with text} other{{count} notes with text}}",
+  "@ownPartNotesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ownPartImages": "Pictures",
+  "ownPartImagesSub": "{count, plural, =0{no pictures} =1{1 picture} other{{count} pictures}}",
+  "@ownPartImagesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ownPartOwnMasters": "New own masters (with chapters)",
+  "ownPartOwnMastersSub": "{masters, plural, =0{no own masters} =1{1 master} other{{masters} masters}}, {chapters, plural, =1{1 chapter} other{{chapters} chapters}}",
+  "@ownPartOwnMastersSub": {
+    "placeholders": {
+      "masters": {
+        "type": "int"
+      },
+      "chapters": {
+        "type": "int"
+      }
+    }
+  },
+  "ownPartAdditions": "Additions to existing masters",
+  "ownPartAdditionsSub": "{chapters, plural, =1{1 own chapter} other{{chapters} own chapters}}, {notes, plural, =1{1 note/pictures} other{{notes} notes/pictures}} on catalog chapters and techniques",
+  "@ownPartAdditionsSub": {
+    "placeholders": {
+      "chapters": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      }
+    }
+  },
+  "exportConfirm": "Export",
+  "importConfirm": "Import",
+  "importDoneMerge": "Import: {added} new, {merged} added to, {duplicated} created twice, {skipped} unchanged",
+  "@importDoneMerge": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "merged": {
+        "type": "int"
+      },
+      "duplicated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importFileEmpty": "The file contains nothing to import."
 }

@@ -227,13 +227,15 @@ void main() {
         );
         expect(tree.single.children.single.title, 'Kapitel B');
 
-        // Same file again: everything is a duplicate by id.
+        // Same file again: everything is already here unchanged.
         final again = await repo2.importJsonString(json);
         expect(again.added, 0);
-        expect(again.updated, 0);
+        expect(again.merged, 0);
+        expect(again.duplicated, 0);
         expect(again.skipped, 4);
 
-        // Newer edit on the source device wins on re-import.
+        // Edited on the source device: nothing is overwritten, the edited
+        // chapter is added again as a copy (new id).
         await repo.saveChapter(
           id: a.id,
           masterId: m.id,
@@ -243,9 +245,13 @@ void main() {
         final newer = await repo2.importJsonString(
           await repo.exportJsonString(),
         );
-        expect(newer.chaptersUpdated, 1);
-        expect((await repo2.getChapter(a.id))!.title, 'Kapitel A (neu)');
-        expect(await repo2.imagesFor(a.id), isEmpty);
+        expect(newer.chaptersDuplicated, 1);
+        expect((await repo2.getChapter(a.id))!.title, 'Kapitel A');
+        expect((await repo2.imagesFor(a.id)).single.bytes, _png());
+        final titles = [
+          for (final c in await repo2.listChapters(masterId: m.id)) c.title,
+        ];
+        expect(titles, containsAll(['Kapitel A', 'Kapitel A (neu)']));
 
         // Unsupported files are rejected.
         final future = Map<String, dynamic>.from(decoded)
