@@ -79,3 +79,18 @@ Training, Plus und ⋮-Menü (10 Dec 2026, local web release build against the l
 - `web_training2_04_plus_fiore_master.png`: Fiore dei Liberi (master) with the same + at the top.
 - `web_training2_04b_plus_fiore_chapters.png`: tapping it lists the 13 Getty chapters, all checked; each becomes one block with source and licence.
 - `web_training2_05_after_new_folder.png`: overview right after "Neuer Ordner": the new folder is in the list, the view stays on the overview.
+
+Version 1.0 „Medieval Fencing Masters“ (Playwright gegen Web-Release-Build, Handy-Format 412×892, 14. Dez. 2026):
+
+- `v1_0_01_start_splash.png` – Start-Splash mit Icon auf dunklem Grund und „MEDIEVAL FENCING MASTERS“
+- `v1_0_01b_start_app.png` – Startseite Bücher (Kontosymbol ausgeblendet)
+- `v1_0_02_training_fabs.png` – Training mit „Neuer Ordner“ unten an der FAB-Position
+- `v1_0_02b_training_folder_session.png` – importierter Ordner mit „Session starten“ unten
+- `v1_0_03_chapter_arrows.png` – Kapitel-Reader „85v“ mit den tiefer sitzenden Pfeilen ‹ ›
+- `v1_0_04_export_selection.png` – Export eigener Inhalte mit Häkchen
+- `v1_0_05_import_overview.png` – Import-Übersicht eigener Inhalte (Anzahlen, Meisternamen)
+- `v1_0_05b_training_import_overview.png` – Training-Import-Übersicht mit Häkchen je Ordner und Trainingsverlauf
+- `v1_0_06_pose_editor.png` – Pose-Editor im Vollbild mit „Speichern“
+- `v1_0_06b_pose_editor_panel.png` – Pose-Editor mit aufgeklapptem Einstellungs-Panel
+- `v1_0_07_pose_saved_technique.png` – gespeicherte Pose als privates Bild unter der Technik
+- `v1_0_08_about_version.png` – Über die App mit „Version 1.0“

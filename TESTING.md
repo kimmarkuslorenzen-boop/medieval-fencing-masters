@@ -2,11 +2,20 @@
 
 Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulator, iOS-Simulator).
 
+## Version 1.0 – „Medieval Fencing Masters“ (14. Dez. 2026)
+
+- **Name und Version:** Die App heißt überall „Medieval Fencing Masters“ (Package-/Bundle-ID unverändert). **Über die App** zeigt „Version 1.0“ (Build 2); erreichbar über das ⓘ im Training-Tab und im Menü Importieren/Exportieren → **Über die App**. Versionsschema: `docs/VERSIONING.md`.
+- **Konto:** Anmelden/Konto ist ausgeblendet (`kShowAccount = false` in `lib/config/features.dart`); der Code bleibt.
+- **Training:** „Neuer Ordner“ und „Session starten“ sitzen unten an der gewohnten FAB-Position, auch bei Android-3-Tasten-Navigation. Die Pfeile ‹ › im Kapitel-Reader sitzen ebenfalls tiefer. Eine Technik oder Quelle, die aus einem Trainingsblock geöffnet wurde, führt mit „Zurück“ wieder zum selben Block.
+- **Eigene Inhalte:** Import überschreibt und verwirft nichts: Vorhandene Einträge bleiben, Neues kommt dazu, bei gleicher ID mit anderem Inhalt entsteht eine Kopie. Eine vorhandene Notiz bekommt den importierten Text unter einer Trennlinie mit Datum angehängt, Bilder kommen dazu. Export: Dialog mit Häkchen (Kommentare/Notizen, Bilder, neue eigene Meister mit Kapiteln, Ergänzungen zu vorhandenen Meistern). Import: Übersicht, was die Datei enthält (Anzahlen, Meisternamen), dann Auswahl. Format v3, alte Dateien v1/v2 werden weiter importiert.
+- **Training-Export/-Import:** Export mit optionalem Trainingsverlauf (Sessions). Import-Übersicht mit Häkchen je Ordner, einzelne Blöcke, eigene Fotos, Trainingsverlauf. Importierte Ordner werden immer als neue Ordner angelegt. Format v2, v1 wird weiter importiert.
+- **Pose:** **Pose** neben „Bild hinzufügen“ bei Technik-Notizen und bei Trainingsblöcken öffnet den HEMA-Pose-Editor (three.js lokal, offline). **Speichern** legt ein PNG als privates Bild ab. Auf dem Handy sind die Einstellungen ein einklappbares Panel unten. Erneutes Öffnen startet mit der zuletzt gespeicherten Pose (Pose-Daten im PNG eingebettet).
+
 ## 1. Web-Link (schnellster Weg)
 
 Öffne im Browser (Desktop oder Handy):
 
-**https://ember-coil-0cd52.ship.place/**
+**https://cuboid-lemur-z5ewv.ship.place/**
 
 Der erste Start dauert ein paar Sekunden (CanvasKit + Katalog-Sync). Danach siehst du die Meister (Stand 10.12.2026, Link gültig bis 17.12.2026 19:59 MEZ), unter anderem neu **Fiore dei Liberi** (Italienische Schule). Unten rechts kann ein Hinweis „Hosted on ship.page“ stehen; den kannst du schließen.
 
