@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "appTitle": "HEMA",
+  "appTitle": "Medieval Fencing Masters",
   "tabMasters": "Bücher",
   "tabSources": "Techniken",
   "tabTraining": "Training",
@@ -615,5 +615,24 @@
   "blockRenameTitle": "Block umbenennen",
   "blockNameLabel": "Name",
   "entryRename": "Umbenennen",
-  "entryDelete": "Löschen"
+  "entryDelete": "Löschen",
+  "aboutTitle": "Über die App",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutBuild": "Build {build}",
+  "@aboutBuild": {
+    "placeholders": {
+      "build": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutText": "Historische Fechtquellen, Techniken und Training – offline nutzbar. Jeder Eintrag zeigt Quelle und Lizenz; KI-Inhalte sind als „(KI-generiert)“ gekennzeichnet. Eigene Notizen, Bilder und Posen bleiben privat auf diesem Gerät.",
+  "aboutLicenses": "Open-Source-Lizenzen"
 }

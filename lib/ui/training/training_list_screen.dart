@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
+import 'package:hema_app/ui/about/about_screen.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/providers/training_providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
@@ -149,6 +150,7 @@ class _TrainingListScreenState extends ConsumerState<TrainingListScreen> {
           const LocaleToggleButton(),
           const SearchButton(),
           const AccountButton(),
+          const AboutButton(),
         ],
       ),
       bottomNavigationBar: const ExportSelectionBar(),

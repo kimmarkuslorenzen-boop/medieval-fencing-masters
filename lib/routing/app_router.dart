@@ -8,6 +8,8 @@ import 'package:hema_app/ui/sources/technique_detail_screen.dart';
 import 'package:hema_app/ui/sources/techniques_list_screen.dart';
 import 'package:hema_app/ui/sources/chapter_detail_screen.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
+import 'package:hema_app/config/features.dart';
+import 'package:hema_app/ui/about/about_screen.dart';
 import 'package:hema_app/ui/account/account_screen.dart';
 import 'package:hema_app/ui/sources/work_passages_screen.dart';
 import 'package:hema_app/ui/search/search_screen.dart';
@@ -21,10 +23,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/masters',
     routes: [
+      // Account UI is hidden in 1.0 (kShowAccount); the code stays.
+      if (kShowAccount)
+        GoRoute(
+          path: '/account',
+          name: 'account',
+          builder: (context, state) => const AccountScreen(),
+        ),
       GoRoute(
-        path: '/account',
-        name: 'account',
-        builder: (context, state) => const AccountScreen(),
+        path: '/about',
+        name: 'about',
+        builder: (context, state) => const AboutScreen(),
       ),
       GoRoute(
         path: '/own/chapters/new',

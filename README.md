@@ -1,4 +1,6 @@
-# HEMA-App
+# Medieval Fencing Masters
+
+(Projektname im Code: HEMA-App / `hema_app`; Package-/Bundle-ID bleiben `de.hema.app…`.)
 
 Offline-first Flutter-App (Android + iOS) für historische Fechtquellen,
 Techniken und Training. Texte liegen lokal in SQLite (Drift, FTS5) und

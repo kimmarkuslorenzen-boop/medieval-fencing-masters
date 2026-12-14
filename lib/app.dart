@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hema_app/config/app_version.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/routing/app_router.dart';
@@ -99,7 +100,7 @@ class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
     }
     final overrideLang = ref.watch(localeOverrideProvider);
     return MaterialApp.router(
-      title: 'HEMA',
+      title: kAppName,
       theme: light,
       darkTheme: dark,
       themeMode: ThemeMode.system,

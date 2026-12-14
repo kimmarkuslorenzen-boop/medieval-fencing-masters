@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hema_app/config/features.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/training/incoming_file_listener.dart';
@@ -113,6 +114,7 @@ class AccountButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!kShowAccount) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider);
     return IconButton(

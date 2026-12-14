@@ -4,6 +4,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hema_app/config/app_version.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:share_plus/share_plus.dart';
@@ -167,6 +169,17 @@ Future<void> showImportExportSheet(BuildContext context) {
                 ),
               ),
               ImportExportTiles(onDone: () => Navigator.of(ctx).pop()),
+              const Divider(),
+              ListTile(
+                key: const Key('about-tile'),
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.aboutTitle),
+                subtitle: Text(l10n.aboutVersion(kAppVersionName)),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  GoRouter.of(context).push('/about');
+                },
+              ),
               const SizedBox(height: 8),
             ],
           ),

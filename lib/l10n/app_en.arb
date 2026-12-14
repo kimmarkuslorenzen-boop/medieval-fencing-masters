@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "HEMA",
+  "appTitle": "Medieval Fencing Masters",
   "tabMasters": "Books",
   "tabSources": "Technics",
   "tabTraining": "Training",
@@ -896,5 +896,24 @@
   "blockRenameTitle": "Rename block",
   "blockNameLabel": "Name",
   "entryRename": "Rename",
-  "entryDelete": "Delete"
+  "entryDelete": "Delete",
+  "aboutTitle": "About",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutBuild": "Build {build}",
+  "@aboutBuild": {
+    "placeholders": {
+      "build": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutText": "Historical fencing sources, techniques and training – usable offline. Every entry shows its source and licence; AI content is marked “(AI-generated)”. Your own notes, pictures and poses stay private on this device.",
+  "aboutLicenses": "Open-source licences"
 }

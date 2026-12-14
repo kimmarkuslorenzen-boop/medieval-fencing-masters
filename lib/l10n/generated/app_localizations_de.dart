@@ -10,7 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'HEMA';
+  String get appTitle => 'Medieval Fencing Masters';
 
   @override
   String get tabMasters => 'Bücher';
@@ -1380,4 +1380,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get entryDelete => 'Löschen';
+
+  @override
+  String get aboutTitle => 'Über die App';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String aboutBuild(int build) {
+    return 'Build $build';
+  }
+
+  @override
+  String get aboutText =>
+      'Historische Fechtquellen, Techniken und Training – offline nutzbar. Jeder Eintrag zeigt Quelle und Lizenz; KI-Inhalte sind als „(KI-generiert)“ gekennzeichnet. Eigene Notizen, Bilder und Posen bleiben privat auf diesem Gerät.';
+
+  @override
+  String get aboutLicenses => 'Open-Source-Lizenzen';
 }

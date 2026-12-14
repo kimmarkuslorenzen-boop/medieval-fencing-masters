@@ -47,7 +47,9 @@ android {
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        // Visible version name (docs/VERSIONING.md): 1.0, 1.01, 1.02, …
+        // pubspec carries the semver twin (1.0.0, 1.1.0, …) and the build number.
+        versionName = "1.0"
     }
 
     buildTypes {

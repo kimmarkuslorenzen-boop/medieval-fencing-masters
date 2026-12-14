@@ -1,11 +1,11 @@
 {
-    "name": "hema_app",
-    "short_name": "hema_app",
+    "name": "Medieval Fencing Masters",
+    "short_name": "Fencing Masters",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Offline-first HEMA training and source app",
+    "background_color": "#1B1B1D",
+    "theme_color": "#1B1B1D",
+    "description": "Medieval Fencing Masters: historische Fechtquellen, Techniken und Training (offline-first)",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

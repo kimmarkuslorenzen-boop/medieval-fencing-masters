@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'HEMA'**
+  /// **'Medieval Fencing Masters'**
   String get appTitle;
 
   /// No description provided for @tabMasters.
@@ -2204,6 +2204,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get entryDelete;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {build}'**
+  String aboutBuild(int build);
+
+  /// No description provided for @aboutText.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical fencing sources, techniques and training – usable offline. Every entry shows its source and licence; AI content is marked “(AI-generated)”. Your own notes, pictures and poses stay private on this device.'**
+  String get aboutText;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get aboutLicenses;
 }
 
 class _AppLocalizationsDelegate

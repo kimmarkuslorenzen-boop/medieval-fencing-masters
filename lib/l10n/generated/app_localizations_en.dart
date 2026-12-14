@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'HEMA';
+  String get appTitle => 'Medieval Fencing Masters';
 
   @override
   String get tabMasters => 'Books';
@@ -1380,4 +1380,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryDelete => 'Delete';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String aboutBuild(int build) {
+    return 'Build $build';
+  }
+
+  @override
+  String get aboutText =>
+      'Historical fencing sources, techniques and training – usable offline. Every entry shows its source and licence; AI content is marked “(AI-generated)”. Your own notes, pictures and poses stay private on this device.';
+
+  @override
+  String get aboutLicenses => 'Open-source licences';
 }
