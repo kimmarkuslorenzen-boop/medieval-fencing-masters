@@ -10,7 +10,9 @@ import 'package:uuid/uuid.dart';
 
 /// Portable training file, sibling of `hema-own-sources`.
 const kTrainingFormat = 'hema-training';
-const kTrainingFormatVersion = 1;
+
+/// v2: optional `contents` and per-folder `sessions`; v1 files still import.
+const kTrainingFormatVersion = 2;
 
 enum TransferFileKind { training, ownSources, unknown }
 
@@ -83,7 +85,13 @@ class TrainingExportPlan {
     required this.looseTechniques,
     required this.excluded,
     required this.userImageCount,
+    this.sessions = const {},
   });
+
+  /// Sessions per exported folder id (only written with opt-in).
+  final Map<String, List<(LocalTrainingSession, List<LocalSessionEntry>)>>
+  sessions;
+  int get sessionCount => sessions.values.fold(0, (n, l) => n + l.length);
 
   /// (folder, exportable blocks)
   final List<(TrainingFolder, List<BlockWithImages>)> folders;
@@ -128,6 +136,8 @@ class TrainingExporter {
     var images = 0;
     // Selected folders plus everything below them, parents first.
     final folderOrder = <String>[];
+    final sessions =
+        <String, List<(LocalTrainingSession, List<LocalSessionEntry>)>>{};
     Future<void> addTree(String id) async {
       if (folderOrder.contains(id)) return;
       final d = await _repo.getFolderDetail(id);
@@ -155,6 +165,8 @@ class TrainingExporter {
         }
       }
       folders.add((d.folder, ok));
+      final runs = await _repo.sessionsForFolder(id);
+      if (runs.isNotEmpty) sessions[id] = runs;
     }
     final loose = <BlockWithImages>[];
     for (final id in selection.blockIds) {
@@ -185,6 +197,7 @@ class TrainingExporter {
       looseTechniques: techniques,
       excluded: excluded,
       userImageCount: images,
+      sessions: sessions,
     );
   }
 
@@ -268,11 +281,42 @@ class TrainingExporter {
   static Map<String, dynamic> buildJson(
     TrainingExportPlan plan, {
     required bool includeUserImages,
+    bool includeSessions = false,
     String? exportedBy,
     DateTime? now,
   }) {
     final at = (now ?? DateTime.now()).toUtc();
     final exportedIds = {for (final (f, _) in plan.folders) f.id};
+    List<Map<String, dynamic>> sessionsOf(
+      TrainingFolder f,
+      List<BlockWithImages> blocks,
+    ) {
+      final index = {for (final (i, b) in blocks.indexed) b.block.id: i};
+      return [
+        for (final (ses, entries)
+            in plan.sessions[f.id] ??
+                const <(LocalTrainingSession, List<LocalSessionEntry>)>[])
+          {
+            'title': ses.title,
+            'startedAt': ses.startedAt.toUtc().toIso8601String(),
+            if (ses.endedAt != null)
+              'endedAt': ses.endedAt!.toUtc().toIso8601String(),
+            if (ses.notes != null) 'notes': ses.notes,
+            'entries': [
+              for (final e in entries)
+                {
+                  if (index[e.blockId] != null) 'block': index[e.blockId],
+                  if (e.techniqueId != null) 'techniqueId': e.techniqueId,
+                  if (e.durationSeconds != null)
+                    'durationSeconds': e.durationSeconds,
+                  if (e.notes != null) 'notes': e.notes,
+                  'sortOrder': e.sortOrder,
+                },
+            ],
+          },
+      ];
+    }
+
     return {
       'format': kTrainingFormat,
       'formatVersion': kTrainingFormatVersion,
@@ -283,6 +327,12 @@ class TrainingExporter {
         'catalogText': 'id-and-attribution-only',
         'archiveScans': 'not-included',
         'userImages': includeUserImages ? 'included-opt-in' : 'not-included',
+      },
+      'contents': {
+        'folders': plan.folderCount,
+        'blocks': plan.blockCount,
+        'userImages': includeUserImages,
+        'sessions': includeSessions && plan.sessionCount > 0,
       },
       'folders': [
         for (final (f, blocks) in plan.folders)
@@ -297,6 +347,8 @@ class TrainingExporter {
               for (final (i, b) in blocks.indexed)
                 _block(b, i, includeImages: includeUserImages),
             ],
+            if (includeSessions && (plan.sessions[f.id]?.isNotEmpty ?? false))
+              'sessions': sessionsOf(f, blocks),
           },
       ],
       'blocks': [
@@ -335,6 +387,40 @@ class ImportedBlock {
   bool get isFree => technique == null && passage == null;
 }
 
+class ImportedSessionEntry {
+  const ImportedSessionEntry({
+    this.blockIndex,
+    this.techniqueId,
+    this.durationSeconds,
+    this.notes,
+    this.sortOrder = 0,
+  });
+
+  /// Index of the block inside the same folder in the file.
+  final int? blockIndex;
+  final String? techniqueId;
+  final int? durationSeconds;
+  final String? notes;
+  final int sortOrder;
+}
+
+/// One run of a folder (training history), optional since format v2.
+class ImportedSession {
+  const ImportedSession({
+    required this.title,
+    required this.startedAt,
+    this.endedAt,
+    this.notes,
+    this.entries = const [],
+  });
+
+  final String title;
+  final DateTime startedAt;
+  final DateTime? endedAt;
+  final String? notes;
+  final List<ImportedSessionEntry> entries;
+}
+
 class ImportedFolder {
   const ImportedFolder({
     required this.name,
@@ -342,7 +428,10 @@ class ImportedFolder {
     required this.blocks,
     this.id,
     this.parentId,
+    this.sessions = const [],
   });
+
+  final List<ImportedSession> sessions;
 
   /// Id inside the file and the id of its parent folder in the same file
   /// (nesting); both null for files without hierarchy.
@@ -371,6 +460,37 @@ class TrainingImportPreview {
 
   int get blockCount =>
       folders.fold(0, (n, f) => n + f.blocks.length) + looseBlocks.length;
+
+  int get sessionCount => folders.fold(0, (n, f) => n + f.sessions.length);
+
+  int get imageCount => [
+    for (final f in folders) ...f.blocks,
+    ...looseBlocks,
+  ].fold(0, (n, b) => n + b.images.length);
+}
+
+/// What the user ticked in the import overview. Nothing is ever merged
+/// into or overwritten in an existing folder: each imported folder is a new
+/// folder (suffix on a name clash), loose blocks are appended.
+class TrainingImportSelection {
+  const TrainingImportSelection({
+    this.folderIndexes,
+    this.looseBlocks = true,
+    this.images = true,
+    this.sessions = true,
+  });
+
+  /// Indexes into [TrainingImportPreview.folders]; null = all.
+  final Set<int>? folderIndexes;
+  final bool looseBlocks;
+  final bool images;
+  final bool sessions;
+
+  bool takesFolder(int i) => folderIndexes?.contains(i) ?? true;
+
+  bool isEmptyFor(TrainingImportPreview p) =>
+      !(looseBlocks && p.looseBlocks.isNotEmpty) &&
+      !List.generate(p.folders.length, takesFolder).contains(true);
 }
 
 class TrainingImportResult {
@@ -379,7 +499,10 @@ class TrainingImportResult {
     required this.blocks,
     required this.placeholders,
     this.looseTargetFolderId,
+    this.sessions = 0,
   });
+
+  final int sessions;
 
   final List<String> folderIds;
   final int blocks;
@@ -550,8 +673,49 @@ class TrainingImporter {
       final blocks = _list(f['blocks'], 'folders[$i].blocks').indexed
           .map((e) => _block(e.$2, 'folders[$i].blocks[${e.$1}]'))
           .toList();
+      final sessions = <ImportedSession>[];
+      for (final (j, rawS) in _list(
+        f['sessions'],
+        'folders[$i].sessions',
+      ).indexed) {
+        final where = 'folders[$i].sessions[$j]';
+        final m = _map(rawS, where);
+        final started = DateTime.tryParse(
+          _str(m['startedAt'], '$where.startedAt') ?? '',
+        );
+        if (started == null) {
+          throw TrainingFileException('invalid:$where.startedAt');
+        }
+        final ended = _str(m['endedAt'], '$where.endedAt');
+        sessions.add(
+          ImportedSession(
+            title: _str(m['title'], '$where.title') ?? name.trim(),
+            startedAt: started,
+            endedAt: ended == null ? null : DateTime.tryParse(ended),
+            notes: _str(m['notes'], '$where.notes'),
+            entries: [
+              for (final (k, rawE) in _list(
+                m['entries'],
+                '$where.entries',
+              ).indexed)
+                () {
+                  final e = _map(rawE, '$where.entries[$k]');
+                  int? intOf(Object? v) => v is int ? v : null;
+                  return ImportedSessionEntry(
+                    blockIndex: intOf(e['block']),
+                    techniqueId: _str(e['techniqueId'], '$where.techniqueId'),
+                    durationSeconds: intOf(e['durationSeconds']),
+                    notes: _str(e['notes'], '$where.entries[$k].notes'),
+                    sortOrder: intOf(e['sortOrder']) ?? k,
+                  );
+                }(),
+            ],
+          ),
+        );
+      }
       folders.add(
         ImportedFolder(
+          sessions: sessions,
           id: _str(f['id'], 'folders[$i].id'),
           parentId: _str(f['parent'], 'folders[$i].parent'),
           name: name.trim(),
@@ -641,15 +805,18 @@ class TrainingImporter {
     );
   }
 
-  Future<(int, int)> _writeBlocks(
+  Future<(int, int, List<String>)> _writeBlocks(
     String folderId,
     List<ImportedBlock> blocks,
-    int startPosition,
-  ) async {
+    int startPosition, {
+    bool images = true,
+  }) async {
     var placeholders = 0;
+    final ids = <String>[];
     final now = DateTime.now().toUtc();
     for (final (i, b) in blocks.indexed) {
       final id = _uuid.v4();
+      ids.add(id);
       var companion = LocalTrainingBlocksCompanion.insert(
         id: id,
         folderId: folderId,
@@ -678,7 +845,7 @@ class TrainingImporter {
         );
       }
       await _db.into(_db.localTrainingBlocks).insert(companion);
-      for (final (j, img) in b.images.indexed) {
+      for (final (j, img) in (images ? b.images : const []).indexed) {
         await _db
             .into(_db.localTrainingBlockImages)
             .insert(
@@ -694,7 +861,57 @@ class TrainingImporter {
             );
       }
     }
-    return (blocks.length, placeholders);
+    return (blocks.length, placeholders, ids);
+  }
+
+  /// Sessions of an imported folder: new ids, linked to the new blocks.
+  Future<void> _writeSessions(
+    String folderId,
+    List<ImportedSession> sessions,
+    List<String> blockIds,
+  ) async {
+    final now = DateTime.now().toUtc();
+    for (final ses in sessions) {
+      final id = _uuid.v4();
+      await _db
+          .into(_db.localTrainingSessions)
+          .insert(
+            LocalTrainingSessionsCompanion.insert(
+              id: id,
+              title: ses.title,
+              startedAt: ses.startedAt,
+              endedAt: Value(ses.endedAt),
+              notes: Value(ses.notes),
+              folderId: Value(folderId),
+              pendingRemoteSync: const Value(true),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      for (final e in ses.entries) {
+        final i = e.blockIndex;
+        await _db
+            .into(_db.localSessionEntries)
+            .insert(
+              LocalSessionEntriesCompanion.insert(
+                id: _uuid.v4(),
+                sessionId: id,
+                blockId: Value(
+                  i != null && i >= 0 && i < blockIds.length
+                      ? blockIds[i]
+                      : null,
+                ),
+                techniqueId: Value(e.techniqueId),
+                durationSeconds: Value(e.durationSeconds),
+                notes: Value(e.notes),
+                sortOrder: Value(e.sortOrder),
+                pendingRemoteSync: const Value(true),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+      }
+    }
   }
 
   /// Writes the preview: every folder becomes a new folder marked imported
@@ -706,20 +923,26 @@ class TrainingImporter {
     required String looseFolderBaseName,
     String? looseTargetFolderId,
     DateTime? now,
+    TrainingImportSelection selection = const TrainingImportSelection(),
   }) async {
     final at = (now ?? DateTime.now()).toUtc();
     final folderIds = <String>[];
     var blocks = 0;
     var placeholders = 0;
+    var sessionCount = 0;
+    final chosen = [
+      for (final (i, f) in preview.folders.indexed)
+        if (selection.takesFolder(i)) f,
+    ];
     String? looseTarget;
     await _db.transaction(() async {
       // Parents first; an unknown parent or a cycle imports as top level.
       final fileIds = {
-        for (final f in preview.folders)
+        for (final f in chosen)
           if (f.id != null) f.id!,
       };
       final created = <String, String>{};
-      var pending = [...preview.folders];
+      var pending = [...chosen];
       while (pending.isNotEmpty) {
         final ready = pending.where((f) {
           final p = f.parentId;
@@ -742,13 +965,22 @@ class TrainingImporter {
           );
           if (f.id != null) created[f.id!] = folder.id;
           folderIds.add(folder.id);
-          final (n, p) = await _writeBlocks(folder.id, f.blocks, 0);
+          final (n, p, ids) = await _writeBlocks(
+            folder.id,
+            f.blocks,
+            0,
+            images: selection.images,
+          );
           blocks += n;
           placeholders += p;
+          if (selection.sessions && f.sessions.isNotEmpty) {
+            await _writeSessions(folder.id, f.sessions, ids);
+            sessionCount += f.sessions.length;
+          }
         }
         pending = pending.where((f) => !batch.contains(f)).toList();
       }
-      if (preview.looseBlocks.isNotEmpty) {
+      if (selection.looseBlocks && preview.looseBlocks.isNotEmpty) {
         var start = 0;
         if (looseTargetFolderId != null &&
             await _repo.getFolder(looseTargetFolderId) != null) {
@@ -770,10 +1002,11 @@ class TrainingImporter {
           looseTarget = folder.id;
           folderIds.add(folder.id);
         }
-        final (n, p) = await _writeBlocks(
+        final (n, p, _) = await _writeBlocks(
           looseTarget!,
           preview.looseBlocks,
           start,
+          images: selection.images,
         );
         blocks += n;
         placeholders += p;
@@ -784,6 +1017,7 @@ class TrainingImporter {
       blocks: blocks,
       placeholders: placeholders,
       looseTargetFolderId: looseTarget,
+      sessions: sessionCount,
     );
   }
 

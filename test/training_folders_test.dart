@@ -162,7 +162,7 @@ void main() {
       expect(without, isNot(contains('"userImages":[')));
       final data = jsonDecode(without) as Map<String, dynamic>;
       expect(data['format'], kTrainingFormat);
-      expect(data['formatVersion'], 1);
+      expect(data['formatVersion'], kTrainingFormatVersion);
       final ref = (data['folders'][0]['blocks'][0]['technique']) as Map;
       expect(ref['id'], 't1');
       expect(ref['stableId'], 'zornhau');

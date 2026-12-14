@@ -700,5 +700,39 @@
       }
     }
   },
-  "importFileEmpty": "Die Datei enthält nichts zum Importieren."
+  "importFileEmpty": "Die Datei enthält nichts zum Importieren.",
+  "exportSessions": "Trainingsverlauf mitgeben ({count} Sessions)",
+  "@exportSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSessionsHint": "Wann welcher Ordner trainiert wurde, mit Notizen und Dauer.",
+  "importPickHint": "Wähle aus, was übernommen wird. Bestehende Ordner bleiben unverändert – Importiertes kommt immer als neuer Ordner dazu.",
+  "importLooseBlocks": "Einzelne Blöcke ({count})",
+  "@importLooseBlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importImages": "Eigene Fotos ({count})",
+  "@importImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSessions": "Trainingsverlauf ({count} Sessions)",
+  "@importSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

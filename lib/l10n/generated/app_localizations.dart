@@ -2330,6 +2330,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file contains nothing to import.'**
   String get importFileEmpty;
+
+  /// No description provided for @exportSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Include training history ({count} sessions)'**
+  String exportSessions(int count);
+
+  /// No description provided for @exportSessionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When each folder was trained, with notes and durations.'**
+  String get exportSessionsHint;
+
+  /// No description provided for @importPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to take over. Existing folders stay unchanged – imported folders are always added as new folders.'**
+  String get importPickHint;
+
+  /// No description provided for @importLooseBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Single blocks ({count})'**
+  String importLooseBlocks(int count);
+
+  /// No description provided for @importImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Own photos ({count})'**
+  String importImages(int count);
+
+  /// No description provided for @importSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Training history ({count} sessions)'**
+  String importSessions(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -1498,4 +1498,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importFileEmpty => 'Die Datei enthält nichts zum Importieren.';
+
+  @override
+  String exportSessions(int count) {
+    return 'Trainingsverlauf mitgeben ($count Sessions)';
+  }
+
+  @override
+  String get exportSessionsHint =>
+      'Wann welcher Ordner trainiert wurde, mit Notizen und Dauer.';
+
+  @override
+  String get importPickHint =>
+      'Wähle aus, was übernommen wird. Bestehende Ordner bleiben unverändert – Importiertes kommt immer als neuer Ordner dazu.';
+
+  @override
+  String importLooseBlocks(int count) {
+    return 'Einzelne Blöcke ($count)';
+  }
+
+  @override
+  String importImages(int count) {
+    return 'Eigene Fotos ($count)';
+  }
+
+  @override
+  String importSessions(int count) {
+    return 'Trainingsverlauf ($count Sessions)';
+  }
 }

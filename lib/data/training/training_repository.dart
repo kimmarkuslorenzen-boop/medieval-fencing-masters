@@ -1832,6 +1832,30 @@ class TrainingRepository {
     return id;
   }
 
+  /// Sessions started from [folderId] with their entries, oldest first
+  /// (training export, opt-in).
+  Future<List<(LocalTrainingSession, List<LocalSessionEntry>)>>
+  sessionsForFolder(String folderId) async {
+    final sessions =
+        await (_db.select(_db.localTrainingSessions)
+              ..where(
+                (t) =>
+                    t.folderId.equals(folderId) &
+                    t.pendingRemoteDelete.equals(false),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.startedAt)]))
+            .get();
+    return [
+      for (final ses in sessions)
+        (
+          ses,
+          (await sessionEntries(ses.id))
+              .where((e) => !e.pendingRemoteDelete)
+              .toList(),
+        ),
+    ];
+  }
+
   Future<LocalTrainingSession?> getSession(String id) => (_db.select(
     _db.localTrainingSessions,
   )..where((t) => t.id.equals(id))).getSingleOrNull();

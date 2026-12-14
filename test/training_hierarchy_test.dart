@@ -234,7 +234,7 @@ void main() {
         folders.where((f) => (f as Map).containsKey('parent')),
         hasLength(3),
       );
-      expect(json['formatVersion'], 1);
+      expect(json['formatVersion'], kTrainingFormatVersion);
 
       final res = await TrainingImporter(db, repo).apply(
         TrainingImporter.parse(jsonEncode(json)),

@@ -52,6 +52,7 @@ Future<void> exportTraining(
       TrainingExporter.buildJson(
         plan,
         includeUserImages: includeImages,
+        includeSessions: choice.includeSessions,
         exportedBy: exportedBy,
       ),
     );
@@ -178,6 +179,8 @@ Future<void> _confirmTrainingImport(
   final messenger = ScaffoldMessenger.of(context);
   final router = GoRouter.of(context);
   final repo = ref.read(trainingRepositoryProvider);
+  final db = ref.read(hemaDatabaseProvider);
+  final sync = ref.read(trainingSyncControllerProvider.notifier);
   final ownFolders = (await repo.listFolders())
       .where((f) => !f.isImported)
       .toList();
@@ -187,79 +190,27 @@ Future<void> _confirmTrainingImport(
   final from = (preview.exportedBy?.trim().isNotEmpty ?? false)
       ? preview.exportedBy!.trim()
       : fileName;
-  String? target; // null = new "Import vom" folder
-  final ok = await showDialog<bool>(
+  final selection = await showDialog<_ImportChoice>(
     context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) => AlertDialog(
-        key: const Key('import-preview-dialog'),
-        title: Text(l10n.importPreviewTitle),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.importPreviewSummary(
-                  preview.folders.length,
-                  preview.looseBlocks.length,
-                  from,
-                ),
-              ),
-              const SizedBox(height: 8),
-              for (final f in preview.folders)
-                Text('• ${f.name} (${l10n.folderBlockCount(f.blocks.length)})'),
-              const SizedBox(height: 8),
-              Text(l10n.importPreviewHint),
-              if (preview.looseBlocks.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(l10n.importLooseTarget),
-                DropdownButton<String?>(
-                  key: const Key('import-loose-target'),
-                  isExpanded: true,
-                  value: target,
-                  items: [
-                    DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text(l10n.importLooseNewFolder(looseName)),
-                    ),
-                    for (final f in ownFolders)
-                      DropdownMenuItem<String?>(
-                        value: f.folder.id,
-                        child: Text(f.folder.name),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => target = v),
-                ),
-              ],
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('import-confirm'),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.importAction2),
-          ),
-        ],
-      ),
+    builder: (ctx) => TrainingImportDialog(
+      preview: preview,
+      from: from,
+      looseName: looseName,
+      ownFolders: ownFolders,
     ),
   );
-  if (ok != true) return;
-  final result = await TrainingImporter(ref.read(hemaDatabaseProvider), repo)
-      .apply(
-        preview,
-        importedFrom: from,
-        looseFolderBaseName: looseName,
-        looseTargetFolderId: target,
-      );
-  ref.read(trainingSyncControllerProvider.notifier).sync();
+  if (selection == null) return;
+  final result = await TrainingImporter(db, repo).apply(
+    preview,
+    importedFrom: from,
+    looseFolderBaseName: looseName,
+    looseTargetFolderId: selection.looseTarget,
+    selection: selection.selection,
+  );
+  sync.sync();
   messenger.showSnackBar(
     SnackBar(
+      key: const Key('training-import-done'),
       content: Text(
         l10n.importDoneTraining(result.blocks, result.placeholders),
       ),
@@ -271,6 +222,153 @@ Future<void> _confirmTrainingImport(
   if (open != null) router.go('/training/folders/$open');
 }
 
+class _ImportChoice {
+  const _ImportChoice(this.selection, this.looseTarget);
+
+  final TrainingImportSelection selection;
+  final String? looseTarget;
+}
+
+/// Import overview: what the file contains, with a checkbox per folder,
+/// for loose blocks, own photos and the training history.
+class TrainingImportDialog extends StatefulWidget {
+  const TrainingImportDialog({
+    super.key,
+    required this.preview,
+    required this.from,
+    required this.looseName,
+    this.ownFolders = const [],
+  });
+
+  final TrainingImportPreview preview;
+  final String from;
+  final String looseName;
+  final List<FolderSummary> ownFolders;
+
+  @override
+  State<TrainingImportDialog> createState() => _TrainingImportDialogState();
+}
+
+class _TrainingImportDialogState extends State<TrainingImportDialog> {
+  late final Set<int> folders = {
+    for (var i = 0; i < widget.preview.folders.length; i++) i,
+  };
+  bool loose = true;
+  bool images = true;
+  bool sessions = true;
+  String? target; // null = new "Import vom" folder
+
+  TrainingImportSelection get selection => TrainingImportSelection(
+    folderIndexes: folders,
+    looseBlocks: loose,
+    images: images,
+    sessions: sessions,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final preview = widget.preview;
+    return AlertDialog(
+      key: const Key('import-preview-dialog'),
+      title: Text(l10n.importPreviewTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.importPreviewSummary(
+                preview.folders.length,
+                preview.looseBlocks.length,
+                widget.from,
+              ),
+              key: const Key('import-summary'),
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.importPickHint),
+            for (final (i, f) in preview.folders.indexed)
+              CheckboxListTile(
+                key: Key('import-folder-$i'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: folders.contains(i),
+                onChanged: (v) => setState(
+                  () => v == true ? folders.add(i) : folders.remove(i),
+                ),
+                title: Text(f.name),
+                subtitle: Text(l10n.folderBlockCount(f.blocks.length)),
+              ),
+            if (preview.looseBlocks.isNotEmpty)
+              CheckboxListTile(
+                key: const Key('import-loose'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: loose,
+                onChanged: (v) => setState(() => loose = v ?? false),
+                title: Text(l10n.importLooseBlocks(preview.looseBlocks.length)),
+              ),
+            if (preview.imageCount > 0)
+              CheckboxListTile(
+                key: const Key('import-images'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: images,
+                onChanged: (v) => setState(() => images = v ?? false),
+                title: Text(l10n.importImages(preview.imageCount)),
+              ),
+            if (preview.sessionCount > 0)
+              CheckboxListTile(
+                key: const Key('import-sessions'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: sessions,
+                onChanged: (v) => setState(() => sessions = v ?? false),
+                title: Text(l10n.importSessions(preview.sessionCount)),
+              ),
+            const SizedBox(height: 8),
+            Text(l10n.importPreviewHint),
+            if (preview.looseBlocks.isNotEmpty && loose) ...[
+              const SizedBox(height: 12),
+              Text(l10n.importLooseTarget),
+              DropdownButton<String?>(
+                key: const Key('import-loose-target'),
+                isExpanded: true,
+                value: target,
+                items: [
+                  DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text(l10n.importLooseNewFolder(widget.looseName)),
+                  ),
+                  for (final f in widget.ownFolders)
+                    DropdownMenuItem<String?>(
+                      value: f.folder.id,
+                      child: Text(f.folder.name),
+                    ),
+                ],
+                onChanged: (v) => setState(() => target = v),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('import-confirm'),
+          onPressed: selection.isEmptyFor(preview)
+              ? null
+              : () => Navigator.pop(context, _ImportChoice(selection, target)),
+          child: Text(l10n.importAction2),
+        ),
+      ],
+    );
+  }
+}
+
 /// Sorted for the picker: last used on top (imported views are read-only
 /// and therefore not offered as a target).
 List<FolderSummary> pickerFolders(List<FolderSummary> all) =>
@@ -278,9 +376,14 @@ List<FolderSummary> pickerFolders(List<FolderSummary> all) =>
       ..sort(TrainingRepository.compareFoldersForList);
 
 class _ExportChoice {
-  const _ExportChoice(this.includeImages, this.sender);
+  const _ExportChoice(
+    this.includeImages,
+    this.sender, {
+    this.includeSessions = false,
+  });
 
   final bool includeImages;
+  final bool includeSessions;
   final String sender;
 }
 
@@ -296,6 +399,7 @@ class _ExportConfirmDialog extends StatefulWidget {
 class _ExportConfirmDialogState extends State<_ExportConfirmDialog> {
   final _sender = TextEditingController();
   bool includeImages = false;
+  bool includeSessions = false;
 
   @override
   void dispose() {
@@ -350,6 +454,15 @@ class _ExportConfirmDialogState extends State<_ExportConfirmDialog> {
                 title: Text(l10n.exportUserImages(plan.userImageCount)),
                 subtitle: Text(l10n.exportUserImagesHint),
               ),
+            if (plan.sessionCount > 0)
+              CheckboxListTile(
+                key: const Key('export-sessions'),
+                contentPadding: EdgeInsets.zero,
+                value: includeSessions,
+                onChanged: (v) => setState(() => includeSessions = v ?? false),
+                title: Text(l10n.exportSessions(plan.sessionCount)),
+                subtitle: Text(l10n.exportSessionsHint),
+              ),
             TextField(
               controller: _sender,
               decoration: InputDecoration(labelText: l10n.exportSenderLabel),
@@ -368,7 +481,11 @@ class _ExportConfirmDialogState extends State<_ExportConfirmDialog> {
               ? null
               : () => Navigator.pop(
                   ctx,
-                  _ExportChoice(includeImages, _sender.text),
+                  _ExportChoice(
+                    includeImages,
+                    _sender.text,
+                    includeSessions: includeSessions,
+                  ),
                 ),
           child: Text(kIsWeb ? l10n.exportSaveAction : l10n.exportShareAction),
         ),

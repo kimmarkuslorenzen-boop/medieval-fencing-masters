@@ -1498,4 +1498,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importFileEmpty => 'The file contains nothing to import.';
+
+  @override
+  String exportSessions(int count) {
+    return 'Include training history ($count sessions)';
+  }
+
+  @override
+  String get exportSessionsHint =>
+      'When each folder was trained, with notes and durations.';
+
+  @override
+  String get importPickHint =>
+      'Choose what to take over. Existing folders stay unchanged – imported folders are always added as new folders.';
+
+  @override
+  String importLooseBlocks(int count) {
+    return 'Single blocks ($count)';
+  }
+
+  @override
+  String importImages(int count) {
+    return 'Own photos ($count)';
+  }
+
+  @override
+  String importSessions(int count) {
+    return 'Training history ($count sessions)';
+  }
 }

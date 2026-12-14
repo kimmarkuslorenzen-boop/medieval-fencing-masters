@@ -981,5 +981,39 @@
       }
     }
   },
-  "importFileEmpty": "The file contains nothing to import."
+  "importFileEmpty": "The file contains nothing to import.",
+  "exportSessions": "Include training history ({count} sessions)",
+  "@exportSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSessionsHint": "When each folder was trained, with notes and durations.",
+  "importPickHint": "Choose what to take over. Existing folders stay unchanged – imported folders are always added as new folders.",
+  "importLooseBlocks": "Single blocks ({count})",
+  "@importLooseBlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importImages": "Own photos ({count})",
+  "@importImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSessions": "Training history ({count} sessions)",
+  "@importSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
