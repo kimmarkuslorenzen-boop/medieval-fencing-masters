@@ -20,7 +20,7 @@ class AboutScreen extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(24),
                 child: Image.asset(
-                  'assets/branding/app_icon.png',
+                  'assets/branding/about_icon.png',
                   width: 112,
                   height: 112,
                 ),

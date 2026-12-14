@@ -28,3 +28,16 @@ Ab Build 2 (14.12.2026) heißt die App **Medieval Fencing Masters** und trägt d
 
 - Android `versionName`: freier Text, `1.01` ist gültig.
 - iOS `CFBundleShortVersionString`: bis zu drei durch Punkte getrennte Ganzzahlen, nur Ziffern und Punkte. `1.0` und `1.01` sind gültig; iOS vergleicht die Teile als Zahlen, also `1.01` = `1.1`. Weil die Reihe nur hochzählt (1.09 → 1.10), bleibt die Reihenfolge eindeutig: 1.10 > 1.09.
+
+## APK-Größe (arm64 < 25 MB)
+
+Seit 1.0 ist der Spielraum knapp (Build 2: 24.873.778 Bytes). Deshalb:
+
+- Splash- und Launcher-Bitmaps unter `android/app/src/main/res` sind WebP
+  (bzw. mit `pngquant` verkleinerte PNG); die `drawable-night-*`-Kopien
+  entfallen (Nacht-Splash nutzt dieselben Bilder, gleiche Farbe #1B1B1D).
+- Nach `dart run flutter_native_splash:create` oder
+  `dart run flutter_launcher_icons` diese Schritte wiederholen (PNG → WebP,
+  Nacht-Ordner löschen), sonst wächst die APK um ~2 MB.
+- Das About-Icon ist ein eigenes 256-px-Asset (`about_icon.png`); die
+  1024-px-Quelle `app_icon.png` wird nicht mit ausgeliefert.

@@ -45,7 +45,7 @@ dev_dependencies:
 flutter:
   generate: true
   assets:
-    - assets/branding/app_icon.png
+    - assets/branding/about_icon.png
     - assets/pose/pose.html
     - assets/pose/pose.js
     - assets/pose/LICENSE-three.txt
