@@ -82,9 +82,15 @@
 		<key>UIStatusBarHidden</key>
 		<false/>
 		<key>LSApplicationQueriesSchemes</key>
-	<array>
-		<string>mailto</string>
-		<string>https</string>
-	</array>
+		<array>
+			<string>mailto</string>
+			<string>https</string>
+		</array>
+		<key>NSCameraUsageDescription</key>
+		<string>Medieval Fencing Masters verwendet die Kamera, damit du eigene Fotos zu deinen Notizen und Trainingsblöcken aufnehmen kannst. / The camera is used to take your own photos for your notes and training blocks.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Medieval Fencing Masters greift auf deine Fotos zu, damit du eigene Bilder zu deinen Notizen und Trainingsblöcken hinzufügen kannst. / Photo library access is used to add your own images to your notes and training blocks.</string>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 </dict>
 </plist>

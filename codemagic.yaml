@@ -1,0 +1,111 @@
+# Codemagic CI for "Medieval Fencing Masters" (iOS).
+# Docs: docs/CODEMAGIC_ANLEITUNG.md
+#
+# Secrets are NOT stored in this file:
+#  - Supabase URL + anon key: Codemagic environment variable group "hema_supabase"
+#    (variables SUPABASE_URL, SUPABASE_ANON_KEY). scripts/ci_write_env_json.sh
+#    writes env.json from them before the build.
+#  - App Store Connect API key: Codemagic integration "hema_app_store_connect".
+
+definitions:
+  common_env: &common_env
+    flutter: 3.50.0
+    xcode: latest
+    groups:
+      - hema_supabase
+    vars:
+      BUNDLE_ID: de.hema.app.hemaApp
+
+  steps:
+    - &check_flutter
+      name: Show Flutter version
+      script: |
+        flutter --version
+        flutter config --no-analytics >/dev/null 2>&1 || true
+
+    - &pub_get
+      name: Get Flutter packages
+      script: flutter pub get
+
+    - &tests
+      name: Run tests (live Supabase tests are skipped, env.json not written yet)
+      script: |
+        # The *_live_test.dart files skip themselves when env.json is missing.
+        flutter test
+
+    - &write_env
+      name: Create env.json from Codemagic variables
+      script: bash scripts/ci_write_env_json.sh
+
+workflows:
+  ios-unsigned-check:
+    name: iOS – unsigned build check (no Apple account needed)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      <<: *common_env
+    scripts:
+      - *check_flutter
+      - *pub_get
+      - *tests
+      - *write_env
+      - name: Build iOS without code signing
+        script: |
+          flutter build ios --release --no-codesign \
+            --dart-define-from-file=env.json
+    artifacts:
+      - build/ios/iphoneos/*.app
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_*.log
+    publishing:
+      email:
+        recipients:
+          - kim.lorenzen@gmx.net
+        notify:
+          success: true
+          failure: true
+
+  ios-testflight:
+    name: iOS – signed build to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: hema_app_store_connect
+    environment:
+      <<: *common_env
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: de.hema.app.hemaApp
+    scripts:
+      - *check_flutter
+      - *pub_get
+      - *tests
+      - *write_env
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Determine build number (latest TestFlight + 1, at least pubspec)
+        script: |
+          BUILD_NUMBER=$(bash scripts/ci_ios_build_number.sh)
+          echo "Using build number: $BUILD_NUMBER"
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$CM_ENV"
+      - name: Build signed IPA
+        script: |
+          # Version name stays as in pubspec (1.2.0+4 -> visible 1.02).
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define-from-file=env.json \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_*.log
+    publishing:
+      email:
+        recipients:
+          - kim.lorenzen@gmx.net
+        notify:
+          success: true
+          failure: true
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
