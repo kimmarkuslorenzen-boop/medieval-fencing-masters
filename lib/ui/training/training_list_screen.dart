@@ -1,3 +1,4 @@
+import 'package:hema_app/ui/shell/app_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -148,6 +149,7 @@ class _TrainingListScreenState extends ConsumerState<TrainingListScreen> {
             },
           ),
           const LocaleToggleButton(),
+          const AppMenuButton(),
           const SearchButton(),
           const AccountButton(),
           const AboutButton(),

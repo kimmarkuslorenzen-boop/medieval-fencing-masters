@@ -1,3 +1,4 @@
+import 'package:hema_app/ui/shell/app_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,6 +45,7 @@ class TechniquesListScreen extends ConsumerWidget {
             },
           ),
           const LocaleToggleButton(),
+          const AppMenuButton(),
           const SearchButton(),
           if (isRootTab) const SyncActionButton(),
         ],

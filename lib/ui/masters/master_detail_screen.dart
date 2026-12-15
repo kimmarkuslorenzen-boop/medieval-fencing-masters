@@ -1,3 +1,4 @@
+import 'package:hema_app/ui/shell/app_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/ui/training/add_to_folder.dart';
@@ -41,6 +42,7 @@ class MasterDetailScreen extends ConsumerWidget {
           ),
           FavoriteStar(targetType: FavoriteTargets.master, targetId: masterId),
           const LocaleToggleButton(),
+          const AppMenuButton(),
         ],
       ),
       body: master.when(

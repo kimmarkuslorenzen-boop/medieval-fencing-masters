@@ -1,3 +1,4 @@
+import 'package:hema_app/ui/shell/app_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/ui/training/add_to_folder.dart';
@@ -35,6 +36,7 @@ class WorkPassagesScreen extends ConsumerWidget {
             loosePassagesOnly: true,
           ),
           const LocaleToggleButton(),
+          const AppMenuButton(),
         ],
       ),
       body: passages.when(

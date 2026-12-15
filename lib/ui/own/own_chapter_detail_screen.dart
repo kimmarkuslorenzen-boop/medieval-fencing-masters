@@ -1,3 +1,5 @@
+import 'package:hema_app/ui/shell/app_menu.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -63,6 +65,7 @@ class OwnChapterDetailScreen extends ConsumerWidget {
         title: Text(l10n.chapterDetailTitle),
         actions: [
           const LocaleToggleButton(),
+          const AppMenuButton(),
           IconButton(
             key: const Key('own-chapter-edit'),
             tooltip: l10n.editAction,

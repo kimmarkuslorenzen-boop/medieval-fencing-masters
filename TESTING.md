@@ -2,13 +2,20 @@
 
 Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulator, iOS-Simulator).
 
+## Version 1.02 (15. Dez. 2026)
+
+- **Menü ⋮ oben in der Leiste** (überall neben DE | EN): **Hilfe**, **Spenden** (kurze Info, dann PayPal im Browser: `https://www.paypal.com/donate/?business=kim.lorenzen%40gmx.net&currency_code=EUR`), **Kontakt & Anregungen** (Mail an kim.lorenzen@gmx.net mit Betreff „Medieval Fencing Masters – Anregung“ und App-Version; ohne Mail-App Adresse mit Kopieren-Knopf).
+- **Hilfe & Anleitung:** neun aufklappbare Abschnitte (DE/EN), offline in der App.
+- **Über die App:** „Version 1.02 (Build 4)“.
+- Web-Preview 1.02: **https://bead-cabinet-nk09q.ship.place/** (gültig bis 22.12.2026 08:45 MEZ).
+
 ## Version 1.01 (14. Dez. 2026)
 
 - **Bilder löschen:** Das ✕ am Bild (Training-Block, Technik-/Kapitel-Notizen) blendet das Bild sofort aus und löscht es dann in der lokalen Datenbank; ein Synchronisieren kann es nicht mehr zurückbringen oder ein frisch hinzugefügtes Bild entfernen (Sync-Läufe laufen nacheinander).
 - **Pose:** Eine neue Pose ist immer ein neues, zusätzliches Bild. Eine gespeicherte Pose öffnest du über den Stift (✎) am Bild; „Speichern“ ersetzt dann nur dieses eine Bild.
 - **Importierte Blöcke (nur ansehen):** Bild hinzufügen, Pose und ✕ funktionieren auch dort. Das sind private Ergänzungen; der importierte Inhalt bleibt unverändert.
 - **Eigene Bilder (nur auf diesem Gerät, nicht im öffentlichen Katalog):** so heißt der Abschnitt jetzt überall. Beim Training-Export reisen Posen immer mit, Fotos nur mit Häkchen „Eigene Bilder mitsenden“ (Standard aus). Ohne Häkchen enthält die Datei keine Fotos; der Import weist darauf hin. Importierte Bilder kommen als eigene Bilder an den neuen Block, nie in den Katalog; Import ändert nichts Vorhandenes.
-- Web-Preview 1.01: **https://glowing-shroud-hvva9.ship.place/** (gültig bis 21.12.2026 19:33 MEZ; neuer Link, weil anonyme ship.page-Drops sich nicht an Ort und Stelle ersetzen lassen). Der alte Link `cuboid-lemur-z5ewv` bleibt bis 21.12.2026 17:40 MEZ gültig.
+- Web-Preview 1.01: **https://bead-cabinet-nk09q.ship.place/** (gültig bis 21.12.2026 19:33 MEZ; neuer Link, weil anonyme ship.page-Drops sich nicht an Ort und Stelle ersetzen lassen). Der alte Link `cuboid-lemur-z5ewv` bleibt bis 21.12.2026 17:40 MEZ gültig.
 
 ## Version 1.0 – „Medieval Fencing Masters“ (14. Dez. 2026)
 

@@ -34,15 +34,11 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              l10n.aboutVersion(kAppVersionName),
+              '${l10n.aboutVersion(kAppVersionName)} '
+              '(${l10n.aboutBuild(kAppBuildNumber)})',
               key: const Key('about-version'),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
-            ),
-            Text(
-              l10n.aboutBuild(kAppBuildNumber),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 24),
             Text(l10n.aboutText),

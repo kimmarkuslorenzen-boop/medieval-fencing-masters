@@ -1031,5 +1031,48 @@
         "type": "int"
       }
     }
-  }
+  },
+  "topMenuTooltip": "More: help, donate, contact",
+  "menuHelp": "Help",
+  "menuDonate": "Donate",
+  "menuContact": "Contact & suggestions",
+  "donateSheetTitle": "Donate",
+  "donateSheetBody": "You are leaving the app to open Kim Lorenzens PayPal donation page in your browser. Donations are voluntary; all app features stay free.",
+  "donateOpen": "Open PayPal",
+  "linkOpenFailed": "The link could not be opened.",
+  "contactNoMailApp": "No mail app found. Write to:",
+  "contactCopy": "Copy address",
+  "contactCopied": "Address copied",
+  "contactSubject": "Medieval Fencing Masters – suggestion",
+  "contactBody": "App version: {version} (build {build})\n\nMy suggestion:\n",
+  "@contactBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "int"
+      }
+    }
+  },
+  "helpTitle": "Help & guide",
+  "helpIntro": "Short guide to Medieval Fencing Masters. Tap a section to open it. The help is stored in the app and works offline.",
+  "helpNavTitle": "Navigation: books, techniques, training",
+  "helpNavBody": "There are three areas at the bottom:\n• Books: all masters with their works and chapters.\n• Techniques: all techniques, filterable by weapon and category (e.g. cut, piece, guard) and searchable.\n• Training: your training folders and sessions.\n\nDepending on the page, the top bar offers: + (create own chapter), DE | EN (language), the magnifier (search across masters, works, chapters, techniques and passages), sync, import/export (⇅) and this menu (⋮) with help, donate and contact.",
+  "helpChaptersTitle": "Chapters and techniques",
+  "helpChaptersBody": "In “Books” tap a master, then a work and a chapter. A chapter shows the original text (transcription), a translation if available and images from the source. The ‹ › arrows at the bottom move to the previous or next chapter.\n\nA technique shows names, weapon, category, master, work, description and the book reference. “Open chapter” leads to the source. The star marks favourites.\n\nBelow chapters and techniques you can write your own notes. They stay on this device.",
+  "helpSourcesTitle": "Sources, licences and “(KI-generiert)”",
+  "helpSourcesBody": "Every entry names its source and licence, e.g. Wiktenauer / HEMA Bookshelf (CC BY-SA 4.0) or archives with facsimiles. “Open source” leads to the original page, ⓘ explains what the details mean.\n\n“(KI-generiert)” marks texts or translations created with AI that have not been reviewed. The original source text is always authoritative.",
+  "helpLangTitle": "Switching language",
+  "helpLangBody": "“DE | EN” in the top bar switches between German and English. The choice applies to the whole app and is remembered. Source texts appear in the language they are available in.",
+  "helpTrainingTitle": "Training: folders, blocks and sessions",
+  "helpTrainingBody": "• Create a folder: in Training tap “New folder” at the bottom. Folders can contain subfolders.\n• Add a technique or chapter: on the technique or chapter page tap ⊕ (“Add to training folder”) at the top and choose a folder or create a new one.\n• Free blocks (e.g. “warm-up”) are created inside a folder.\n• ⋮ menu on folders and blocks: rename, delete, move up, move down, move (“Move to another folder …” or “Move folder …”).\n• “Start session” at the bottom of a folder guides you block by block; tick off, take notes and save progress with “End session”.\n• Imported folders are for viewing. “Adopt into my folders” turns one into your own editable folder.",
+  "helpImagesTitle": "Own images and poses",
+  "helpImagesBody": "Training blocks and notes on techniques and chapters offer “Add image” and “Pose”.\n• Pose opens the 3D pose editor. “Save” stores the pose as a new image; a new pose is always an additional image.\n• ✎ on a pose image reopens that pose. Saving then replaces only this one image.\n• ✕ on an image deletes exactly that image immediately.\n• You can also add own images and poses to imported blocks.\n\nPrivate: own images only on this device, not in the public catalogue. In the browser you can save text notes; adding images works in the Android app.",
+  "helpTransferTitle": "Export and import",
+  "helpTransferBody": "• Own content (notes, own chapters): in “Books” tap ⇅ “Import / Export” at the top.\n• Training: in Training tap “Import” (⤓) at the top; to share folders, blocks or techniques use “Select” (☑) or the share icon.\n• On export you tick what to include. Pose drawings are always included, own photos only if “Include own images” is ticked (default: off).\n• On import an overview shows what the file contains; you choose what to take over.\n• Import never overwrites anything: existing content stays, new content is added. An existing note gets the imported text appended. Training folders are always created as new folders.",
+  "helpOfflineTitle": "Offline use",
+  "helpOfflineBody": "On first start the app downloads masters, books and texts to the device. Afterwards it works offline, including help and the pose editor. The app fetches new catalogue content when you tap sync while online. Archive images (facsimiles) that load only when opened need internet.",
+  "helpSupportTitle": "Donate and contact",
+  "helpSupportBody": "In the ⋮ menu in the top bar:\n• Donate opens the PayPal donation page in the browser after a short confirmation. Donations are voluntary.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy."
 }

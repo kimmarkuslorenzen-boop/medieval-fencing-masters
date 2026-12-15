@@ -1,3 +1,4 @@
+import 'package:hema_app/ui/shell/app_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:hema_app/routing/source_links.dart';
 import 'package:hema_app/ui/training/add_to_folder.dart';
@@ -40,6 +41,7 @@ class WorkDetailScreen extends ConsumerWidget {
             workTitle: detail.asData?.value?.work.title ?? '',
           ),
           const LocaleToggleButton(),
+          const AppMenuButton(),
         ],
       ),
       body: detail.when(

@@ -2420,6 +2420,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pose drawings ({count}) are always included.'**
   String exportPosesIncluded(int count);
+
+  /// No description provided for @topMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'More: help, donate, contact'**
+  String get topMenuTooltip;
+
+  /// No description provided for @menuHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get menuHelp;
+
+  /// No description provided for @menuDonate.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate'**
+  String get menuDonate;
+
+  /// No description provided for @menuContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact & suggestions'**
+  String get menuContact;
+
+  /// No description provided for @donateSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate'**
+  String get donateSheetTitle;
+
+  /// No description provided for @donateSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are leaving the app to open Kim Lorenzens PayPal donation page in your browser. Donations are voluntary; all app features stay free.'**
+  String get donateSheetBody;
+
+  /// No description provided for @donateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open PayPal'**
+  String get donateOpen;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be opened.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @contactNoMailApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail app found. Write to:'**
+  String get contactNoMailApp;
+
+  /// No description provided for @contactCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy address'**
+  String get contactCopy;
+
+  /// No description provided for @contactCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Address copied'**
+  String get contactCopied;
+
+  /// No description provided for @contactSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Medieval Fencing Masters – suggestion'**
+  String get contactSubject;
+
+  /// No description provided for @contactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'App version: {version} (build {build})\n\nMy suggestion:\n'**
+  String contactBody(String version, int build);
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & guide'**
+  String get helpTitle;
+
+  /// No description provided for @helpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Short guide to Medieval Fencing Masters. Tap a section to open it. The help is stored in the app and works offline.'**
+  String get helpIntro;
+
+  /// No description provided for @helpNavTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation: books, techniques, training'**
+  String get helpNavTitle;
+
+  /// No description provided for @helpNavBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are three areas at the bottom:\n• Books: all masters with their works and chapters.\n• Techniques: all techniques, filterable by weapon and category (e.g. cut, piece, guard) and searchable.\n• Training: your training folders and sessions.\n\nDepending on the page, the top bar offers: + (create own chapter), DE | EN (language), the magnifier (search across masters, works, chapters, techniques and passages), sync, import/export (⇅) and this menu (⋮) with help, donate and contact.'**
+  String get helpNavBody;
+
+  /// No description provided for @helpChaptersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters and techniques'**
+  String get helpChaptersTitle;
+
+  /// No description provided for @helpChaptersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In “Books” tap a master, then a work and a chapter. A chapter shows the original text (transcription), a translation if available and images from the source. The ‹ › arrows at the bottom move to the previous or next chapter.\n\nA technique shows names, weapon, category, master, work, description and the book reference. “Open chapter” leads to the source. The star marks favourites.\n\nBelow chapters and techniques you can write your own notes. They stay on this device.'**
+  String get helpChaptersBody;
+
+  /// No description provided for @helpSourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources, licences and “(KI-generiert)”'**
+  String get helpSourcesTitle;
+
+  /// No description provided for @helpSourcesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every entry names its source and licence, e.g. Wiktenauer / HEMA Bookshelf (CC BY-SA 4.0) or archives with facsimiles. “Open source” leads to the original page, ⓘ explains what the details mean.\n\n“(KI-generiert)” marks texts or translations created with AI that have not been reviewed. The original source text is always authoritative.'**
+  String get helpSourcesBody;
+
+  /// No description provided for @helpLangTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching language'**
+  String get helpLangTitle;
+
+  /// No description provided for @helpLangBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“DE | EN” in the top bar switches between German and English. The choice applies to the whole app and is remembered. Source texts appear in the language they are available in.'**
+  String get helpLangBody;
+
+  /// No description provided for @helpTrainingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Training: folders, blocks and sessions'**
+  String get helpTrainingTitle;
+
+  /// No description provided for @helpTrainingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'• Create a folder: in Training tap “New folder” at the bottom. Folders can contain subfolders.\n• Add a technique or chapter: on the technique or chapter page tap ⊕ (“Add to training folder”) at the top and choose a folder or create a new one.\n• Free blocks (e.g. “warm-up”) are created inside a folder.\n• ⋮ menu on folders and blocks: rename, delete, move up, move down, move (“Move to another folder …” or “Move folder …”).\n• “Start session” at the bottom of a folder guides you block by block; tick off, take notes and save progress with “End session”.\n• Imported folders are for viewing. “Adopt into my folders” turns one into your own editable folder.'**
+  String get helpTrainingBody;
+
+  /// No description provided for @helpImagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Own images and poses'**
+  String get helpImagesTitle;
+
+  /// No description provided for @helpImagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Training blocks and notes on techniques and chapters offer “Add image” and “Pose”.\n• Pose opens the 3D pose editor. “Save” stores the pose as a new image; a new pose is always an additional image.\n• ✎ on a pose image reopens that pose. Saving then replaces only this one image.\n• ✕ on an image deletes exactly that image immediately.\n• You can also add own images and poses to imported blocks.\n\nPrivate: own images only on this device, not in the public catalogue. In the browser you can save text notes; adding images works in the Android app.'**
+  String get helpImagesBody;
+
+  /// No description provided for @helpTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and import'**
+  String get helpTransferTitle;
+
+  /// No description provided for @helpTransferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'• Own content (notes, own chapters): in “Books” tap ⇅ “Import / Export” at the top.\n• Training: in Training tap “Import” (⤓) at the top; to share folders, blocks or techniques use “Select” (☑) or the share icon.\n• On export you tick what to include. Pose drawings are always included, own photos only if “Include own images” is ticked (default: off).\n• On import an overview shows what the file contains; you choose what to take over.\n• Import never overwrites anything: existing content stays, new content is added. An existing note gets the imported text appended. Training folders are always created as new folders.'**
+  String get helpTransferBody;
+
+  /// No description provided for @helpOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline use'**
+  String get helpOfflineTitle;
+
+  /// No description provided for @helpOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On first start the app downloads masters, books and texts to the device. Afterwards it works offline, including help and the pose editor. The app fetches new catalogue content when you tap sync while online. Archive images (facsimiles) that load only when opened need internet.'**
+  String get helpOfflineBody;
+
+  /// No description provided for @helpSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate and contact'**
+  String get helpSupportTitle;
+
+  /// No description provided for @helpSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In the ⋮ menu in the top bar:\n• Donate opens the PayPal donation page in the browser after a short confirmation. Donations are voluntary.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy.'**
+  String get helpSupportBody;
 }
 
 class _AppLocalizationsDelegate

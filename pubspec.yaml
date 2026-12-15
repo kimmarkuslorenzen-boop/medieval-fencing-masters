@@ -1,7 +1,7 @@
 name: hema_app
 description: "Offline-first HEMA training and source app (Android + iOS)."
 publish_to: "none"
-version: 1.1.0+3
+version: 1.2.0+4
 
 environment:
   sdk: ^3.14.0
@@ -33,6 +33,7 @@ dependencies:
   webview_flutter: ^4.14.1
   web: ^1.1.1
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -105,3 +105,10 @@ Version 1.01 (Playwright gegen Web-Release-Build, 412×892, 14. Dez. 2026):
 - `v1_01_04_import_overview_images.png` – Import-Übersicht mit „Eigene Bilder und Posen (4)“
 - `v1_01_05_imported_technique_block_pose_button.png` – importierter Technik-Block mit Pose-Button und Pose-Bild
 - `v1_01_06_about_version_1_01.png` – Über die App: „Version 1.01“
+
+Version 1.02 (Web-Release-Build, 412×915, 15. Dez. 2026):
+
+- `v1_02_02_topbar_menu_open.png` – Menü ⋮ oben: Hilfe, Spenden, Kontakt & Anregungen
+- `v1_02_03_help_overview.png` – Hilfe & Anleitung, Übersicht der Abschnitte
+- `v1_02_04_help_section_images.png` – aufgeklappter Abschnitt „Eigene Bilder und Posen“
+- `v1_02_05_about_version_1_02.png` – Über die App: „Version 1.02 (Build 4)“

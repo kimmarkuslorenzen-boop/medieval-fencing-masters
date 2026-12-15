@@ -1,3 +1,5 @@
+import 'package:hema_app/ui/shell/app_menu.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -62,6 +64,7 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
             onPressed: () => context.push('/own/chapters/new'),
           ),
           const LocaleToggleButton(),
+          const AppMenuButton(),
           const SearchButton(),
           const SyncActionButton(),
           IconButton(

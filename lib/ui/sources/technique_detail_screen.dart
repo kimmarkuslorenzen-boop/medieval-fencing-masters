@@ -1,3 +1,4 @@
+import 'package:hema_app/ui/shell/app_menu.dart';
 import 'package:hema_app/routing/source_links.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +48,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
             targetId: techniqueId,
           ),
           const LocaleToggleButton(),
+          const AppMenuButton(),
         ],
       ),
       body: detail.when(

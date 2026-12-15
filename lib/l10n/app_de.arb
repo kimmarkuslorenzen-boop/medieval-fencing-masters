@@ -750,5 +750,48 @@
         "type": "int"
       }
     }
-  }
+  },
+  "topMenuTooltip": "Mehr: Hilfe, Spenden, Kontakt",
+  "menuHelp": "Hilfe",
+  "menuDonate": "Spenden",
+  "menuContact": "Kontakt & Anregungen",
+  "donateSheetTitle": "Spenden",
+  "donateSheetBody": "Du verlässt die App und öffnest die PayPal-Spendenseite von Kim Lorenzen im Browser. Spenden ist freiwillig; alle Funktionen der App bleiben kostenlos.",
+  "donateOpen": "Zu PayPal",
+  "linkOpenFailed": "Der Link konnte nicht geöffnet werden.",
+  "contactNoMailApp": "Keine Mail-App gefunden. Schreib an:",
+  "contactCopy": "Adresse kopieren",
+  "contactCopied": "Adresse kopiert",
+  "contactSubject": "Medieval Fencing Masters – Anregung",
+  "contactBody": "App-Version: {version} (Build {build})\n\nMeine Anregung:\n",
+  "@contactBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "int"
+      }
+    }
+  },
+  "helpTitle": "Hilfe & Anleitung",
+  "helpIntro": "Kurze Anleitung zu Medieval Fencing Masters. Tippe auf einen Abschnitt, um ihn zu öffnen. Die Hilfe ist in der App gespeichert und funktioniert offline.",
+  "helpNavTitle": "Navigation: Bücher, Techniken, Training",
+  "helpNavBody": "Unten gibt es drei Bereiche:\n• Bücher: alle Meister mit ihren Werken und Kapiteln.\n• Techniken: alle Techniken, filterbar nach Waffe und Kategorie (z. B. Hau, Stück, Leger / Hut) und durchsuchbar.\n• Training: deine Trainingsordner und Sessions.\n\nOben in der Leiste findest du je nach Seite: + (eigenes Kapitel anlegen), DE | EN (Sprache), die Lupe (Suche über Meister, Werke, Kapitel, Techniken und Passagen), Synchronisieren, Importieren/Exportieren (⇅) und dieses Menü (⋮) mit Hilfe, Spenden und Kontakt.",
+  "helpChaptersTitle": "Kapitel und Techniken",
+  "helpChaptersBody": "Tippe in „Bücher“ auf einen Meister, dann auf ein Werk und ein Kapitel. Ein Kapitel zeigt den Originaltext (Transkription), ggf. eine Übersetzung und Abbildungen aus der Quelle. Mit den Pfeilen ‹ › unten blätterst du zum vorigen bzw. nächsten Kapitel.\n\nEine Technik zeigt Namen, Waffe, Kategorie, Meister, Werk, Beschreibung und die Buchstelle. Über „Kapitel öffnen“ gelangst du zur Quelle. Der Stern markiert Favoriten.\n\nUnter Kapiteln und Techniken kannst du eigene Notizen schreiben. Sie bleiben auf diesem Gerät.",
+  "helpSourcesTitle": "Quellen, Lizenzen und „(KI-generiert)“",
+  "helpSourcesBody": "Jeder Eintrag nennt Quelle und Lizenz, z. B. Wiktenauer / HEMA Bookshelf (CC BY-SA 4.0) oder Archive mit Faksimiles. „Quelle öffnen“ führt zur Originalseite, das ⓘ erklärt, was die Angaben bedeuten.\n\n„(KI-generiert)“ kennzeichnet Texte oder Übersetzungen, die mit KI erstellt wurden und nicht redaktionell geprüft sind. Maßgeblich ist immer der Originaltext der Quelle.",
+  "helpLangTitle": "Sprache wechseln",
+  "helpLangBody": "Mit „DE | EN“ oben in der Leiste wechselst du zwischen Deutsch und Englisch. Die Wahl gilt für die ganze App und bleibt gespeichert. Quelltexte erscheinen in der Sprache, in der sie vorliegen.",
+  "helpTrainingTitle": "Training: Ordner, Blöcke und Sessions",
+  "helpTrainingBody": "• Ordner anlegen: im Bereich Training unten auf „Neuer Ordner“ tippen. Ordner können Unterordner enthalten.\n• Technik oder Kapitel hinzufügen: auf der Technik- bzw. Kapitelseite oben das ⊕ („Zu Trainingsordner hinzufügen“) tippen und den Ordner wählen oder einen neuen anlegen.\n• Freie Blöcke (z. B. „Aufwärmen“) legst du im Ordner an.\n• ⋮-Menü an Ordnern und Blöcken: Umbenennen, Löschen, Nach oben, Nach unten, Verschieben („In anderen Ordner verschieben …“ bzw. „Ordner verschieben …“).\n• „Session starten“ unten im Ordner führt dich Block für Block durch das Training; abhaken, Notizen machen und mit „Session beenden“ den Fortschritt speichern.\n• Importierte Ordner sind zum Nachschauen. Mit „Übernehmen in meine Ordner“ wird daraus ein eigener, bearbeitbarer Ordner.",
+  "helpImagesTitle": "Eigene Bilder und Posen",
+  "helpImagesBody": "In Trainingsblöcken sowie bei Notizen zu Techniken und Kapiteln gibt es „Bild hinzufügen“ und „Pose“.\n• Pose öffnet den 3D-Pose-Editor. „Speichern“ legt die Pose als neues Bild ab; eine neue Pose ist immer ein zusätzliches Bild.\n• ✎ am Pose-Bild öffnet diese Pose erneut. Speichern ersetzt dann nur dieses eine Bild.\n• ✕ am Bild löscht genau dieses Bild sofort.\n• Auch bei importierten Blöcken kannst du eigene Bilder und Posen hinzufügen.\n\nPrivat: Eigene Bilder nur auf diesem Gerät, nicht im öffentlichen Katalog. Im Browser kannst du Textnotizen speichern; Bilder hinzufügen geht in der Android-App.",
+  "helpTransferTitle": "Export und Import",
+  "helpTransferBody": "• Eigene Inhalte (Notizen, eigene Kapitel): in „Bücher“ oben auf ⇅ „Importieren / Exportieren“.\n• Training: im Bereich Training oben „Importieren“ (⤓); zum Teilen von Ordnern, Blöcken oder Techniken „Auswählen“ (☑) oder das Teilen-Symbol.\n• Beim Export wählst du per Häkchen, was mitkommt. Posen-Zeichnungen werden immer mitgesendet, eigene Fotos nur, wenn „Eigene Bilder mitsenden“ angehakt ist (Standard: aus).\n• Beim Import zeigt eine Übersicht, was die Datei enthält; du wählst, was übernommen wird.\n• Import überschreibt nie etwas: Vorhandenes bleibt, Neues kommt dazu. Eine vorhandene Notiz bekommt den importierten Text angehängt. Trainingsordner werden immer als neue Ordner angelegt.",
+  "helpOfflineTitle": "Offline nutzen",
+  "helpOfflineBody": "Beim ersten Start lädt die App Meister, Bücher und Texte auf das Gerät. Danach funktioniert sie offline, auch die Hilfe und der Pose-Editor. Neue Kataloginhalte holt die App, wenn du online auf Synchronisieren tippst. Bilder aus Archiven (Faksimiles), die erst beim Öffnen geladen werden, brauchen Internet.",
+  "helpSupportTitle": "Spenden und Kontakt",
+  "helpSupportBody": "Im Menü ⋮ oben in der Leiste:\n• Spenden öffnet nach kurzer Nachfrage die PayPal-Spendenseite im Browser. Spenden ist freiwillig.\n• Kontakt & Anregungen öffnet deine Mail-App mit einer Nachricht an Kim Lorenzen; die App-Version ist schon eingetragen. Gibt es keine Mail-App, zeigt die App die Adresse zum Kopieren."
 }
