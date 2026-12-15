@@ -12,6 +12,13 @@ Du brauchst: einen Computer mit Browser, deine Codemagic-Anmeldung, später ein 
 
 Das Paket heißt `hema-app-codemagic.zip`.
 
+**Was ist im Paket `hema-app-codemagic.zip`?** Der komplette App-Code (Stand Version 1.02, inkl. `codemagic.yaml`), aber **ohne** Zugangsdaten und **ohne** Build-Ordner. Aus Platzgründen (Grenze 25 MB) sind zwei Dinge **nicht** enthalten:
+
+- die Versionsgeschichte (Ordner `.git`) – sie ist wegen der großen Screenshot-Bilder in alten Versionen ca. 41 MB groß,
+- der Ordner `docs/screenshots` (nur Dokumentations-Bilder und Berichte, für die App und den Build nicht nötig).
+
+Das ist für Codemagic kein Problem: Mit den Schritten unten entsteht ein neues, sauberes Repository mit dem aktuellen Stand.
+
 ---
 
 ## Schritt 1 – Code in ein privates GitHub-Repository legen
@@ -24,19 +31,21 @@ Codemagic baut den Code aus einem Git-Repository. Wir empfehlen **GitHub**.
 
 ### Weg A (empfohlen): GitHub Desktop
 
-Der Web-Upload ist auf 100 Dateien und 25 MB pro Datei begrenzt; das Projekt hat mehr Dateien. Mit GitHub Desktop gibt es diese Grenze nicht, und die Versionsgeschichte (`.git`) bleibt erhalten.
+Der Web-Upload ist auf 100 Dateien pro Vorgang und 25 MB pro Datei begrenzt; das Projekt hat ca. 300 Dateien. Mit GitHub Desktop gibt es diese Grenze nicht.
 
 1. Installiere **GitHub Desktop**: https://desktop.github.com und melde dich mit deinem GitHub-Konto an.
 2. Entpacke `hema-app-codemagic.zip` in einen Ordner, z. B. `Dokumente/fencing-masters`.
-3. In GitHub Desktop: **File → Add local repository…** und den entpackten Ordner wählen. Falls gefragt wird, ob ein Repository erstellt werden soll, bestätige das.
-4. Klicke oben auf **Publish repository**. Prüfe, dass **„Keep this code private“** angehakt ist, und bestätige.
-   - Falls du das Repository in Schritt 1 schon angelegt hast: **Repository → Repository settings → Remote** und die Adresse `https://github.com/<dein-name>/fencing-masters.git` eintragen, dann **Push origin**.
+3. In GitHub Desktop: **File → Add local repository…** und den entpackten Ordner `hema-app` wählen.
+4. Es erscheint der Hinweis, dass dies kein Git-Repository ist: Klicke auf **„create a repository“**. Im nächsten Fenster als Namen z. B. `fencing-masters` eintragen, **Git ignore: None**, und **Create repository** klicken.
+5. Prüfe, dass die Liste der Änderungen auch `codemagic.yaml`, `.gitignore` und `ios/Runner/Info.plist` enthält. Unten links eine Zusammenfassung eintragen (z. B. „iOS-Version“) und **Commit to main** klicken.
+6. Klicke oben auf **Publish repository**. Prüfe, dass **„Keep this code private“** angehakt ist, und bestätige.
+   - Falls du das Repository weiter oben schon selbst angelegt hast: **Repository → Repository settings → Remote** und die Adresse `https://github.com/<dein-name>/fencing-masters.git` eintragen, dann **Push origin**.
 
 ### Weg B: Upload über die GitHub-Webseite
 
-1. Entpacke die ZIP-Datei. **Achtung:** Die Webseite lädt **keine versteckten Ordner** hoch (z. B. `.git`) und höchstens 100 Dateien pro Vorgang. Die Versionsgeschichte geht dabei verloren; das ist für das Bauen nicht schlimm.
+1. Entpacke die ZIP-Datei. **Achtung:** Die Webseite lädt **keine versteckten Ordner** hoch (z. B. `.git`) und höchstens 100 Dateien pro Vorgang.
 2. Öffne dein neues Repository und klicke **uploading an existing file** (oder **Add file → Upload files**).
-3. Ziehe den **Inhalt** des entpackten Ordners (nicht den Ordner selbst und nicht die ZIP-Datei) in das Feld. Falls es mehr als 100 Dateien sind, lade sie in mehreren Durchgängen hoch.
+3. Ziehe den **Inhalt** des entpackten Ordners (nicht den Ordner selbst und nicht die ZIP-Datei) in das Feld. Es sind ca. 300 Dateien, also in mehreren Durchgängen hochladen – jeweils ganze Unterordner (z. B. `lib`, `ios`, `android`, …), damit die Ordnerstruktur erhalten bleibt.
 4. Unten **Commit changes** klicken.
 5. Prüfe danach, dass im Repository die Datei **`codemagic.yaml`** direkt oben liegt (neben `pubspec.yaml`).
 
