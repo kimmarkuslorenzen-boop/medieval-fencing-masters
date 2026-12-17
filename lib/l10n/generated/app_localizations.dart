@@ -2424,7 +2424,7 @@ abstract class AppLocalizations {
   /// No description provided for @topMenuTooltip.
   ///
   /// In en, this message translates to:
-  /// **'More: help, donate, contact'**
+  /// **'More: help, tip, contact'**
   String get topMenuTooltip;
 
   /// No description provided for @menuHelp.
@@ -2433,35 +2433,77 @@ abstract class AppLocalizations {
   /// **'Help'**
   String get menuHelp;
 
-  /// No description provided for @menuDonate.
+  /// No description provided for @menuTip.
   ///
   /// In en, this message translates to:
-  /// **'Donate'**
-  String get menuDonate;
+  /// **'Support the developer'**
+  String get menuTip;
+
+  /// No description provided for @tipSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support the developer'**
+  String get tipSheetTitle;
+
+  /// No description provided for @tipSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is and stays free. If you like it, you can leave a voluntary tip. It does not unlock any features.'**
+  String get tipSheetBody;
+
+  /// No description provided for @tipSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small tip'**
+  String get tipSmall;
+
+  /// No description provided for @tipMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium tip'**
+  String get tipMedium;
+
+  /// No description provided for @tipLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large tip'**
+  String get tipLarge;
+
+  /// No description provided for @tipLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading options …'**
+  String get tipLoading;
+
+  /// No description provided for @tipUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Tipping is currently not available on this device. Please try again later.'**
+  String get tipUnavailable;
+
+  /// No description provided for @tipThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your support!'**
+  String get tipThanks;
+
+  /// No description provided for @tipFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase could not be completed.'**
+  String get tipFailed;
+
+  /// No description provided for @tipCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cancelled.'**
+  String get tipCanceled;
 
   /// No description provided for @menuContact.
   ///
   /// In en, this message translates to:
   /// **'Contact & suggestions'**
   String get menuContact;
-
-  /// No description provided for @donateSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Donate'**
-  String get donateSheetTitle;
-
-  /// No description provided for @donateSheetBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You are leaving the app to open Kim Lorenzens PayPal donation page in your browser. Donations are voluntary; all app features stay free.'**
-  String get donateSheetBody;
-
-  /// No description provided for @donateOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open PayPal'**
-  String get donateOpen;
 
   /// No description provided for @linkOpenFailed.
   ///
@@ -2520,7 +2562,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpNavBody.
   ///
   /// In en, this message translates to:
-  /// **'There are three areas at the bottom:\n• Books: all masters with their works and chapters.\n• Techniques: all techniques, filterable by weapon and category (e.g. cut, piece, guard) and searchable.\n• Training: your training folders and sessions.\n\nDepending on the page, the top bar offers: + (create own chapter), DE | EN (language), the magnifier (search across masters, works, chapters, techniques and passages), sync, import/export (⇅) and this menu (⋮) with help, donate and contact.'**
+  /// **'There are three areas at the bottom:\n• Books: all masters with their works and chapters.\n• Techniques: all techniques, filterable by weapon and category (e.g. cut, piece, guard) and searchable.\n• Training: your training folders and sessions.\n\nDepending on the page, the top bar offers: + (create own chapter), DE | EN (language), the magnifier (search across masters, works, chapters, techniques and passages), sync, import/export (⇅) and this menu (⋮) with help, tip and contact.'**
   String get helpNavBody;
 
   /// No description provided for @helpChaptersTitle.
@@ -2610,13 +2652,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpSupportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Donate and contact'**
+  /// **'Tip and contact'**
   String get helpSupportTitle;
 
   /// No description provided for @helpSupportBody.
   ///
   /// In en, this message translates to:
-  /// **'In the ⋮ menu in the top bar:\n• Donate opens the PayPal donation page in the browser after a short confirmation. Donations are voluntary.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy.'**
+  /// **'In the ⋮ menu in the top bar:\n• Support the developer: you can leave a voluntary tip (via Google Play or the App Store). It does not unlock any features; all app features stay free. This item appears only in the Android and iOS apps.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy.'**
   String get helpSupportBody;
 }
 

@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hema_app/config/app_version.dart';
+import 'package:hema_app/config/features.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
+import 'package:hema_app/tips/tip_store.dart';
 import 'package:hema_app/ui/help/help_screen.dart';
+import 'package:hema_app/ui/shell/tip_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Contact address for donations (PayPal) and suggestions (mail).
+/// Contact address for suggestions (mail).
 const kContactEmail = 'kim.lorenzen@gmx.net';
-
-/// PayPal donation page for [kContactEmail], opened in the external browser.
-final Uri kDonateUri = Uri.parse(
-  'https://www.paypal.com/donate/?business=kim.lorenzen%40gmx.net'
-  '&currency_code=EUR',
-);
 
 /// mailto: link with subject and the app version in the body.
 Uri contactUri(AppLocalizations l10n) {
@@ -24,9 +21,10 @@ Uri contactUri(AppLocalizations l10n) {
   );
 }
 
-enum _MenuAction { help, donate, contact }
+enum _MenuAction { help, tip, contact }
 
-/// "Mehr" (⋮) in the top bars: Hilfe, Spenden, Kontakt & Anregungen.
+/// "Mehr" (⋮) in the top bars: Hilfe, Entwickler unterstützen (Trinkgeld, nur
+/// Android/iOS), Kontakt & Anregungen.
 /// One compact button, so the bar stays usable on phones.
 class AppMenuButton extends StatelessWidget {
   const AppMenuButton({super.key});
@@ -45,8 +43,8 @@ class AppMenuButton extends StatelessWidget {
               context,
               rootNavigator: true,
             ).push(MaterialPageRoute<void>(builder: (_) => const HelpScreen()));
-          case _MenuAction.donate:
-            showDonateSheet(context);
+          case _MenuAction.tip:
+            showTipSheet(context);
           case _MenuAction.contact:
             openContact(context);
         }
@@ -61,15 +59,16 @@ class AppMenuButton extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        PopupMenuItem(
-          key: const Key('menu-donate'),
-          value: _MenuAction.donate,
-          child: ListTile(
-            leading: const Icon(Icons.favorite_outline),
-            title: Text(l10n.menuDonate),
-            contentPadding: EdgeInsets.zero,
+        if (kShowTips && tipsSupportedOnThisPlatform)
+          PopupMenuItem(
+            key: const Key('menu-tip'),
+            value: _MenuAction.tip,
+            child: ListTile(
+              leading: const Icon(Icons.favorite_outline),
+              title: Text(l10n.menuTip),
+              contentPadding: EdgeInsets.zero,
+            ),
           ),
-        ),
         PopupMenuItem(
           key: const Key('menu-contact'),
           value: _MenuAction.contact,
@@ -89,63 +88,6 @@ Future<bool> _launch(Uri uri) async {
     return await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (_) {
     return false;
-  }
-}
-
-/// Short info before leaving the app, then PayPal in the external browser.
-Future<void> showDonateSheet(BuildContext context) async {
-  final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  final go = await showModalBottomSheet<bool>(
-    context: context,
-    showDragHandle: true,
-    builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.favorite_outline),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.donateSheetTitle,
-                  style: Theme.of(ctx).textTheme.titleLarge,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(l10n.donateSheetBody),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: Text(l10n.cancel),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  key: const Key('donate-open'),
-                  icon: const Icon(Icons.open_in_new),
-                  label: Text(l10n.donateOpen),
-                  onPressed: () => Navigator.of(ctx).pop(true),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-  if (go != true) return;
-  final ok = await _launch(kDonateUri);
-  if (!ok) {
-    messenger?.showSnackBar(
-      SnackBar(content: Text('${l10n.linkOpenFailed} $kDonateUri')),
-    );
   }
 }
 

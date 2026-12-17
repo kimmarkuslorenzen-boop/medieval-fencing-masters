@@ -121,7 +121,7 @@ Dieser Lauf braucht **kein** Apple-Entwicklerkonto. Er prüft, ob der Code auf e
    - Beim ersten Mal fragt Apple ggf. nach Export-Bestimmungen (Verschlüsselung). Die App ist dafür schon vorbereitet (`ITSAppUsesNonExemptEncryption = false`).
    - Unter **Interne Tests** eine Gruppe anlegen und dich selbst als Testerin hinzufügen (interne Tester brauchen einen Benutzer in App Store Connect).
 4. Auf dem iPhone die App **TestFlight** aus dem App Store installieren, die Einladungs-E-Mail öffnen und **Medieval Fencing Masters** installieren.
-5. Testen: Katalog laden, Training, Pose-Editor, **Bild hinzufügen** (fragt nach Zugriff auf Fotos/Kamera – das ist normal), Menü ⋮ mit Hilfe, Spenden, Kontakt.
+5. Testen: Katalog laden, Training, Pose-Editor, **Bild hinzufügen** (fragt nach Zugriff auf Fotos/Kamera – das ist normal), Menü ⋮ mit Hilfe, Entwickler unterstützen (Trinkgeld, braucht Sandbox-Tester und angelegte Produkte, siehe `docs/TRINKGELD_EINRICHTUNG.md`), Kontakt.
 
 ---
 
@@ -146,3 +146,9 @@ Dieser Lauf braucht **kein** Apple-Entwicklerkonto. Er prüft, ob der Code auf e
 - `scripts/ci_ios_build_number.sh` bestimmt die Build-Nummer.
 - `ios/Runner/Info.plist`: Texte für Kamera- und Fotozugriff ergänzt, Verschlüsselungsangabe ergänzt.
 - `.gitignore` schließt `env.json`, `key.properties`, Keystores und Build-Ordner aus.
+
+---
+
+## Android (Google Play)
+
+Für Android gibt es den Workflow **„Android – signed app bundle for Google Play“** (`android-play-release`). Er braucht den Upload-Keystore unter dem Namen `hema_upload_keystore` und die Variablengruppe `hema_supabase`. Schritte und Play-Console-Hinweise: `docs/ANDROID_PLAY_RELEASE.md`.

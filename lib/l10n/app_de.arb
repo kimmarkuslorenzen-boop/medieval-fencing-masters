@@ -751,13 +751,20 @@
       }
     }
   },
-  "topMenuTooltip": "Mehr: Hilfe, Spenden, Kontakt",
+  "topMenuTooltip": "Mehr: Hilfe, Trinkgeld, Kontakt",
   "menuHelp": "Hilfe",
-  "menuDonate": "Spenden",
+  "menuTip": "Entwickler unterstützen",
+  "tipSheetTitle": "Entwickler unterstützen",
+  "tipSheetBody": "Die App ist und bleibt kostenlos. Wenn sie dir gefällt, kannst du freiwillig ein Trinkgeld geben. Es schaltet keine Funktionen frei.",
+  "tipSmall": "Kleines Trinkgeld",
+  "tipMedium": "Mittleres Trinkgeld",
+  "tipLarge": "Großes Trinkgeld",
+  "tipLoading": "Angebote werden geladen …",
+  "tipUnavailable": "Trinkgeld ist auf diesem Gerät gerade nicht verfügbar. Bitte versuche es später noch einmal.",
+  "tipThanks": "Vielen Dank für deine Unterstützung!",
+  "tipFailed": "Der Kauf konnte nicht abgeschlossen werden.",
+  "tipCanceled": "Kauf abgebrochen.",
   "menuContact": "Kontakt & Anregungen",
-  "donateSheetTitle": "Spenden",
-  "donateSheetBody": "Du verlässt die App und öffnest die PayPal-Spendenseite von Kim Lorenzen im Browser. Spenden ist freiwillig; alle Funktionen der App bleiben kostenlos.",
-  "donateOpen": "Zu PayPal",
   "linkOpenFailed": "Der Link konnte nicht geöffnet werden.",
   "contactNoMailApp": "Keine Mail-App gefunden. Schreib an:",
   "contactCopy": "Adresse kopieren",
@@ -777,7 +784,7 @@
   "helpTitle": "Hilfe & Anleitung",
   "helpIntro": "Kurze Anleitung zu Medieval Fencing Masters. Tippe auf einen Abschnitt, um ihn zu öffnen. Die Hilfe ist in der App gespeichert und funktioniert offline.",
   "helpNavTitle": "Navigation: Bücher, Techniken, Training",
-  "helpNavBody": "Unten gibt es drei Bereiche:\n• Bücher: alle Meister mit ihren Werken und Kapiteln.\n• Techniken: alle Techniken, filterbar nach Waffe und Kategorie (z. B. Hau, Stück, Leger / Hut) und durchsuchbar.\n• Training: deine Trainingsordner und Sessions.\n\nOben in der Leiste findest du je nach Seite: + (eigenes Kapitel anlegen), DE | EN (Sprache), die Lupe (Suche über Meister, Werke, Kapitel, Techniken und Passagen), Synchronisieren, Importieren/Exportieren (⇅) und dieses Menü (⋮) mit Hilfe, Spenden und Kontakt.",
+  "helpNavBody": "Unten gibt es drei Bereiche:\n• Bücher: alle Meister mit ihren Werken und Kapiteln.\n• Techniken: alle Techniken, filterbar nach Waffe und Kategorie (z. B. Hau, Stück, Leger / Hut) und durchsuchbar.\n• Training: deine Trainingsordner und Sessions.\n\nOben in der Leiste findest du je nach Seite: + (eigenes Kapitel anlegen), DE | EN (Sprache), die Lupe (Suche über Meister, Werke, Kapitel, Techniken und Passagen), Synchronisieren, Importieren/Exportieren (⇅) und dieses Menü (⋮) mit Hilfe, Trinkgeld und Kontakt.",
   "helpChaptersTitle": "Kapitel und Techniken",
   "helpChaptersBody": "Tippe in „Bücher“ auf einen Meister, dann auf ein Werk und ein Kapitel. Ein Kapitel zeigt den Originaltext (Transkription), ggf. eine Übersetzung und Abbildungen aus der Quelle. Mit den Pfeilen ‹ › unten blätterst du zum vorigen bzw. nächsten Kapitel.\n\nEine Technik zeigt Namen, Waffe, Kategorie, Meister, Werk, Beschreibung und die Buchstelle. Über „Kapitel öffnen“ gelangst du zur Quelle. Der Stern markiert Favoriten.\n\nUnter Kapiteln und Techniken kannst du eigene Notizen schreiben. Sie bleiben auf diesem Gerät.",
   "helpSourcesTitle": "Quellen, Lizenzen und „(KI-generiert)“",
@@ -792,6 +799,6 @@
   "helpTransferBody": "• Eigene Inhalte (Notizen, eigene Kapitel): in „Bücher“ oben auf ⇅ „Importieren / Exportieren“.\n• Training: im Bereich Training oben „Importieren“ (⤓); zum Teilen von Ordnern, Blöcken oder Techniken „Auswählen“ (☑) oder das Teilen-Symbol.\n• Beim Export wählst du per Häkchen, was mitkommt. Posen-Zeichnungen werden immer mitgesendet, eigene Fotos nur, wenn „Eigene Bilder mitsenden“ angehakt ist (Standard: aus).\n• Beim Import zeigt eine Übersicht, was die Datei enthält; du wählst, was übernommen wird.\n• Import überschreibt nie etwas: Vorhandenes bleibt, Neues kommt dazu. Eine vorhandene Notiz bekommt den importierten Text angehängt. Trainingsordner werden immer als neue Ordner angelegt.",
   "helpOfflineTitle": "Offline nutzen",
   "helpOfflineBody": "Beim ersten Start lädt die App Meister, Bücher und Texte auf das Gerät. Danach funktioniert sie offline, auch die Hilfe und der Pose-Editor. Neue Kataloginhalte holt die App, wenn du online auf Synchronisieren tippst. Bilder aus Archiven (Faksimiles), die erst beim Öffnen geladen werden, brauchen Internet.",
-  "helpSupportTitle": "Spenden und Kontakt",
-  "helpSupportBody": "Im Menü ⋮ oben in der Leiste:\n• Spenden öffnet nach kurzer Nachfrage die PayPal-Spendenseite im Browser. Spenden ist freiwillig.\n• Kontakt & Anregungen öffnet deine Mail-App mit einer Nachricht an Kim Lorenzen; die App-Version ist schon eingetragen. Gibt es keine Mail-App, zeigt die App die Adresse zum Kopieren."
+  "helpSupportTitle": "Trinkgeld und Kontakt",
+  "helpSupportBody": "Im Menü ⋮ oben in der Leiste:\n• Entwickler unterstützen: Du kannst freiwillig ein Trinkgeld geben (über Google Play bzw. den App Store). Es schaltet keine Funktionen frei; alle Funktionen der App bleiben kostenlos. Der Punkt erscheint nur in der Android- und iOS-App.\n• Kontakt & Anregungen öffnet deine Mail-App mit einer Nachricht an Kim Lorenzen; die App-Version ist schon eingetragen. Gibt es keine Mail-App, zeigt die App die Adresse zum Kopieren."
 }

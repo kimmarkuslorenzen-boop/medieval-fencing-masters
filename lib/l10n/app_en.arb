@@ -1032,13 +1032,20 @@
       }
     }
   },
-  "topMenuTooltip": "More: help, donate, contact",
+  "topMenuTooltip": "More: help, tip, contact",
   "menuHelp": "Help",
-  "menuDonate": "Donate",
+  "menuTip": "Support the developer",
+  "tipSheetTitle": "Support the developer",
+  "tipSheetBody": "The app is and stays free. If you like it, you can leave a voluntary tip. It does not unlock any features.",
+  "tipSmall": "Small tip",
+  "tipMedium": "Medium tip",
+  "tipLarge": "Large tip",
+  "tipLoading": "Loading options …",
+  "tipUnavailable": "Tipping is currently not available on this device. Please try again later.",
+  "tipThanks": "Thank you for your support!",
+  "tipFailed": "The purchase could not be completed.",
+  "tipCanceled": "Purchase cancelled.",
   "menuContact": "Contact & suggestions",
-  "donateSheetTitle": "Donate",
-  "donateSheetBody": "You are leaving the app to open Kim Lorenzens PayPal donation page in your browser. Donations are voluntary; all app features stay free.",
-  "donateOpen": "Open PayPal",
   "linkOpenFailed": "The link could not be opened.",
   "contactNoMailApp": "No mail app found. Write to:",
   "contactCopy": "Copy address",
@@ -1058,7 +1065,7 @@
   "helpTitle": "Help & guide",
   "helpIntro": "Short guide to Medieval Fencing Masters. Tap a section to open it. The help is stored in the app and works offline.",
   "helpNavTitle": "Navigation: books, techniques, training",
-  "helpNavBody": "There are three areas at the bottom:\n• Books: all masters with their works and chapters.\n• Techniques: all techniques, filterable by weapon and category (e.g. cut, piece, guard) and searchable.\n• Training: your training folders and sessions.\n\nDepending on the page, the top bar offers: + (create own chapter), DE | EN (language), the magnifier (search across masters, works, chapters, techniques and passages), sync, import/export (⇅) and this menu (⋮) with help, donate and contact.",
+  "helpNavBody": "There are three areas at the bottom:\n• Books: all masters with their works and chapters.\n• Techniques: all techniques, filterable by weapon and category (e.g. cut, piece, guard) and searchable.\n• Training: your training folders and sessions.\n\nDepending on the page, the top bar offers: + (create own chapter), DE | EN (language), the magnifier (search across masters, works, chapters, techniques and passages), sync, import/export (⇅) and this menu (⋮) with help, tip and contact.",
   "helpChaptersTitle": "Chapters and techniques",
   "helpChaptersBody": "In “Books” tap a master, then a work and a chapter. A chapter shows the original text (transcription), a translation if available and images from the source. The ‹ › arrows at the bottom move to the previous or next chapter.\n\nA technique shows names, weapon, category, master, work, description and the book reference. “Open chapter” leads to the source. The star marks favourites.\n\nBelow chapters and techniques you can write your own notes. They stay on this device.",
   "helpSourcesTitle": "Sources, licences and “(KI-generiert)”",
@@ -1073,6 +1080,6 @@
   "helpTransferBody": "• Own content (notes, own chapters): in “Books” tap ⇅ “Import / Export” at the top.\n• Training: in Training tap “Import” (⤓) at the top; to share folders, blocks or techniques use “Select” (☑) or the share icon.\n• On export you tick what to include. Pose drawings are always included, own photos only if “Include own images” is ticked (default: off).\n• On import an overview shows what the file contains; you choose what to take over.\n• Import never overwrites anything: existing content stays, new content is added. An existing note gets the imported text appended. Training folders are always created as new folders.",
   "helpOfflineTitle": "Offline use",
   "helpOfflineBody": "On first start the app downloads masters, books and texts to the device. Afterwards it works offline, including help and the pose editor. The app fetches new catalogue content when you tap sync while online. Archive images (facsimiles) that load only when opened need internet.",
-  "helpSupportTitle": "Donate and contact",
-  "helpSupportBody": "In the ⋮ menu in the top bar:\n• Donate opens the PayPal donation page in the browser after a short confirmation. Donations are voluntary.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy."
+  "helpSupportTitle": "Tip and contact",
+  "helpSupportBody": "In the ⋮ menu in the top bar:\n• Support the developer: you can leave a voluntary tip (via Google Play or the App Store). It does not unlock any features; all app features stay free. This item appears only in the Android and iOS apps.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy."
 }

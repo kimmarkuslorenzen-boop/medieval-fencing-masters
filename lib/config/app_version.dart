@@ -10,10 +10,10 @@ library;
 const kAppName = 'Medieval Fencing Masters';
 
 /// Visible version name, e.g. "1.0", "1.01".
-const kAppVersionName = '1.02';
+const kAppVersionName = '1.03';
 
 /// Build number (Android versionCode base, iOS CFBundleVersion). Always up.
-const kAppBuildNumber = 4;
+const kAppBuildNumber = 5;
 
 /// pubspec needs semver: "1.0" -> "1.0.0", "1.01" -> "1.1.0", "1.12" -> "1.12.0".
 String semverForVersionName(String name) {

@@ -47,15 +47,7 @@ void main() {
   setUp(() => original = UrlLauncherPlatform.instance);
   tearDown(() => UrlLauncherPlatform.instance = original);
 
-  test('PayPal donation URL and mailto link', () {
-    expect(
-      kDonateUri.toString(),
-      'https://www.paypal.com/donate/?business=kim.lorenzen%40gmx.net'
-      '&currency_code=EUR',
-    );
-  });
-
-  testWidgets('top bar menu offers Hilfe, Spenden, Kontakt & Anregungen', (
+  testWidgets('top bar menu offers Hilfe, Entwickler unterstützen, Kontakt & Anregungen', (
     tester,
   ) async {
     await tester.pumpWidget(_app(_topBar()));
@@ -64,7 +56,9 @@ void main() {
     await tester.tap(find.byKey(const Key('app-menu')));
     await tester.pumpAndSettle();
     expect(find.text('Hilfe'), findsOneWidget);
-    expect(find.text('Spenden'), findsOneWidget);
+    expect(find.text('Entwickler unterstützen'), findsOneWidget);
+    expect(find.textContaining('Spenden'), findsNothing);
+    expect(find.textContaining('PayPal'), findsNothing);
     expect(find.text('Kontakt & Anregungen'), findsOneWidget);
     expect(find.byIcon(Icons.favorite_outline), findsOneWidget);
     expect(find.byIcon(Icons.mail_outline), findsOneWidget);
@@ -133,32 +127,6 @@ void main() {
     expect(find.text('Training: folders, blocks and sessions'), findsOneWidget);
   });
 
-  testWidgets('Spenden asks first, then opens PayPal externally', (
-    tester,
-  ) async {
-    final fake = _FakeLauncher();
-    UrlLauncherPlatform.instance = fake;
-    await tester.pumpWidget(_app(_topBar()));
-    await tester.tap(find.byKey(const Key('app-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('menu-donate')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('donate-open')), findsOneWidget);
-    expect(fake.launched, isEmpty);
-    // Cancel does not leave the app.
-    await tester.tap(find.text('Abbrechen'));
-    await tester.pumpAndSettle();
-    expect(fake.launched, isEmpty);
-
-    await tester.tap(find.byKey(const Key('app-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('menu-donate')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('donate-open')));
-    await tester.pumpAndSettle();
-    expect(fake.launched, [kDonateUri.toString()]);
-  });
-
   testWidgets('Kontakt opens a mail draft with subject and version', (
     tester,
   ) async {
@@ -179,7 +147,7 @@ void main() {
     );
     expect(
       uri.queryParameters['body'],
-      contains('App-Version: 1.02 (Build 4)'),
+      contains('App-Version: 1.03 (Build 5)'),
     );
     expect(find.byKey(const Key('contact-dialog')), findsNothing);
   });

@@ -1561,26 +1561,46 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get topMenuTooltip => 'More: help, donate, contact';
+  String get topMenuTooltip => 'More: help, tip, contact';
 
   @override
   String get menuHelp => 'Help';
 
   @override
-  String get menuDonate => 'Donate';
+  String get menuTip => 'Support the developer';
+
+  @override
+  String get tipSheetTitle => 'Support the developer';
+
+  @override
+  String get tipSheetBody => 'The app is and stays free. If you like it, you can leave a voluntary tip. It does not unlock any features.';
+
+  @override
+  String get tipSmall => 'Small tip';
+
+  @override
+  String get tipMedium => 'Medium tip';
+
+  @override
+  String get tipLarge => 'Large tip';
+
+  @override
+  String get tipLoading => 'Loading options …';
+
+  @override
+  String get tipUnavailable => 'Tipping is currently not available on this device. Please try again later.';
+
+  @override
+  String get tipThanks => 'Thank you for your support!';
+
+  @override
+  String get tipFailed => 'The purchase could not be completed.';
+
+  @override
+  String get tipCanceled => 'Purchase cancelled.';
 
   @override
   String get menuContact => 'Contact & suggestions';
-
-  @override
-  String get donateSheetTitle => 'Donate';
-
-  @override
-  String get donateSheetBody =>
-      'You are leaving the app to open Kim Lorenzens PayPal donation page in your browser. Donations are voluntary; all app features stay free.';
-
-  @override
-  String get donateOpen => 'Open PayPal';
 
   @override
   String get linkOpenFailed => 'The link could not be opened.';
@@ -1614,7 +1634,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNavBody =>
-      'There are three areas at the bottom:\n• Books: all masters with their works and chapters.\n• Techniques: all techniques, filterable by weapon and category (e.g. cut, piece, guard) and searchable.\n• Training: your training folders and sessions.\n\nDepending on the page, the top bar offers: + (create own chapter), DE | EN (language), the magnifier (search across masters, works, chapters, techniques and passages), sync, import/export (⇅) and this menu (⋮) with help, donate and contact.';
+      'There are three areas at the bottom:\n• Books: all masters with their works and chapters.\n• Techniques: all techniques, filterable by weapon and category (e.g. cut, piece, guard) and searchable.\n• Training: your training folders and sessions.\n\nDepending on the page, the top bar offers: + (create own chapter), DE | EN (language), the magnifier (search across masters, works, chapters, techniques and passages), sync, import/export (⇅) and this menu (⋮) with help, tip and contact.';
 
   @override
   String get helpChaptersTitle => 'Chapters and techniques';
@@ -1666,9 +1686,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'On first start the app downloads masters, books and texts to the device. Afterwards it works offline, including help and the pose editor. The app fetches new catalogue content when you tap sync while online. Archive images (facsimiles) that load only when opened need internet.';
 
   @override
-  String get helpSupportTitle => 'Donate and contact';
+  String get helpSupportTitle => 'Tip and contact';
 
   @override
-  String get helpSupportBody =>
-      'In the ⋮ menu in the top bar:\n• Donate opens the PayPal donation page in the browser after a short confirmation. Donations are voluntary.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy.';
+  String get helpSupportBody => 'In the ⋮ menu in the top bar:\n• Support the developer: you can leave a voluntary tip (via Google Play or the App Store). It does not unlock any features; all app features stay free. This item appears only in the Android and iOS apps.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy.';
 }

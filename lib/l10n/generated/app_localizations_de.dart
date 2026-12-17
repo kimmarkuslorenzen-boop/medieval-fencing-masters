@@ -1561,26 +1561,46 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get topMenuTooltip => 'Mehr: Hilfe, Spenden, Kontakt';
+  String get topMenuTooltip => 'Mehr: Hilfe, Trinkgeld, Kontakt';
 
   @override
   String get menuHelp => 'Hilfe';
 
   @override
-  String get menuDonate => 'Spenden';
+  String get menuTip => 'Entwickler unterstützen';
+
+  @override
+  String get tipSheetTitle => 'Entwickler unterstützen';
+
+  @override
+  String get tipSheetBody => 'Die App ist und bleibt kostenlos. Wenn sie dir gefällt, kannst du freiwillig ein Trinkgeld geben. Es schaltet keine Funktionen frei.';
+
+  @override
+  String get tipSmall => 'Kleines Trinkgeld';
+
+  @override
+  String get tipMedium => 'Mittleres Trinkgeld';
+
+  @override
+  String get tipLarge => 'Großes Trinkgeld';
+
+  @override
+  String get tipLoading => 'Angebote werden geladen …';
+
+  @override
+  String get tipUnavailable => 'Trinkgeld ist auf diesem Gerät gerade nicht verfügbar. Bitte versuche es später noch einmal.';
+
+  @override
+  String get tipThanks => 'Vielen Dank für deine Unterstützung!';
+
+  @override
+  String get tipFailed => 'Der Kauf konnte nicht abgeschlossen werden.';
+
+  @override
+  String get tipCanceled => 'Kauf abgebrochen.';
 
   @override
   String get menuContact => 'Kontakt & Anregungen';
-
-  @override
-  String get donateSheetTitle => 'Spenden';
-
-  @override
-  String get donateSheetBody =>
-      'Du verlässt die App und öffnest die PayPal-Spendenseite von Kim Lorenzen im Browser. Spenden ist freiwillig; alle Funktionen der App bleiben kostenlos.';
-
-  @override
-  String get donateOpen => 'Zu PayPal';
 
   @override
   String get linkOpenFailed => 'Der Link konnte nicht geöffnet werden.';
@@ -1614,7 +1634,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpNavBody =>
-      'Unten gibt es drei Bereiche:\n• Bücher: alle Meister mit ihren Werken und Kapiteln.\n• Techniken: alle Techniken, filterbar nach Waffe und Kategorie (z. B. Hau, Stück, Leger / Hut) und durchsuchbar.\n• Training: deine Trainingsordner und Sessions.\n\nOben in der Leiste findest du je nach Seite: + (eigenes Kapitel anlegen), DE | EN (Sprache), die Lupe (Suche über Meister, Werke, Kapitel, Techniken und Passagen), Synchronisieren, Importieren/Exportieren (⇅) und dieses Menü (⋮) mit Hilfe, Spenden und Kontakt.';
+      'Unten gibt es drei Bereiche:\n• Bücher: alle Meister mit ihren Werken und Kapiteln.\n• Techniken: alle Techniken, filterbar nach Waffe und Kategorie (z. B. Hau, Stück, Leger / Hut) und durchsuchbar.\n• Training: deine Trainingsordner und Sessions.\n\nOben in der Leiste findest du je nach Seite: + (eigenes Kapitel anlegen), DE | EN (Sprache), die Lupe (Suche über Meister, Werke, Kapitel, Techniken und Passagen), Synchronisieren, Importieren/Exportieren (⇅) und dieses Menü (⋮) mit Hilfe, Trinkgeld und Kontakt.';
 
   @override
   String get helpChaptersTitle => 'Kapitel und Techniken';
@@ -1666,9 +1686,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Beim ersten Start lädt die App Meister, Bücher und Texte auf das Gerät. Danach funktioniert sie offline, auch die Hilfe und der Pose-Editor. Neue Kataloginhalte holt die App, wenn du online auf Synchronisieren tippst. Bilder aus Archiven (Faksimiles), die erst beim Öffnen geladen werden, brauchen Internet.';
 
   @override
-  String get helpSupportTitle => 'Spenden und Kontakt';
+  String get helpSupportTitle => 'Trinkgeld und Kontakt';
 
   @override
-  String get helpSupportBody =>
-      'Im Menü ⋮ oben in der Leiste:\n• Spenden öffnet nach kurzer Nachfrage die PayPal-Spendenseite im Browser. Spenden ist freiwillig.\n• Kontakt & Anregungen öffnet deine Mail-App mit einer Nachricht an Kim Lorenzen; die App-Version ist schon eingetragen. Gibt es keine Mail-App, zeigt die App die Adresse zum Kopieren.';
+  String get helpSupportBody => 'Im Menü ⋮ oben in der Leiste:\n• Entwickler unterstützen: Du kannst freiwillig ein Trinkgeld geben (über Google Play bzw. den App Store). Es schaltet keine Funktionen frei; alle Funktionen der App bleiben kostenlos. Der Punkt erscheint nur in der Android- und iOS-App.\n• Kontakt & Anregungen öffnet deine Mail-App mit einer Nachricht an Kim Lorenzen; die App-Version ist schon eingetragen. Gibt es keine Mail-App, zeigt die App die Adresse zum Kopieren.';
 }

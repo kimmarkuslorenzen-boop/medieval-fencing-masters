@@ -1,4 +1,4 @@
-# Codemagic CI for "Medieval Fencing Masters" (iOS).
+# Codemagic CI for "Medieval Fencing Masters" (iOS and Android).
 # Docs: docs/CODEMAGIC_ANLEITUNG.md
 #
 # Secrets are NOT stored in this file:
@@ -6,6 +6,8 @@
 #    (variables SUPABASE_URL, SUPABASE_ANON_KEY). scripts/ci_write_env_json.sh
 #    writes env.json from them before the build.
 #  - App Store Connect API key: Codemagic integration "hema_app_store_connect".
+#  - Android upload keystore: Codemagic "Code signing identities > Android
+#    keystores", reference name "hema_upload_keystore" (docs/ANDROID_PLAY_RELEASE.md).
 
 definitions:
   common_env: &common_env
@@ -15,6 +17,16 @@ definitions:
       - hema_supabase
     vars:
       BUNDLE_ID: de.hema.app.hemaApp
+
+  android_env: &android_env
+    flutter: 3.50.0
+    java: 21
+    groups:
+      - hema_supabase
+    android_signing:
+      - hema_upload_keystore
+    vars:
+      PACKAGE_NAME: de.hema.app.hema_app
 
   steps:
     - &check_flutter
@@ -109,3 +121,63 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+
+  android-play-release:
+    name: Android – signed app bundle for Google Play
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      <<: *android_env
+    scripts:
+      - *check_flutter
+      - *pub_get
+      - *tests
+      - *write_env
+      - name: Create android/key.properties from the Codemagic keystore
+        script: |
+          # CM_KEYSTORE_PATH, CM_KEYSTORE_PASSWORD, CM_KEY_ALIAS and
+          # CM_KEY_PASSWORD are set by "android_signing" above. Values are
+          # never printed. build.gradle.kts reads this file.
+          if [ -z "${CM_KEYSTORE_PATH:-}" ]; then
+            echo "ERROR: keystore 'hema_upload_keystore' is not available."
+            echo "Upload it in Codemagic (Code signing identities > Android keystores)."
+            exit 1
+          fi
+          cat > android/key.properties <<EOF
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=$CM_KEYSTORE_PATH
+          EOF
+          chmod 600 android/key.properties
+      - name: Determine build number (pubspec build + Codemagic build counter)
+        script: |
+          # Play needs a versionCode that rises with every upload.
+          BASE=$(grep -E '^version:' pubspec.yaml | sed -E 's/.*\+([0-9]+).*/\1/')
+          ANDROID_BUILD_NUMBER=$((BASE + BUILD_NUMBER))
+          echo "Using build number: $ANDROID_BUILD_NUMBER"
+          echo "ANDROID_BUILD_NUMBER=$ANDROID_BUILD_NUMBER" >> "$CM_ENV"
+      - name: Build signed app bundle (.aab)
+        script: |
+          # Version name stays as in pubspec (1.3.0+5 -> visible 1.03).
+          flutter build appbundle --release \
+            --build-number="$ANDROID_BUILD_NUMBER" \
+            --dart-define-from-file=env.json
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/mapping/release/mapping.txt
+      - flutter_*.log
+    publishing:
+      email:
+        recipients:
+          - kim.lorenzen@gmx.net
+        notify:
+          success: true
+          failure: true
+      # Optional, later: upload to Google Play automatically. Needs a service
+      # account JSON key in Codemagic (variable GCLOUD_SERVICE_ACCOUNT_CREDENTIALS)
+      # and a first manual release in Play Console. Then remove the "#" below.
+      # google_play:
+      #   credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+      #   track: internal
+      #   submit_as_draft: true

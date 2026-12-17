@@ -49,16 +49,15 @@ android {
         versionCode = flutter.versionCode
         // Visible version name (docs/VERSIONING.md): 1.0, 1.01, 1.02, …
         // pubspec carries the semver twin (1.0.0, 1.1.0, …) and the build number.
-        versionName = "1.02"
+        versionName = "1.03"
     }
 
     buildTypes {
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // Release builds are always signed with the upload keystore from
+            // key.properties. There is no debug fallback (see the check at the
+            // end of this file): Google Play rejects debug-signed bundles.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
@@ -71,4 +70,23 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// A release build without key.properties must fail loudly instead of
+// producing an app bundle that is signed with the wrong key.
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { task ->
+        task.project == project &&
+            task.name.endsWith("Release") &&
+            (task.name.startsWith("assemble") ||
+                task.name.startsWith("bundle") ||
+                task.name.startsWith("package"))
+    }
+    if (buildsRelease && !rootProject.file("key.properties").exists()) {
+        throw GradleException(
+            "android/key.properties is missing: release builds need the upload " +
+                "keystore (storeFile, storePassword, keyAlias, keyPassword). " +
+                "See docs/ANDROID_PLAY_RELEASE.md."
+        )
+    }
 }

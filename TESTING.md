@@ -2,9 +2,16 @@
 
 Kurzantleitung, um die aktuelle Version selbst zu bedienen (Web, Android-Emulator, iOS-Simulator).
 
+## Version 1.03 (17. Dez. 2026)
+
+- **Spendenbutton (PayPal) entfernt.** Stattdessen im Menü ⋮ **„Entwickler unterstützen“**: freiwilliges Trinkgeld als In-App-Kauf (Google Play Billing / Apple StoreKit), nur in der Android- und iOS-App sichtbar, nicht im Web. Die Produkte `tip_small`, `tip_medium`, `tip_large` müssen vorher in den Stores angelegt sein (`docs/TRINKGELD_EINRICHTUNG.md`); sonst steht im Fenster „Trinkgeld ist auf diesem Gerät gerade nicht verfügbar“.
+- **Testen:** Android über den internen Test mit Lizenztester-Konto, iOS über TestFlight mit Sandbox-Tester. Käufe sind dort kostenlos.
+- Release-Builds für Android brauchen den Upload-Keystore (`docs/ANDROID_PLAY_RELEASE.md`); Codemagic-Workflow `android-play-release` baut das App Bundle.
+- **Über die App:** „Version 1.03 (Build 5)“.
+
 ## Version 1.02 (15. Dez. 2026)
 
-- **Menü ⋮ oben in der Leiste** (überall neben DE | EN): **Hilfe**, **Spenden** (kurze Info, dann PayPal im Browser: `https://www.paypal.com/donate/?business=kim.lorenzen%40gmx.net&currency_code=EUR`), **Kontakt & Anregungen** (Mail an kim.lorenzen@gmx.net mit Betreff „Medieval Fencing Masters – Anregung“ und App-Version; ohne Mail-App Adresse mit Kopieren-Knopf).
+- **Menü ⋮ oben in der Leiste** (überall neben DE | EN): **Hilfe**, **Spenden** (in 1.02: PayPal im Browser; seit 1.03 ersetzt durch „Entwickler unterstützen“), **Kontakt & Anregungen** (Mail an kim.lorenzen@gmx.net mit Betreff „Medieval Fencing Masters – Anregung“ und App-Version; ohne Mail-App Adresse mit Kopieren-Knopf).
 - **Hilfe & Anleitung:** neun aufklappbare Abschnitte (DE/EN), offline in der App.
 - **Über die App:** „Version 1.02 (Build 4)“.
 - Web-Preview 1.02: **https://bead-cabinet-nk09q.ship.place/** (gültig bis 22.12.2026 08:45 MEZ).
