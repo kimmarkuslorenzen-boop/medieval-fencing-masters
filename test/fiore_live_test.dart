@@ -75,7 +75,17 @@ void main() {
       final ms = await (db.select(
         db.manuscripts,
       )..where((t) => t.masterId.equals(_fioreMaster))).get();
-      expect(ms, hasLength(4));
+      // The four original Fiore manuscripts; the catalogue may grow (e.g.
+      // MS XXIV San Daniele, added 2026-12-20), so no exact count.
+      expect(
+        ms.map((m) => m.id),
+        containsAll(const [
+          _fioreManuscript, // Getty Ms. Ludwig XV 13
+          '9ccd54da-8019-40df-a373-5e7882f4ebb3', // Pisani Dossi
+          'be783b11-3d3a-4971-ba6f-3b0b0c67dbdb', // BnF Latin 11269
+          'd2740f44-c567-4deb-a8f0-76854d1e23b1', // Morgan M.383
+        ]),
+      );
       final images = await (db.select(
         db.sourceImages,
       )..where((t) => t.workId.equals('fiore_getty_ludwig_xv_13'))).get();
