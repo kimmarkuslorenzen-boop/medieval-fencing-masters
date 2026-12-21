@@ -109,7 +109,10 @@ Dieser Lauf braucht **kein** Apple-Entwicklerkonto. Er prüft, ob der Code auf e
 5. **Schlüssel in Codemagic hinterlegen:** Codemagic → **Teams → Team integrations → Developer Portal → Manage keys → Add key**.
    - Name: **`hema_app_store_connect`** (genau so, denn so steht es in `codemagic.yaml`).
    - Issuer ID, Key ID eintragen und die `.p8`-Datei hochladen. Speichern.
-   - Codemagic nutzt diesen Schlüssel auch, um Zertifikat und Bereitstellungsprofil automatisch zu erzeugen.
+6. **Verteilungszertifikat erzeugen:** Codemagic → Einstellungen → **codemagic.yaml settings → Code signing identities → iOS certificates → Generate certificate**. Schlüssel `hema_app_store_connect` wählen, Typ **Apple Distribution**. Die angebotene `.p12`-Datei samt Passwort sofort sicher ablegen (nur einmal herunterladbar). Apple erlaubt höchstens drei Verteilungszertifikate.
+7. **Bereitstellungsprofil anlegen:** https://developer.apple.com/account → **Certificates, IDs & Profiles → Profiles → +** → **Distribution: App Store Connect** → App ID `de.hema.app.hemaApp` → das eben von Codemagic erzeugte Zertifikat wählen → Name z. B. `HEMA App Store` → **Generate**.
+8. **Profil in Codemagic holen:** **Code signing identities → iOS provisioning profiles → Fetch profiles** → Schlüssel wählen → das App-Store-Profil für `de.hema.app.hemaApp` anhaken, Referenzname vergeben → **Download selected**. Ein grüner Haken zeigt, dass das passende Zertifikat vorhanden ist.
+   - Ohne Schritt 6–8 bricht der Build sofort ab mit „No matching profiles found for bundle identifier "de.hema.app.hemaApp" and distribution type "app_store"“. Codemagic legt das Profil bei dieser Konfiguration nicht selbst an.
 
 ---
 
@@ -132,7 +135,7 @@ Dieser Lauf braucht **kein** Apple-Entwicklerkonto. Er prüft, ob der Code auf e
 | `SUPABASE_URL and/or SUPABASE_ANON_KEY are not set` | Gruppe `hema_supabase` fehlt oder heißt anders, oder die Variablen sind falsch geschrieben (Schritt 3). |
 | App startet, zeigt aber „Supabase ist nicht konfiguriert“ | Werte in der Gruppe prüfen (URL mit `https://`, richtiger anon key). |
 | `codemagic.yaml` wird nicht gefunden | Datei liegt nicht im Hauptordner des Repositories (Schritt 1, Weg B, Punkt 5). |
-| `No matching profiles found` / Code signing error | API-Schlüssel fehlt, heißt nicht `hema_app_store_connect`, oder hat nicht die Rolle App Manager. Bundle-ID muss `de.hema.app.hemaApp` sein. Apple-Mitgliedschaft muss aktiv sein. |
+| `No matching profiles found` / Code signing error | Zertifikat oder App-Store-Profil fehlt in Codemagic (Schritt 5.6–5.8), das Profil ist nicht für `de.hema.app.hemaApp` oder nicht vom Typ App Store, oder es wurde nach einer Änderung an Zertifikat/App ID ungültig (neu erzeugen und erneut holen). Außerdem: API-Schlüssel heißt `hema_app_store_connect` und hat die Rolle App Manager. |
 | `No suitable application records were found` beim Upload | App wurde in App Store Connect noch nicht angelegt (Schritt 5.3) oder die Bundle-ID stimmt nicht überein. |
 | `Redundant Binary Upload` / Build-Nummer schon vorhanden | Einfach erneut bauen; die Build-Nummer wird automatisch erhöht. |
 | App Store Connect meldet fehlende Nutzungsbeschreibung (`NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription`) | Sollte nicht passieren, die Texte sind in `ios/Runner/Info.plist` eingetragen. |
