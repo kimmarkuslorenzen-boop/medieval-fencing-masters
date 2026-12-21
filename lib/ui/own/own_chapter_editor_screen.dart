@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -51,6 +52,10 @@ class _OwnChapterEditorScreenState
   bool _loading = true;
   bool _saving = false;
   bool _addingImage = false;
+
+  /// The picture being read and scaled right now. Saving waits for it, so
+  /// a chapter is never stored without the picture just added (H7).
+  Future<void>? _imageJob;
 
   @override
   void initState() {
@@ -124,11 +129,17 @@ class _OwnChapterEditorScreenState
       );
     }
     if (source == null) return;
+    // Created once a file is chosen: on the web a cancelled picker may
+    // never answer, and saving must not wait for that.
+    Completer<void>? done;
     try {
       final file = await _picker.pickImage(source: source, imageQuality: 85);
-      if (file == null) return;
+      if (file == null || !mounted) return;
+      done = Completer<void>();
+      _imageJob = done.future;
       setState(() => _addingImage = true);
       final prepared = await prepareLocalImage(await file.readAsBytes());
+      if (!mounted) return;
       setState(
         () => _images.add(
           OwnImageDraft(bytes: prepared.bytes, mimeType: prepared.mimeType),
@@ -139,6 +150,10 @@ class _OwnChapterEditorScreenState
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
+      if (done != null) {
+        done.complete();
+        if (identical(_imageJob, done.future)) _imageJob = null;
+      }
       if (mounted) setState(() => _addingImage = false);
     }
   }
@@ -149,6 +164,10 @@ class _OwnChapterEditorScreenState
     setState(() => _saving = true);
     final repo = ref.read(ownSourcesRepositoryProvider);
     try {
+      // H7: finish the picture that is still being processed first.
+      final job = _imageJob;
+      if (job != null) await job;
+      if (!mounted) return;
       var masterId = _masterId;
       if (masterId == _newMasterValue) {
         final m = await repo.createMaster(_newMaster.text);
@@ -236,7 +255,7 @@ class _OwnChapterEditorScreenState
         actions: [
           TextButton(
             key: const Key('own-chapter-save-top'),
-            onPressed: _saving || _loading ? null : _save,
+            onPressed: _saving || _loading || _addingImage ? null : _save,
             child: Text(l10n.save),
           ),
         ],
@@ -392,7 +411,7 @@ class _OwnChapterEditorScreenState
                   const SizedBox(height: 24),
                   FilledButton.icon(
                     key: const Key('own-chapter-save'),
-                    onPressed: _saving ? null : _save,
+                    onPressed: _saving || _addingImage ? null : _save,
                     icon: const Icon(Icons.check),
                     label: Text(l10n.save),
                   ),

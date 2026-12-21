@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/config/app_version.dart';
+import 'package:hema_app/config/features.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/routing/app_router.dart';
@@ -36,6 +37,12 @@ class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!kShowAccount) {
+        // C1/S2: with the account UI hidden nobody can see or leave a
+        // session, so one kept from an earlier build is ended on this
+        // device. Local training data stays untouched.
+        unawaited(_signOutHiddenSession());
+      }
       final service = ref.read(contentSyncServiceProvider);
       if (service != null) {
         ref.read(syncControllerProvider.notifier).sync();
@@ -46,6 +53,12 @@ class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
         next,
       ) {
         final event = next.asData?.value?.event;
+        if (!kShowAccount) {
+          if (event == AuthChangeEvent.signedIn) {
+            unawaited(_signOutHiddenSession());
+          }
+          return;
+        }
         if (event == AuthChangeEvent.signedIn ||
             event == AuthChangeEvent.tokenRefreshed ||
             event == AuthChangeEvent.userUpdated) {
@@ -65,6 +78,15 @@ class _HemaAppState extends ConsumerState<HemaApp> with WidgetsBindingObserver {
         },
       );
     });
+  }
+
+  Future<void> _signOutHiddenSession() async {
+    try {
+      await ref.read(authServiceProvider).signOutLocal();
+    } catch (_) {
+      // Best effort; training sync is disabled anyway while kShowAccount
+      // is false.
+    }
   }
 
   @override

@@ -266,6 +266,54 @@ class HemaDatabase extends _$HemaDatabase {
     );
   }
 
+  // ------------------------------------------------------------- key/value
+
+  /// Small key/value store outside the generated schema (no migration and
+  /// no code generation needed). Created on first use.
+  Future<void> _ensureKv() => customStatement(
+    'CREATE TABLE IF NOT EXISTS local_kv '
+    '(k TEXT NOT NULL PRIMARY KEY, v TEXT)',
+  );
+
+  Future<String?> readKv(String key) async {
+    await _ensureKv();
+    final rows = await customSelect(
+      'SELECT v FROM local_kv WHERE k = ?',
+      variables: [Variable.withString(key)],
+    ).get();
+    if (rows.isEmpty) return null;
+    return rows.first.data['v'] as String?;
+  }
+
+  Future<void> writeKv(String key, String? value) async {
+    await _ensureKv();
+    if (value == null) {
+      await customStatement('DELETE FROM local_kv WHERE k = ?', [key]);
+      return;
+    }
+    await customStatement(
+      'INSERT INTO local_kv (k, v) VALUES (?, ?) '
+      'ON CONFLICT(k) DO UPDATE SET v = excluded.v',
+      [key, value],
+    );
+  }
+
+  /// Ids of training rows that were uploaded before (they carry a remote
+  /// id). Used to check which account the local training data belongs to.
+  Future<({List<String> folderIds, List<String> sessionIds})>
+  syncedTrainingIds() async {
+    final folders = await (select(
+      localTrainingFolders,
+    )..where((t) => t.remoteId.isNotNull())).get();
+    final sessions = await (select(
+      localTrainingSessions,
+    )..where((t) => t.remoteId.isNotNull())).get();
+    return (
+      folderIds: [for (final f in folders) f.id],
+      sessionIds: [for (final s in sessions) s.id],
+    );
+  }
+
   Future<LocalSyncMetaData> readSyncMeta() async {
     final row = await (select(
       localSyncMeta,

@@ -2325,6 +2325,12 @@ abstract class AppLocalizations {
   /// **'Import: {added} new, {merged} added to, {duplicated} created twice, {skipped} unchanged'**
   String importDoneMerge(int added, int merged, int duplicated, int skipped);
 
+  /// No description provided for @importImagesSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 picture could not be read and was skipped.} other{{count} pictures could not be read and were skipped.}}'**
+  String importImagesSkipped(int count);
+
   /// No description provided for @importFileEmpty.
   ///
   /// In en, this message translates to:
@@ -2415,11 +2421,17 @@ abstract class AppLocalizations {
   /// **'The file contains no pictures – “Include own images” was off when it was exported.'**
   String get importNoImagesInFile;
 
-  /// No description provided for @exportPosesIncluded.
+  /// No description provided for @exportPoses.
   ///
   /// In en, this message translates to:
-  /// **'Pose drawings ({count}) are always included.'**
-  String exportPosesIncluded(int count);
+  /// **'Include pose drawings ({count})'**
+  String exportPoses(int count);
+
+  /// No description provided for @exportPosesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings from the pose editor, not photos. Switch off if they should not be shared.'**
+  String get exportPosesHint;
 
   /// No description provided for @topMenuTooltip.
   ///

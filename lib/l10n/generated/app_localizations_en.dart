@@ -1498,6 +1498,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String importImagesSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures could not be read and were skipped.',
+      one: '1 picture could not be read and was skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importFileEmpty => 'The file contains nothing to import.';
 
   @override
@@ -1556,9 +1567,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The file contains no pictures – “Include own images” was off when it was exported.';
 
   @override
-  String exportPosesIncluded(int count) {
-    return 'Pose drawings ($count) are always included.';
+  String exportPoses(int count) {
+    return 'Include pose drawings ($count)';
   }
+
+  @override
+  String get exportPosesHint =>
+      'Drawings from the pose editor, not photos. Switch off if they should not be shared.';
 
   @override
   String get topMenuTooltip => 'More: help, tip, contact';
@@ -1573,7 +1588,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tipSheetTitle => 'Support the developer';
 
   @override
-  String get tipSheetBody => 'The app is and stays free. If you like it, you can leave a voluntary tip. It does not unlock any features.';
+  String get tipSheetBody =>
+      'The app is and stays free. If you like it, you can leave a voluntary tip. It does not unlock any features.';
 
   @override
   String get tipSmall => 'Small tip';
@@ -1588,7 +1604,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tipLoading => 'Loading options …';
 
   @override
-  String get tipUnavailable => 'Tipping is currently not available on this device. Please try again later.';
+  String get tipUnavailable =>
+      'Tipping is currently not available on this device. Please try again later.';
 
   @override
   String get tipThanks => 'Thank you for your support!';
@@ -1689,5 +1706,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSupportTitle => 'Tip and contact';
 
   @override
-  String get helpSupportBody => 'In the ⋮ menu in the top bar:\n• Support the developer: you can leave a voluntary tip (via Google Play or the App Store). It does not unlock any features; all app features stay free. This item appears only in the Android and iOS apps.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy.';
+  String get helpSupportBody =>
+      'In the ⋮ menu in the top bar:\n• Support the developer: you can leave a voluntary tip (via Google Play or the App Store). It does not unlock any features; all app features stay free. This item appears only in the Android and iOS apps.\n• Contact & suggestions opens your mail app with a message to Kim Lorenzen; the app version is already filled in. If there is no mail app, the app shows the address to copy.';
 }

@@ -119,6 +119,26 @@ class LocalNotesRepository {
         );
   }
 
+  /// Marks the note as changed without touching its text, creating an empty
+  /// note if there is none. Image changes used to read the body and write
+  /// it back, which could undo a text save that ran in between (H1).
+  Future<void> touch(String targetType, String targetId) async {
+    final now = DateTime.now().toUtc();
+    await db
+        .into(db.localNotes)
+        .insert(
+          LocalNotesCompanion(
+            targetType: Value(targetType),
+            targetId: Value(targetId),
+            body: const Value(''),
+            updatedAt: Value(now),
+          ),
+          onConflict: DoUpdate(
+            (old) => LocalNotesCompanion(updatedAt: Value(now)),
+          ),
+        );
+  }
+
   Future<LocalNoteImage> addImage({
     required String targetType,
     required String targetId,
@@ -148,8 +168,7 @@ class LocalNotesRepository {
     await db.into(db.localNoteImages).insert(row);
     // Touch the parent note so updatedAt reflects image changes even when
     // the text body is still empty.
-    final current = await get(targetType, targetId);
-    await saveBody(targetType, targetId, current.body);
+    await touch(targetType, targetId);
     return row;
   }
 
@@ -179,8 +198,7 @@ class LocalNotesRepository {
       db.localNoteImages,
     )..where((t) => t.id.equals(imageId))).go();
     if (row != null) {
-      final current = await get(row.targetType, row.targetId);
-      await saveBody(row.targetType, row.targetId, current.body);
+      await touch(row.targetType, row.targetId);
     }
   }
 }

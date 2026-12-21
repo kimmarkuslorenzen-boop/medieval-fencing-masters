@@ -20,6 +20,14 @@ class TrainingFolderSync {
   static String? _iso(DateTime? d) => d?.toUtc().toIso8601String();
   static DateTime? _t(Object? v) => ContentMapper.parseTime(v);
 
+  Future<TrainingFolder?> _folder(String id) => (_db.select(
+    _db.localTrainingFolders,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<TrainingBlock?> _block(String id) => (_db.select(
+    _db.localTrainingBlocks,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
+
   Future<FolderSyncCounts> sync() async {
     final uid = remote.userId;
     final counts = FolderSyncCounts();
@@ -123,41 +131,38 @@ class TrainingFolderSync {
       if (deletes != (d.action == MergeAction.deleteRemote)) continue;
       switch (d.action) {
         case MergeAction.upload:
-          final saved = await _upsertFolder(_folderRow(uid, l!));
-          await (_db.update(
-            _db.localTrainingFolders,
-          )..where((t) => t.id.equals(id))).write(
-            LocalTrainingFoldersCompanion(
-              remoteId: Value(id),
-              pendingRemoteSync: const Value(false),
-              updatedAt: Value(_t(saved?['updated_at']) ?? l.updatedAt),
-            ),
-          );
+          await _uploadFolder(uid, l!);
           c.uploaded++;
         case MergeAction.download:
-          await _db
-              .into(_db.localTrainingFolders)
-              .insertOnConflictUpdate(
-                LocalTrainingFoldersCompanion.insert(
-                  id: id,
-                  // Remote without the column: keep the local nesting.
-                  parentId: r!.containsKey('parent_id')
-                      ? Value(r['parent_id'] as String?)
-                      : const Value.absent(),
-                  name: (r['name'] as String?) ?? '',
-                  notes: Value(r['notes'] as String?),
-                  origin: Value((r['origin'] as String?) ?? 'own'),
-                  importedFrom: Value(r['imported_from'] as String?),
-                  importedAt: Value(_t(r['imported_at'])),
-                  lastUsedAt: Value(_t(r['last_used_at'])),
-                  remoteId: Value(id),
-                  pendingRemoteSync: const Value(false),
-                  pendingRemoteDelete: const Value(false),
-                  createdAt: _t(r['created_at']) ?? DateTime.now().toUtc(),
-                  updatedAt: _t(r['updated_at']) ?? DateTime.now().toUtc(),
-                ),
-              );
-          c.downloaded++;
+          final written = await _db.transaction(() async {
+            if (!mayOverwrite(await _folder(id), l)) {
+              return false;
+            }
+            await _db
+                .into(_db.localTrainingFolders)
+                .insertOnConflictUpdate(
+                  LocalTrainingFoldersCompanion.insert(
+                    id: id,
+                    // Remote without the column: keep the local nesting.
+                    parentId: r!.containsKey('parent_id')
+                        ? Value(r['parent_id'] as String?)
+                        : const Value.absent(),
+                    name: (r['name'] as String?) ?? '',
+                    notes: Value(r['notes'] as String?),
+                    origin: Value((r['origin'] as String?) ?? 'own'),
+                    importedFrom: Value(r['imported_from'] as String?),
+                    importedAt: Value(_t(r['imported_at'])),
+                    lastUsedAt: Value(_t(r['last_used_at'])),
+                    remoteId: Value(id),
+                    pendingRemoteSync: const Value(false),
+                    pendingRemoteDelete: const Value(false),
+                    createdAt: _t(r['created_at']) ?? DateTime.now().toUtc(),
+                    updatedAt: _t(r['updated_at']) ?? DateTime.now().toUtc(),
+                  ),
+                );
+            return true;
+          });
+          if (written) c.downloaded++;
         case MergeAction.deleteRemote:
           // Storage objects are not removed by the row cascade.
           final blocks = await remote.selectIn('training_blocks', 'folder_id', [
@@ -175,12 +180,84 @@ class TrainingFolderSync {
           await _deleteFolderLocally(id);
           c.deletedRemote++;
         case MergeAction.deleteLocal:
-          await _deleteFolderLocally(id);
-          c.deletedLocal++;
+          // Deleted on another device. H4: keep it if it changed here in
+          // the meantime or still holds unsynced blocks or subfolders, and
+          // upload it again right away (parents come first, so blocks and
+          // subfolders uploaded after it find their parent on the server).
+          final outcome = await _db.transaction(() async {
+            if (!mayOverwrite(await _folder(id), l)) return _Gone.changed;
+            // Only for a delete made elsewhere; the user's own delete
+            // (pendingRemoteDelete) always goes through.
+            if (!l!.pendingRemoteDelete && await _hasUnsyncedContent(id)) {
+              return _Gone.keep;
+            }
+            await _deleteFolderLocally(id);
+            return _Gone.deleted;
+          });
+          if (outcome == _Gone.deleted) c.deletedLocal++;
+          if (outcome == _Gone.keep) {
+            final kept = await _folder(id);
+            if (kept != null) {
+              await _uploadFolder(uid, kept);
+              c.uploaded++;
+            }
+          }
         case MergeAction.skip:
           break;
       }
     }
+  }
+
+  Future<void> _uploadFolder(String uid, TrainingFolder l) async {
+    final id = l.id;
+    final saved = await _upsertFolder(_folderRow(uid, l));
+    final serverUpdated = _t(saved?['updated_at']);
+    // H4: only the uploaded version loses its pending flag.
+    await _db.transaction(() async {
+      final current = await _folder(id);
+      if (current == null) return;
+      final same = mayOverwrite(current, l);
+      await (_db.update(
+        _db.localTrainingFolders,
+      )..where((t) => t.id.equals(id))).write(
+        LocalTrainingFoldersCompanion(
+          remoteId: Value(id),
+          pendingRemoteSync: Value(!same && !current.pendingRemoteDelete),
+          updatedAt: Value(
+            same ? (serverUpdated ?? l.updatedAt) : laterThan(serverUpdated),
+          ),
+        ),
+      );
+    });
+  }
+
+  /// Blocks or subfolders anywhere below [folderId] with local changes
+  /// the server has not seen yet. The whole chain of parents above such
+  /// work is kept, so a kept folder never points to a deleted parent.
+  Future<bool> _hasUnsyncedContent(String folderId) async {
+    final seen = <String>{};
+    final queue = [folderId];
+    while (queue.isNotEmpty) {
+      final id = queue.removeLast();
+      if (!seen.add(id)) continue;
+      final dirtyBlocks =
+          await (_db.select(_db.localTrainingBlocks)..where(
+                (t) =>
+                    t.folderId.equals(id) &
+                    (t.pendingRemoteSync.equals(true) | t.remoteId.isNull()),
+              ))
+              .get();
+      if (dirtyBlocks.isNotEmpty) return true;
+      final children = await (_db.select(
+        _db.localTrainingFolders,
+      )..where((t) => t.parentId.equals(id))).get();
+      for (final child in children) {
+        if (child.pendingRemoteDelete) continue;
+        if (child.pendingRemoteSync || child.remoteId == null) return true;
+        queue.add(child.id);
+      }
+    }
+    return false;
   }
 
   Future<void> _deleteFolderLocally(String id) async {
@@ -287,22 +364,39 @@ class TrainingFolderSync {
             'training_blocks',
             _blockRow(uid, l),
           );
-          await (_db.update(
-            _db.localTrainingBlocks,
-          )..where((t) => t.id.equals(id))).write(
-            LocalTrainingBlocksCompanion(
-              remoteId: Value(id),
-              pendingRemoteSync: const Value(false),
-              updatedAt: Value(_t(saved?['updated_at']) ?? l.updatedAt),
-            ),
-          );
+          final serverUpdated = _t(saved?['updated_at']);
+          // H4: only the uploaded version loses its pending flag.
+          await _db.transaction(() async {
+            final current = await _block(id);
+            if (current == null) return;
+            final same = mayOverwrite(current, l);
+            await (_db.update(
+              _db.localTrainingBlocks,
+            )..where((t) => t.id.equals(id))).write(
+              LocalTrainingBlocksCompanion(
+                remoteId: Value(id),
+                pendingRemoteSync: Value(!same && !current.pendingRemoteDelete),
+                updatedAt: Value(
+                  same
+                      ? (serverUpdated ?? l.updatedAt)
+                      : laterThan(serverUpdated),
+                ),
+              ),
+            );
+          });
           c.uploaded++;
         case MergeAction.download:
           if (!folderIds.contains(r!['folder_id'])) break;
-          await _db
-              .into(_db.localTrainingBlocks)
-              .insertOnConflictUpdate(_blockFromRow(r));
-          c.downloaded++;
+          final written = await _db.transaction(() async {
+            if (!mayOverwrite(await _block(id), l)) {
+              return false;
+            }
+            await _db
+                .into(_db.localTrainingBlocks)
+                .insertOnConflictUpdate(_blockFromRow(r));
+            return true;
+          });
+          if (written) c.downloaded++;
         case MergeAction.deleteRemote:
           final images = await remote.selectIn(
             'training_block_images',
@@ -316,8 +410,15 @@ class TrainingFolderSync {
           await _deleteBlockLocally(id);
           c.deletedRemote++;
         case MergeAction.deleteLocal:
-          await _deleteBlockLocally(id);
-          c.deletedLocal++;
+          // H4: a block edited during this run is kept (and re-uploaded).
+          final deleted = await _db.transaction(() async {
+            if (!mayOverwrite(await _block(id), l)) {
+              return false;
+            }
+            await _deleteBlockLocally(id);
+            return true;
+          });
+          if (deleted) c.deletedLocal++;
         case MergeAction.skip:
           break;
       }
@@ -489,29 +590,54 @@ class TrainingFolderSync {
           'times_trained': l.timesTrained,
           'updated_at': _iso(l.updatedAt),
         }, onConflict: 'user_id,technique_id');
-        await (_db.update(
-          _db.localTechniqueProgress,
-        )..where((t) => t.techniqueId.equals(id))).write(
-          LocalTechniqueProgressCompanion(
-            pendingRemoteSync: const Value(false),
-            updatedAt: Value(_t(saved?['updated_at']) ?? l.updatedAt),
-          ),
-        );
+        final serverUpdated = _t(saved?['updated_at']);
+        // H4: a progress row changed during the upload stays pending.
+        await _db.transaction(() async {
+          final current = await (_db.select(
+            _db.localTechniqueProgress,
+          )..where((t) => t.techniqueId.equals(id))).getSingleOrNull();
+          if (current == null) return;
+          final same = mayOverwrite(current, l);
+          await (_db.update(
+            _db.localTechniqueProgress,
+          )..where((t) => t.techniqueId.equals(id))).write(
+            LocalTechniqueProgressCompanion(
+              pendingRemoteSync: Value(!same),
+              updatedAt: Value(
+                same
+                    ? (serverUpdated ?? l.updatedAt)
+                    : laterThan(serverUpdated),
+              ),
+            ),
+          );
+        });
         c.uploaded++;
       } else if (d.action == MergeAction.download) {
-        await _db
-            .into(_db.localTechniqueProgress)
-            .insertOnConflictUpdate(
-              LocalTechniqueProgressCompanion.insert(
-                techniqueId: id,
-                lastTrainedAt: Value(_t(r!['last_trained_at'])),
-                timesTrained: Value(ContentMapper.parseInt(r['times_trained'])),
-                pendingRemoteSync: const Value(false),
-                updatedAt: _t(r['updated_at']) ?? DateTime.now().toUtc(),
-              ),
-            );
-        c.downloaded++;
+        final written = await _db.transaction(() async {
+          final current = await (_db.select(
+            _db.localTechniqueProgress,
+          )..where((t) => t.techniqueId.equals(id))).getSingleOrNull();
+          if (!mayOverwrite(current, l)) return false;
+          await _db
+              .into(_db.localTechniqueProgress)
+              .insertOnConflictUpdate(
+                LocalTechniqueProgressCompanion.insert(
+                  techniqueId: id,
+                  lastTrainedAt: Value(_t(r!['last_trained_at'])),
+                  timesTrained: Value(
+                    ContentMapper.parseInt(r['times_trained']),
+                  ),
+                  pendingRemoteSync: const Value(false),
+                  updatedAt: _t(r['updated_at']) ?? DateTime.now().toUtc(),
+                ),
+              );
+          return true;
+        });
+        if (written) c.downloaded++;
       }
     }
   }
 }
+
+/// What happened to a folder that was deleted on another device.
+enum _Gone { changed, keep, deleted }

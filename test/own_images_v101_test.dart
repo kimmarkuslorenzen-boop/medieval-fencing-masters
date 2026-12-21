@@ -19,7 +19,7 @@ import 'package:hema_app/ui/pose/pose_png.dart';
 import 'package:hema_app/ui/training/block_detail_screen.dart';
 
 import 'support/training_seed.dart';
-import 'training_folder_sync_test.dart' show FakeRemote;
+import 'support/fake_training_remote.dart';
 
 /// Real 1x1 PNGs (different colours), optionally with a pose chunk inside.
 const _pngs = [
@@ -248,23 +248,35 @@ void main() {
           .plan(TrainingSelection(folderIds: {f.id}));
       expect(plan.poseCount, 1);
       expect(plan.userImageCount, 1);
+      // Pose drawings have their own switch in the export dialog (S1).
       final withoutPhotos = jsonEncode(
-        TrainingExporter.buildJson(plan, includeUserImages: false),
+        TrainingExporter.buildJson(
+          plan,
+          includeUserImages: false,
+          includePoses: true,
+        ),
       );
       final withPhotos = jsonEncode(
-        TrainingExporter.buildJson(plan, includeUserImages: true),
+        TrainingExporter.buildJson(
+          plan,
+          includeUserImages: true,
+          includePoses: true,
+        ),
       );
       return (withoutPhotos, withPhotos);
     }
 
-    test('poses always travel, photos only with the opt-in', () async {
-      final (without, withPhotos) = await buildFile();
-      final p1 = TrainingImporter.parse(without);
-      expect(p1.imageCount, 1, reason: 'the pose drawing is in the file');
-      expect(p1.photosNotIncluded, isTrue);
-      final p2 = TrainingImporter.parse(withPhotos);
-      expect(p2.imageCount, 2);
-    });
+    test(
+      'poses travel with their switch, photos only with the opt-in',
+      () async {
+        final (without, withPhotos) = await buildFile();
+        final p1 = TrainingImporter.parse(without);
+        expect(p1.imageCount, 1, reason: 'the pose drawing is in the file');
+        expect(p1.photosNotIncluded, isTrue);
+        final p2 = TrainingImporter.parse(withPhotos);
+        expect(p2.imageCount, 2);
+      },
+    );
 
     test('imported block shows the pictures; nothing is duplicated', () async {
       final (without, withPhotos) = await buildFile();

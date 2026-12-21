@@ -52,6 +52,7 @@ Future<void> exportTraining(
       TrainingExporter.buildJson(
         plan,
         includeUserImages: includeImages,
+        includePoses: choice.includePoses,
         includeSessions: choice.includeSessions,
         exportedBy: exportedBy,
       ),
@@ -388,10 +389,12 @@ class _ExportChoice {
   const _ExportChoice(
     this.includeImages,
     this.sender, {
+    this.includePoses = false,
     this.includeSessions = false,
   });
 
   final bool includeImages;
+  final bool includePoses;
   final bool includeSessions;
   final String sender;
 }
@@ -408,6 +411,9 @@ class _ExportConfirmDialog extends StatefulWidget {
 class _ExportConfirmDialogState extends State<_ExportConfirmDialog> {
   final _sender = TextEditingController();
   bool includeImages = false;
+  // Pose drawings show no people or places; on by default as before, but
+  // now with a visible switch of their own (S1).
+  bool includePoses = true;
   bool includeSessions = false;
 
   @override
@@ -455,12 +461,13 @@ class _ExportConfirmDialogState extends State<_ExportConfirmDialog> {
                 ),
             ],
             if (plan.poseCount > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  l10n.exportPosesIncluded(plan.poseCount),
-                  key: const Key('export-poses-note'),
-                ),
+              SwitchListTile(
+                key: const Key('export-poses'),
+                contentPadding: EdgeInsets.zero,
+                value: includePoses,
+                onChanged: (v) => setState(() => includePoses = v),
+                title: Text(l10n.exportPoses(plan.poseCount)),
+                subtitle: Text(l10n.exportPosesHint),
               ),
             if (plan.userImageCount > 0)
               SwitchListTile(
@@ -501,6 +508,7 @@ class _ExportConfirmDialogState extends State<_ExportConfirmDialog> {
                   _ExportChoice(
                     includeImages,
                     _sender.text,
+                    includePoses: includePoses && plan.poseCount > 0,
                     includeSessions: includeSessions,
                   ),
                 ),

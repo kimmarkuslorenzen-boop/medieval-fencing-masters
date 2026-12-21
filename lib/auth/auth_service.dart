@@ -60,6 +60,14 @@ class AuthService {
 
   Future<void> signOut() => _require.auth.signOut();
 
+  /// Ends the session on this device only (other devices stay signed in),
+  /// e.g. one left over from a build that still showed the account UI.
+  Future<void> signOutLocal() async {
+    final client = _client;
+    if (client == null || client.auth.currentSession == null) return;
+    await client.auth.signOut(scope: SignOutScope.local);
+  }
+
   SupabaseClient get _require {
     final client = _client;
     if (client == null) {

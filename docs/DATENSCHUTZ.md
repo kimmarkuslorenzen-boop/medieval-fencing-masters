@@ -29,7 +29,7 @@ Die App fragt nach Zugriff auf Kamera und Fotos, damit du eigene Bilder zu Notiz
 
 Beim ersten Start und beim Antippen von „Synchronisieren“ lädt die App Inhalte (Meister, Werke, Texte, Abbildungen) von unserem Server herunter. Der Server wird von **Supabase** betrieben ([Standort des Projekts eintragen]). Dabei werden technisch unvermeidbar Verbindungsdaten wie die IP-Adresse und Zeitpunkt des Abrufs verarbeitet. Eine Anmeldung oder ein Benutzerkonto ist nicht nötig, und die App sendet keine deiner persönlichen Inhalte an den Server.
 
-Einzelne Abbildungen und Quellenlinks werden erst beim Öffnen von den Seiten der jeweiligen Archive geladen (Verbindungsdaten gehen dann an diese Archive).
+Einzelne Abbildungen und Quellenlinks werden erst beim Öffnen von den Seiten der jeweiligen Archive geladen (Verbindungsdaten gehen dann an diese Archive). Die Seitenbilder einiger Werke (u. a. Talhoffer KK 5342, Gladiatoria Kraków, Nürnberger Hausbuch Hs. 3227a) lädt die App beim Anzeigen direkt von **Wiktenauer** (wiktenauer.com); dabei gehen deine IP-Adresse und der Zeitpunkt des Abrufs an diesen Server.
 
 Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO (Bereitstellung der App-Funktionen, technischer Betrieb).
 
@@ -80,7 +80,7 @@ The app asks for camera and photo access so you can add your own images to notes
 
 On first start and when you tap "Sync", the app downloads content (masters, works, texts, images) from our server, operated by **Supabase** ([project region]). Connection data such as your IP address and the time of the request are processed technically. No sign-in or account is needed, and the app does not send your personal content to the server.
 
-Individual images and source links are loaded only when opened, from the respective archives' sites (connection data then go to those archives).
+Individual images and source links are loaded only when opened, from the respective archives' sites (connection data then go to those archives). The page images of some works (including Talhoffer KK 5342, Gladiatoria Kraków and the Nuremberg Hausbuch Hs. 3227a) are loaded directly from **Wiktenauer** (wiktenauer.com) when shown; your IP address and the time of the request then go to that server.
 
 Legal basis: Art. 6(1)(b) and (f) GDPR (providing the app's functions, technical operation).
 

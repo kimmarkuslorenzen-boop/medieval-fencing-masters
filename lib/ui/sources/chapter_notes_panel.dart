@@ -53,11 +53,24 @@ class ChapterNotesPanel extends LocalNotesPanel {
 class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
   final _controller = TextEditingController();
   final _picker = ImagePicker();
+  late final LocalNotesRepository _repo;
   Timer? _debounce;
   String? _boundKey;
   bool _dirty = false;
   bool _savingImage = false;
   final Set<String> _removed = {};
+
+  /// Text typed but not yet written, with the note it belongs to. Kept
+  /// apart from [widget] so a pending save never lands on another note.
+  ({String type, String id, String body})? _pending;
+
+  /// Saves run one after another, in the order they were made.
+  Future<void> _saveChain = Future.value();
+
+  /// Start of the last text save. A database snapshot older than this
+  /// (an emission that was already on its way) must not replace the text
+  /// in the field (H1).
+  DateTime? _savedFloor;
 
   String get _bindKey => '${widget.targetType}:${widget.targetId}';
 
@@ -66,16 +79,42 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
       : 'chapter-notes';
 
   @override
+  void initState() {
+    super.initState();
+    // Read once: dispose() still needs it to write the last keystrokes.
+    _repo = ref.read(localNotesRepositoryProvider);
+  }
+
+  @override
+  void didUpdateWidget(covariant LocalNotesPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.targetType != widget.targetType ||
+        oldWidget.targetId != widget.targetId) {
+      // Same panel, other note: write what belongs to the old one first.
+      _flush();
+      _dirty = false;
+      _boundKey = null;
+      _savedFloor = null;
+    }
+  }
+
+  @override
   void dispose() {
-    _debounce?.cancel();
+    // H1: the last keystrokes used to be dropped when the panel closed
+    // within the debounce delay.
+    _flush();
     _controller.dispose();
     super.dispose();
   }
 
   void _bindIfNeeded(LocalNoteBundle bundle) {
-    if (_boundKey == _bindKey && _dirty) return;
-    if (_boundKey == _bindKey && _controller.text == bundle.body) {
-      return;
+    final sameNote = _boundKey == _bindKey;
+    if (sameNote && (_dirty || _pending != null)) return;
+    if (sameNote && _controller.text == bundle.body) return;
+    final floor = _savedFloor;
+    if (sameNote && floor != null) {
+      final at = bundle.updatedAt;
+      if (at == null || at.isBefore(floor)) return;
     }
     _boundKey = _bindKey;
     _controller.text = bundle.body;
@@ -84,13 +123,43 @@ class _LocalNotesPanelState extends ConsumerState<LocalNotesPanel> {
 
   void _onTextChanged(String value) {
     _dirty = true;
+    _pending = (type: widget.targetType, id: widget.targetId, body: value);
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 500), () async {
-      await ref
-          .read(localNotesRepositoryProvider)
-          .saveBody(widget.targetType, widget.targetId, value);
-      if (mounted) setState(() => _dirty = false);
+    _debounce = Timer(const Duration(milliseconds: 500), _flush);
+  }
+
+  /// Writes the pending text now: after the debounce delay, before the
+  /// panel switches to another note, and when it closes.
+  Future<void> _flush() {
+    _debounce?.cancel();
+    _debounce = null;
+    final pending = _pending;
+    if (pending == null) return _saveChain;
+    _pending = null;
+    final started = DateTime.now().toUtc();
+    _saveChain = _saveChain.then((_) async {
+      try {
+        await _repo.saveBody(pending.type, pending.id, pending.body);
+      } catch (e) {
+        if (!mounted) return;
+        // Keep the text in the field and try again on the next keystroke.
+        _pending ??= pending;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
+        return;
+      }
+      if (!mounted) return;
+      final sameNote =
+          pending.type == widget.targetType && pending.id == widget.targetId;
+      if (!sameNote) return;
+      _savedFloor = started;
+      // Only clean when nothing newer was typed meanwhile; otherwise the
+      // next database snapshot would replace the newer text (H1).
+      if (_pending == null && _controller.text == pending.body) {
+        setState(() => _dirty = false);
+      }
     });
+    return _saveChain;
   }
 
   Future<void> _deleteImage(String id) async {

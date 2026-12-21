@@ -143,7 +143,7 @@ class TrainingExporter {
     var poses = 0;
     void countImages(BlockWithImages b) {
       for (final i in b.images) {
-        readPoseJson(i.bytes) != null ? poses++ : images++;
+        isPoseImage(i.bytes) ? poses++ : images++;
       }
     }
 
@@ -261,11 +261,29 @@ class TrainingExporter {
     'aiGenerated': s.isAiGenerated,
   };
 
+  /// A drawing saved by the pose editor: a PNG whose pose chunk holds a
+  /// pose object. Anything else counts as an own photo.
+  static bool isPoseImage(List<int> bytes) {
+    final json = readPoseJson(bytes);
+    if (json == null) return false;
+    try {
+      final data = jsonDecode(json);
+      return data is Map && data['v'] is num;
+    } on FormatException {
+      return false;
+    }
+  }
+
   static Map<String, dynamic> _block(
     BlockWithImages b,
     int position, {
     required bool includeImages,
+    required bool includePoses,
   }) {
+    // S1: photos and pose drawings each need their own consent; a pose
+    // marker no longer lets a picture past "include own images".
+    bool exported(List<int> bytes) =>
+        isPoseImage(bytes) ? includePoses : includeImages;
     final isFree = b.block.techniqueOrigin == TechniqueOrigin.none;
     final isPassage = b.isPassage;
     return {
@@ -281,10 +299,10 @@ class TrainingExporter {
       else if (!isFree)
         'technique': techniqueRef(TechniqueSnapshot.fromBlock(b.block)),
       if (b.block.note != null) 'note': b.block.note,
-      if (b.images.any((i) => includeImages || readPoseJson(i.bytes) != null))
+      if (b.images.any((i) => exported(i.bytes)))
         'userImages': [
           for (final img in b.images)
-            if (includeImages || readPoseJson(img.bytes) != null)
+            if (exported(img.bytes))
               {'mimeType': img.mimeType, 'data': base64Encode(img.bytes)},
         ],
     };
@@ -296,6 +314,7 @@ class TrainingExporter {
   static Map<String, dynamic> buildJson(
     TrainingExportPlan plan, {
     required bool includeUserImages,
+    bool includePoses = false,
     bool includeSessions = false,
     String? exportedBy,
     DateTime? now,
@@ -342,12 +361,13 @@ class TrainingExporter {
         'catalogText': 'id-and-attribution-only',
         'archiveScans': 'not-included',
         'userImages': includeUserImages ? 'included-opt-in' : 'not-included',
+        'poses': includePoses ? 'included-opt-in' : 'not-included',
       },
       'contents': {
         'folders': plan.folderCount,
         'blocks': plan.blockCount,
         'userImages': includeUserImages,
-        'poses': plan.poseCount,
+        'poses': includePoses ? plan.poseCount : 0,
         'sessions': includeSessions && plan.sessionCount > 0,
       },
       'folders': [
@@ -361,7 +381,12 @@ class TrainingExporter {
             if (f.notes != null) 'notes': f.notes,
             'blocks': [
               for (final (i, b) in blocks.indexed)
-                _block(b, i, includeImages: includeUserImages),
+                _block(
+                  b,
+                  i,
+                  includeImages: includeUserImages,
+                  includePoses: includePoses,
+                ),
             ],
             if (includeSessions && (plan.sessions[f.id]?.isNotEmpty ?? false))
               'sessions': sessionsOf(f, blocks),
@@ -369,7 +394,12 @@ class TrainingExporter {
       ],
       'blocks': [
         for (final (i, b) in plan.looseBlocks.indexed)
-          _block(b, i, includeImages: includeUserImages),
+          _block(
+            b,
+            i,
+            includeImages: includeUserImages,
+            includePoses: includePoses,
+          ),
       ],
       'techniques': [for (final t in plan.looseTechniques) techniqueRef(t)],
     };

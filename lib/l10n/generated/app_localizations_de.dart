@@ -1498,6 +1498,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String importImagesSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Bilder konnten nicht gelesen werden und wurden übersprungen.',
+      one: '1 Bild konnte nicht gelesen werden und wurde übersprungen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importFileEmpty => 'Die Datei enthält nichts zum Importieren.';
 
   @override
@@ -1556,9 +1568,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Datei enthält keine Bilder – beim Export war „Eigene Bilder mitsenden“ aus.';
 
   @override
-  String exportPosesIncluded(int count) {
-    return 'Posen-Zeichnungen ($count) werden immer mitgesendet.';
+  String exportPoses(int count) {
+    return 'Posen-Zeichnungen mitsenden ($count)';
   }
+
+  @override
+  String get exportPosesHint =>
+      'Zeichnungen aus dem Posen-Editor, keine Fotos. Ausschalten, wenn sie nicht weitergegeben werden sollen.';
 
   @override
   String get topMenuTooltip => 'Mehr: Hilfe, Trinkgeld, Kontakt';
@@ -1573,7 +1589,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tipSheetTitle => 'Entwickler unterstützen';
 
   @override
-  String get tipSheetBody => 'Die App ist und bleibt kostenlos. Wenn sie dir gefällt, kannst du freiwillig ein Trinkgeld geben. Es schaltet keine Funktionen frei.';
+  String get tipSheetBody =>
+      'Die App ist und bleibt kostenlos. Wenn sie dir gefällt, kannst du freiwillig ein Trinkgeld geben. Es schaltet keine Funktionen frei.';
 
   @override
   String get tipSmall => 'Kleines Trinkgeld';
@@ -1588,7 +1605,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tipLoading => 'Angebote werden geladen …';
 
   @override
-  String get tipUnavailable => 'Trinkgeld ist auf diesem Gerät gerade nicht verfügbar. Bitte versuche es später noch einmal.';
+  String get tipUnavailable =>
+      'Trinkgeld ist auf diesem Gerät gerade nicht verfügbar. Bitte versuche es später noch einmal.';
 
   @override
   String get tipThanks => 'Vielen Dank für deine Unterstützung!';
@@ -1689,5 +1707,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get helpSupportTitle => 'Trinkgeld und Kontakt';
 
   @override
-  String get helpSupportBody => 'Im Menü ⋮ oben in der Leiste:\n• Entwickler unterstützen: Du kannst freiwillig ein Trinkgeld geben (über Google Play bzw. den App Store). Es schaltet keine Funktionen frei; alle Funktionen der App bleiben kostenlos. Der Punkt erscheint nur in der Android- und iOS-App.\n• Kontakt & Anregungen öffnet deine Mail-App mit einer Nachricht an Kim Lorenzen; die App-Version ist schon eingetragen. Gibt es keine Mail-App, zeigt die App die Adresse zum Kopieren.';
+  String get helpSupportBody =>
+      'Im Menü ⋮ oben in der Leiste:\n• Entwickler unterstützen: Du kannst freiwillig ein Trinkgeld geben (über Google Play bzw. den App Store). Es schaltet keine Funktionen frei; alle Funktionen der App bleiben kostenlos. Der Punkt erscheint nur in der Android- und iOS-App.\n• Kontakt & Anregungen öffnet deine Mail-App mit einer Nachricht an Kim Lorenzen; die App-Version ist schon eingetragen. Gibt es keine Mail-App, zeigt die App die Adresse zum Kopieren.';
 }

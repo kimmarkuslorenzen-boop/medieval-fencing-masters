@@ -42,12 +42,23 @@ class SupabaseTrainingRemote implements TrainingRemote {
   @override
   String? get userId => _client.auth.currentUser?.id;
 
-  List<Map<String, dynamic>> _rows(Object? raw) =>
-      (raw as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  /// PostgREST caps every response at `max-rows` (1000 on this project).
+  /// A list that is cut off must never be treated as complete: the sync
+  /// would take the missing rows for remote deletes (review finding H3).
+  static const pageSize = 1000;
+
+  /// Stable order for paging. `technique_progress` has no `id` column.
+  static String orderColumn(String table) =>
+      table == 'technique_progress' ? 'technique_id' : 'id';
 
   @override
-  Future<List<Map<String, dynamic>>> selectAll(String table) async =>
-      _rows(await _client.from(table).select());
+  Future<List<Map<String, dynamic>>> selectAll(String table) => fetchAllPages(
+    (from, to) => _client
+        .from(table)
+        .select()
+        .order(orderColumn(table), ascending: true)
+        .range(from, to),
+  );
 
   @override
   Future<List<Map<String, dynamic>>> selectIn(
@@ -63,8 +74,33 @@ class SupabaseTrainingRemote implements TrainingRemote {
         i + 200 > values.length ? values.length : i + 200,
       );
       out.addAll(
-        _rows(await _client.from(table).select().inFilter(column, chunk)),
+        await fetchAllPages(
+          (from, to) => _client
+              .from(table)
+              .select()
+              .inFilter(column, chunk)
+              .order(orderColumn(table), ascending: true)
+              .range(from, to),
+        ),
       );
+    }
+    return out;
+  }
+
+  /// Reads page after page until a short page arrives. Errors propagate,
+  /// so a failed page aborts the sync instead of yielding a partial list.
+  static Future<List<Map<String, dynamic>>> fetchAllPages(
+    Future<Object?> Function(int from, int to) page, {
+    int size = pageSize,
+  }) async {
+    final out = <Map<String, dynamic>>[];
+    for (var from = 0; ; from += size) {
+      final raw = await page(from, from + size - 1);
+      final rows = (raw as List)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      out.addAll(rows);
+      if (rows.length < size) break;
     }
     return out;
   }

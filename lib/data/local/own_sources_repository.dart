@@ -178,6 +178,7 @@ class OwnImportResult {
     this.notesMerged = 0,
     this.notesSkipped = 0,
     this.imagesAdded = 0,
+    this.imagesSkipped = 0,
   });
 
   final int mastersAdded;
@@ -193,6 +194,10 @@ class OwnImportResult {
   final int notesSkipped;
   final int imagesAdded;
 
+  /// Pictures in the file that could not be read (no image data, broken
+  /// base64, unknown format). Reported instead of dropped silently (H2).
+  final int imagesSkipped;
+
   int get added => mastersAdded + chaptersAdded + notesAdded;
   int get merged => mastersMerged + chaptersMerged + notesMerged;
   int get duplicated => mastersDuplicated + chaptersDuplicated;
@@ -204,6 +209,7 @@ class _ImportCounter {
   int mastersSkipped = 0, chaptersAdded = 0, chaptersMerged = 0;
   int chaptersDuplicated = 0, chaptersSkipped = 0, notesAdded = 0;
   int notesMerged = 0, notesSkipped = 0, imagesAdded = 0;
+  int imagesSkipped = 0;
 
   OwnImportResult result() => OwnImportResult(
     mastersAdded: mastersAdded,
@@ -218,6 +224,7 @@ class _ImportCounter {
     notesMerged: notesMerged,
     notesSkipped: notesSkipped,
     imagesAdded: imagesAdded,
+    imagesSkipped: imagesSkipped,
   );
 }
 
@@ -786,11 +793,22 @@ class OwnSourcesRepository {
             : (byId == null ? await _masterByName(name) : null);
         if (same != null) {
           masterIdMap[id] = same.id;
-          if ((same.bio ?? '').trim().isEmpty && bio != null) {
+          final localBio = (same.bio ?? '').trim();
+          String? newBio;
+          if (bio != null && localBio.isEmpty) {
             // Filling an empty field is not overwriting.
+            newBio = bio;
+          } else if (bio != null && !localBio.contains(bio.trim())) {
+            // H2: a different biography used to be dropped. It is appended
+            // below the local one, like note text.
+            newBio =
+                '${same.bio!.trimRight()}\n\n${_importStamp()}\n'
+                '${bio.trim()}';
+          }
+          if (newBio != null) {
             await (db.update(db.userMasters)
                   ..where((t) => t.id.equals(same.id)))
-                .write(UserMastersCompanion(bio: Value(bio)));
+                .write(UserMastersCompanion(bio: Value(newBio)));
             touchedMasters.add(same.id);
             r.mastersMerged++;
           } else {
@@ -855,7 +873,7 @@ class OwnSourcesRepository {
         );
         final byId = await getChapter(id);
         UserChapter? same;
-        if (byId != null && _sameChapter(byId, draft)) {
+        if (byId != null && _mergeable(byId, draft)) {
           same = byId;
         } else if (byId == null) {
           same = await _chapterTwin(draft);
@@ -865,8 +883,13 @@ class OwnSourcesRepository {
             : const [];
         if (same != null) {
           chapterIdMap[id] = same.id;
-          final added = await _addChapterImages(same.id, images, updatedAt);
-          if (added > 0) {
+          // H2: texts that are empty here are filled from the file. Texts
+          // that differ on both sides never meet here (_mergeable): such a
+          // chapter is imported as its own row instead of being dropped.
+          final filled = await _fillEmptyTexts(same, draft);
+          final added = await _addChapterImages(same.id, images, updatedAt, r);
+          if (filled) touchedChapters.add(same.id);
+          if (added > 0 || filled) {
             r.chaptersMerged++;
             r.imagesAdded += added;
             touchedChapters.add(same.id);
@@ -880,7 +903,7 @@ class OwnSourcesRepository {
         chapterIdMap[id] = newId;
         inserted[newId] = raw['parentId'] as String?;
         touchedChapters.add(newId);
-        r.imagesAdded += await _addChapterImages(newId, images, updatedAt);
+        r.imagesAdded += await _addChapterImages(newId, images, updatedAt, r);
         if (byId == null) {
           r.chaptersAdded++;
         } else {
@@ -953,6 +976,7 @@ class OwnSourcesRepository {
           targetId,
           images,
           updatedAt,
+          r,
         );
         if (addedImages > 0) {
           r.imagesAdded += addedImages;
@@ -1004,17 +1028,60 @@ class OwnSourcesRepository {
               .get())
           .length;
 
-  static List<(Uint8List bytes, Map img)> _decodeImages(List images) {
-    final out = <(Uint8List, Map)>[];
+  /// Readable pictures from a file, with the MIME type taken from the
+  /// bytes (not the file's label). Everything else is counted in
+  /// [r.imagesSkipped] (H2).
+  static List<(Uint8List bytes, String mimeType, Map img)> _decodeImages(
+    List images,
+    _ImportCounter r,
+  ) {
+    final out = <(Uint8List, String, Map)>[];
     for (final img in images) {
-      if (img is! Map || img['data'] is! String) continue;
-      try {
-        out.add((base64Decode(img['data'] as String), img));
-      } on FormatException {
+      if (img is! Map || img['data'] is! String) {
+        r.imagesSkipped++;
         continue;
       }
+      final Uint8List bytes;
+      try {
+        bytes = base64Decode(img['data'] as String);
+      } on FormatException {
+        r.imagesSkipped++;
+        continue;
+      }
+      final mime = sniffImageMime(bytes);
+      if (mime == null) {
+        r.imagesSkipped++;
+        continue;
+      }
+      out.add((bytes, mime, img));
     }
     return out;
+  }
+
+  /// MIME type of common picture formats by their first bytes, or null
+  /// when the bytes are not a picture the app can show.
+  static String? sniffImageMime(Uint8List b) {
+    bool at(int offset, List<int> sig) {
+      if (b.length < offset + sig.length) return false;
+      for (var i = 0; i < sig.length; i++) {
+        if (b[offset + i] != sig[i]) return false;
+      }
+      return true;
+    }
+
+    if (at(0, const [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+    if (at(0, const [0x89, 0x50, 0x4E, 0x47])) return 'image/png';
+    if (at(0, 'GIF8'.codeUnits)) return 'image/gif';
+    if (at(0, 'RIFF'.codeUnits) && at(8, 'WEBP'.codeUnits)) {
+      return 'image/webp';
+    }
+    if (at(0, 'BM'.codeUnits)) return 'image/bmp';
+    if (at(4, 'ftyp'.codeUnits)) {
+      for (final brand in const ['heic', 'heix', 'heif', 'mif1', 'msf1']) {
+        if (at(8, brand.codeUnits)) return 'image/heic';
+      }
+    }
+    return null;
   }
 
   static bool _sameBytes(Uint8List a, Uint8List b) {
@@ -1031,6 +1098,7 @@ class OwnSourcesRepository {
     String chapterId,
     List images,
     DateTime fallbackDate,
+    _ImportCounter r,
   ) async {
     if (images.isEmpty) return 0;
     final existing = await imagesFor(chapterId);
@@ -1038,7 +1106,7 @@ class OwnSourcesRepository {
         ? 0
         : existing.map((e) => e.sortOrder).reduce((a, b) => a > b ? a : b) + 1;
     var added = 0;
-    for (final (bytes, img) in _decodeImages(images)) {
+    for (final (bytes, mime, img) in _decodeImages(images, r)) {
       if (existing.any((e) => _sameBytes(e.bytes, bytes))) continue;
       final wanted = img['id'] as String?;
       final taken =
@@ -1054,7 +1122,7 @@ class OwnSourcesRepository {
               id: taken ? _uuid.v4() : wanted,
               chapterId: chapterId,
               bytes: bytes,
-              mimeType: (img['mimeType'] as String?) ?? 'image/jpeg',
+              mimeType: mime,
               sortOrder: order++,
               createdAt: _parseDate(img['createdAt']) ?? fallbackDate,
             ),
@@ -1069,6 +1137,7 @@ class OwnSourcesRepository {
     String targetId,
     List images,
     DateTime fallbackDate,
+    _ImportCounter r,
   ) async {
     if (images.isEmpty) return 0;
     final existing =
@@ -1080,7 +1149,7 @@ class OwnSourcesRepository {
         ? 0
         : existing.map((e) => e.sortOrder).reduce((a, b) => a > b ? a : b) + 1;
     var added = 0;
-    for (final (bytes, img) in _decodeImages(images)) {
+    for (final (bytes, mime, img) in _decodeImages(images, r)) {
       if (existing.any((e) => _sameBytes(e.bytes, bytes))) continue;
       final wanted = img['id'] as String?;
       final taken =
@@ -1097,7 +1166,7 @@ class OwnSourcesRepository {
               targetType: type,
               targetId: targetId,
               bytes: bytes,
-              mimeType: Value((img['mimeType'] as String?) ?? 'image/jpeg'),
+              mimeType: Value(mime),
               sortOrder: Value(order++),
               createdAt: _parseDate(img['createdAt']) ?? fallbackDate,
             ),
@@ -1112,13 +1181,6 @@ class OwnSourcesRepository {
 
   static String _norm(String? v) => (v ?? '').trim();
 
-  static bool _sameChapter(UserChapter a, UserChapter b) =>
-      a.masterId == b.masterId &&
-      _sameName(a.title, b.title) &&
-      _norm(a.originalText) == _norm(b.originalText) &&
-      _norm(a.transcription) == _norm(b.transcription) &&
-      _norm(a.translation) == _norm(b.translation);
-
   Future<UserMaster?> _masterByName(String name) async {
     final all = await listMasters();
     for (final m in all) {
@@ -1127,13 +1189,57 @@ class OwnSourcesRepository {
     return null;
   }
 
+  /// True when [incoming] is the same chapter as [local] apart from texts
+  /// that one side leaves empty: same master and title, and every text is
+  /// equal or empty on one side. A text that differs on both sides makes
+  /// it a different chapter (H2: the file's version is kept as its own row
+  /// instead of being dropped).
+  static bool _mergeable(UserChapter local, UserChapter incoming) {
+    bool fits(String? a, String? b) =>
+        _norm(a).isEmpty || _norm(b).isEmpty || _norm(a) == _norm(b);
+    return local.masterId == incoming.masterId &&
+        _sameName(local.title, incoming.title) &&
+        fits(local.originalText, incoming.originalText) &&
+        fits(local.transcription, incoming.transcription) &&
+        fits(local.translation, incoming.translation);
+  }
+
+  /// Copies texts that are empty in [local] from [incoming]. Never replaces
+  /// a text. Returns whether anything was written.
+  Future<bool> _fillEmptyTexts(UserChapter local, UserChapter incoming) async {
+    String? fill(String? mine, String? theirs) =>
+        _norm(mine).isEmpty && _norm(theirs).isNotEmpty ? theirs : null;
+    final original = fill(local.originalText, incoming.originalText);
+    final transcription = fill(local.transcription, incoming.transcription);
+    final translation = fill(local.translation, incoming.translation);
+    if (original == null && transcription == null && translation == null) {
+      return false;
+    }
+    await (db.update(
+      db.userChapters,
+    )..where((t) => t.id.equals(local.id))).write(
+      UserChaptersCompanion(
+        originalText: original == null ? const Value.absent() : Value(original),
+        transcription: transcription == null
+            ? const Value.absent()
+            : Value(transcription),
+        translation: translation == null
+            ? const Value.absent()
+            : Value(translation),
+        updatedAt: Value(_clock()),
+      ),
+    );
+    return true;
+  }
+
   /// The same chapter created elsewhere (other id): same master, title and
-  /// transcription.
+  /// transcription, and no text that differs on both sides.
   Future<UserChapter?> _chapterTwin(UserChapter c) async {
     final rows = await listChapters(masterId: c.masterId);
     for (final r in rows) {
       if (_sameName(r.title, c.title) &&
-          _norm(r.transcription) == _norm(c.transcription)) {
+          _norm(r.transcription) == _norm(c.transcription) &&
+          _mergeable(r, c)) {
         return r;
       }
     }

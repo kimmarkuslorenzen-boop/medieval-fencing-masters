@@ -700,6 +700,14 @@
       }
     }
   },
+  "importImagesSkipped": "{count, plural, =1{1 Bild konnte nicht gelesen werden und wurde übersprungen.} other{{count} Bilder konnten nicht gelesen werden und wurden übersprungen.}}",
+  "@importImagesSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importFileEmpty": "Die Datei enthält nichts zum Importieren.",
   "exportSessions": "Trainingsverlauf mitgeben ({count} Sessions)",
   "@exportSessions": {
@@ -743,8 +751,9 @@
   "ownImagesLabel": "Eigene Bilder (nur auf diesem Gerät, nicht im öffentlichen Katalog)",
   "poseEdit": "Pose bearbeiten",
   "importNoImagesInFile": "Die Datei enthält keine Bilder – beim Export war „Eigene Bilder mitsenden“ aus.",
-  "exportPosesIncluded": "Posen-Zeichnungen ({count}) werden immer mitgesendet.",
-  "@exportPosesIncluded": {
+  "exportPoses": "Posen-Zeichnungen mitsenden ({count})",
+  "exportPosesHint": "Zeichnungen aus dem Posen-Editor, keine Fotos. Ausschalten, wenn sie nicht weitergegeben werden sollen.",
+  "@exportPoses": {
     "placeholders": {
       "count": {
         "type": "int"

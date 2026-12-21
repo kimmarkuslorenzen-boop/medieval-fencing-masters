@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/auth/auth_service.dart';
 import 'package:hema_app/config/app_config.dart';
+import 'package:hema_app/config/features.dart';
 import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/data/repositories/content_repository.dart';
@@ -359,7 +360,13 @@ class TrainingSyncController extends Notifier<AsyncValue<TrainingSyncReport?>> {
   /// overlapping runs used to see a half-uploaded picture and delete it
   /// locally. A request that arrives while a run is active queues exactly
   /// one more run after it.
+  ///
+  /// While the account UI is hidden (kShowAccount == false) there is no way
+  /// to see, switch or sign out of an account, so nothing is synced: a
+  /// session left on the device must not upload or merge local training
+  /// data unnoticed (review finding C1/S2).
   Future<void> sync() {
+    if (!kShowAccount) return Future.value();
     final user = ref.read(currentUserProvider);
     final service = ref.read(trainingSyncServiceProvider);
     if (user == null || service == null) return Future.value();

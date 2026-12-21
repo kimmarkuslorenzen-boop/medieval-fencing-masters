@@ -1,3 +1,21 @@
+/// True when the local copy may be replaced or removed by the sync: it is
+/// still exactly the row the merge decision was based on ([snapshot]), or
+/// both are absent. Drift rows compare every column, so an edit made while
+/// the sync talked to the server is noticed even within the same second
+/// (timestamps are stored in whole seconds). Review finding H4.
+bool mayOverwrite(Object? current, Object? snapshot) => current == snapshot;
+
+/// Timestamp for a row that changed while it was being uploaded: now, but
+/// at least one second after [server] (local timestamps have whole-second
+/// resolution). The next run then uploads the newer local state instead of
+/// downloading the older server copy (H4).
+DateTime laterThan(DateTime? server) {
+  final now = DateTime.now().toUtc();
+  if (server == null) return now;
+  final min = server.toUtc().add(const Duration(seconds: 1));
+  return now.isAfter(min) ? now : min;
+}
+
 /// Last-write-wins decision for a single record, compared by [updatedAt].
 enum MergeAction { upload, download, skip, deleteRemote, deleteLocal }
 

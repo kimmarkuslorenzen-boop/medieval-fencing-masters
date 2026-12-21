@@ -981,6 +981,14 @@
       }
     }
   },
+  "importImagesSkipped": "{count, plural, =1{1 picture could not be read and was skipped.} other{{count} pictures could not be read and were skipped.}}",
+  "@importImagesSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importFileEmpty": "The file contains nothing to import.",
   "exportSessions": "Include training history ({count} sessions)",
   "@exportSessions": {
@@ -1024,8 +1032,9 @@
   "ownImagesLabel": "Own images (only on this device, not in the public catalog)",
   "poseEdit": "Edit pose",
   "importNoImagesInFile": "The file contains no pictures – “Include own images” was off when it was exported.",
-  "exportPosesIncluded": "Pose drawings ({count}) are always included.",
-  "@exportPosesIncluded": {
+  "exportPoses": "Include pose drawings ({count})",
+  "exportPosesHint": "Drawings from the pose editor, not photos. Switch off if they should not be shared.",
+  "@exportPoses": {
     "placeholders": {
       "count": {
         "type": "int"

@@ -272,7 +272,10 @@ Future<void> importOwnSourcesText(
       SnackBar(
         key: const Key('own-import-done'),
         content: Text(
-          l10n.importDoneMerge(r.added, r.merged, r.duplicated, r.skipped),
+          [
+            l10n.importDoneMerge(r.added, r.merged, r.duplicated, r.skipped),
+            if (r.imagesSkipped > 0) l10n.importImagesSkipped(r.imagesSkipped),
+          ].join('\n'),
         ),
       ),
     );
