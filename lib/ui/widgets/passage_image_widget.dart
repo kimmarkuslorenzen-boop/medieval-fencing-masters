@@ -36,6 +36,7 @@ class PassageImageCard extends StatelessWidget {
                   child: _NetworkPlate(
                     url: image.publicUrl,
                     fit: BoxFit.contain,
+                    decodeWidth: _fullscreenDecodeWidth,
                   ),
                 ),
               ),
@@ -213,11 +214,24 @@ class WiktenauerSourceBlock extends StatelessWidget {
   }
 }
 
+/// Archive scans can be several thousand pixels wide. Decoded at full size
+/// they exhaust the GPU/image memory on iPhones and the page then stays
+/// blank (worse after a rotation, which rebuilds the image). The inline plate
+/// is therefore decoded at a screen-sized width, the zoom viewer a little
+/// larger; the aspect ratio is kept.
+const int _inlineDecodeWidth = 2000;
+const int _fullscreenDecodeWidth = 3000;
+
 class _NetworkPlate extends StatelessWidget {
-  const _NetworkPlate({required this.url, this.fit = BoxFit.fitWidth});
+  const _NetworkPlate({
+    required this.url,
+    this.fit = BoxFit.fitWidth,
+    this.decodeWidth = _inlineDecodeWidth,
+  });
 
   final String url;
   final BoxFit fit;
+  final int decodeWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -226,6 +240,7 @@ class _NetworkPlate extends StatelessWidget {
       url,
       fit: fit,
       width: double.infinity,
+      cacheWidth: decodeWidth,
       filterQuality: FilterQuality.medium,
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
