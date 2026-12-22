@@ -7,40 +7,102 @@ import 'package:url_launcher/url_launcher.dart';
 /// Lazily loads a reduced archive scan (the browser or engine may cache it)
 /// and opens a pinch-to-zoom viewer on tap. Text remains available offline
 /// even if the image cannot be fetched.
-class PassageImageCard extends StatelessWidget {
+class PassageImageCard extends StatefulWidget {
   const PassageImageCard({super.key, required this.image});
 
   final PassageImageView image;
+
+  @override
+  State<PassageImageCard> createState() => _PassageImageCardState();
+}
+
+String _rotateTooltip(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'en'
+    ? 'Rotate 90°'
+    : '90° drehen';
+
+class _PassageImageCardState extends State<PassageImageCard> {
+  /// Quarter turns clockwise, shared by the card and the zoom viewer.
+  int _turns = 0;
+
+  PassageImageView get image => widget.image;
+
+  void _rotate() => setState(() => _turns = (_turns + 1) % 4);
 
   void _openFullscreen(BuildContext context) {
     showDialog<void>(
       context: context,
       builder: (ctx) {
         final l10n = AppLocalizations.of(ctx);
-        return Dialog(
-          insetPadding: const EdgeInsets.all(12),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  tooltip: l10n.closeAction,
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  icon: const Icon(Icons.close),
-                ),
-              ),
-              Expanded(
-                child: InteractiveViewer(
-                  minScale: 1,
-                  maxScale: 6,
-                  child: _NetworkPlate(
-                    url: image.publicUrl,
-                    fit: BoxFit.contain,
-                    decodeWidth: _fullscreenDecodeWidth,
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) => Dialog(
+            insetPadding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: const Key('image-rotate-fullscreen'),
+                        tooltip: _rotateTooltip(ctx),
+                        onPressed: () {
+                          _rotate();
+                          setDialogState(() {});
+                        },
+                        icon: const Icon(Icons.rotate_right),
+                      ),
+                      IconButton(
+                        tooltip: l10n.closeAction,
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 6,
+                    child: RotatedBox(
+                      quarterTurns: _turns,
+                      child: _NetworkPlate(
+                        url: image.publicUrl,
+                        fit: BoxFit.contain,
+                        decodeWidth: _fullscreenDecodeWidth,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// The plate turned by [_turns] quarter turns. A sideways page is shown in
+  /// a square box of the card's width, so its height is bounded in the list.
+  Widget _plate() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final turns = _turns % 4;
+        if (turns == 0) return _NetworkPlate(url: image.publicUrl);
+        if (turns.isEven) {
+          return RotatedBox(
+            quarterTurns: turns,
+            child: _NetworkPlate(url: image.publicUrl),
+          );
+        }
+        final side = constraints.maxWidth;
+        return SizedBox(
+          width: side,
+          height: side,
+          child: RotatedBox(
+            quarterTurns: turns,
+            child: _NetworkPlate(url: image.publicUrl, fit: BoxFit.contain),
           ),
         );
       },
@@ -106,7 +168,21 @@ class PassageImageCard extends StatelessWidget {
             child: Semantics(
               button: true,
               label: l10n.imageOpenFullscreen,
-              child: _NetworkPlate(url: image.publicUrl),
+              child: Stack(
+                children: [
+                  _plate(),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton.filledTonal(
+                      key: const Key('image-rotate'),
+                      tooltip: _rotateTooltip(context),
+                      onPressed: _rotate,
+                      icon: const Icon(Icons.rotate_right),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Padding(
