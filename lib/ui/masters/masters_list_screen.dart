@@ -63,15 +63,17 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
             icon: const Icon(Icons.add),
             onPressed: () => context.push('/own/chapters/new'),
           ),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
           const SearchButton(),
-          const SyncActionButton(),
-          IconButton(
-            key: const Key('import-export-button'),
-            tooltip: l10n.importExportTitle,
-            icon: const Icon(Icons.import_export),
-            onPressed: () => showImportExportSheet(context),
+          ScreenMenuButton(
+            withSync: true,
+            extra: [
+              AppMenuAction(
+                key: const Key('import-export-button'),
+                icon: Icons.import_export,
+                label: l10n.importExportTitle,
+                onTap: () => showImportExportSheet(context),
+              ),
+            ],
           ),
         ],
       ),

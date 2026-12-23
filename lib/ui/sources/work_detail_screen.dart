@@ -40,8 +40,7 @@ class WorkDetailScreen extends ConsumerWidget {
             workId: workId,
             workTitle: detail.asData?.value?.work.title ?? '',
           ),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
+          const ScreenMenuButton(),
         ],
       ),
       body: detail.when(

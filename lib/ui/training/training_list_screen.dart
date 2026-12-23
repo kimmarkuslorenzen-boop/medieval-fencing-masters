@@ -132,27 +132,30 @@ class _TrainingListScreenState extends ConsumerState<TrainingListScreen> {
       appBar: AppBar(
         title: Text(l10n.foldersTitle),
         actions: [
-          IconButton(
-            key: const Key('training-import'),
-            tooltip: l10n.trainingImport,
-            icon: const Icon(Icons.file_download_outlined),
-            onPressed: () => pickAndImportFile(context, ref),
-          ),
-          IconButton(
-            key: const Key('training-select'),
-            tooltip: l10n.selectMode,
-            isSelected: selection.active,
-            icon: const Icon(Icons.checklist_outlined),
-            onPressed: () {
-              final c = ref.read(exportSelectionProvider.notifier);
-              selection.active ? c.clear() : c.start();
-            },
-          ),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
           const SearchButton(),
           const AccountButton(),
           const AboutButton(),
+          ScreenMenuButton(
+            extra: [
+              AppMenuAction(
+                key: const Key('training-import'),
+                icon: Icons.file_download_outlined,
+                label: l10n.trainingImport,
+                onTap: () => pickAndImportFile(context, ref),
+              ),
+              AppMenuAction(
+                key: const Key('training-select'),
+                icon: selection.active
+                    ? Icons.check_box_outlined
+                    : Icons.checklist_outlined,
+                label: l10n.selectMode,
+                onTap: () {
+                  final c = ref.read(exportSelectionProvider.notifier);
+                  selection.active ? c.clear() : c.start();
+                },
+              ),
+            ],
+          ),
         ],
       ),
       bottomNavigationBar: const ExportSelectionBar(),

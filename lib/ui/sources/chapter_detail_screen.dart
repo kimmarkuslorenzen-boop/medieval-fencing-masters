@@ -57,8 +57,7 @@ class ChapterDetailScreen extends ConsumerWidget {
               chapterId: chapterId,
               chapterTitle: detail.asData!.value!.chapter.title,
             ),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
+          const ScreenMenuButton(),
         ],
       ),
       body: detail.when(

@@ -41,8 +41,7 @@ class MasterDetailScreen extends ConsumerWidget {
             masterName: master.asData?.value?.name ?? '',
           ),
           FavoriteStar(targetType: FavoriteTargets.master, targetId: masterId),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
+          const ScreenMenuButton(),
         ],
       ),
       body: master.when(

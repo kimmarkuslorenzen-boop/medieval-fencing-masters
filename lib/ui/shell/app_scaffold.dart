@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hema_app/config/features.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
+import 'package:hema_app/ui/shell/app_menu.dart';
 import 'package:hema_app/ui/training/incoming_file_listener.dart';
 
 class AppScaffold extends ConsumerWidget {
@@ -162,6 +163,51 @@ class SearchButton extends StatelessWidget {
       tooltip: l10n.searchTitle,
       icon: const Icon(Icons.search),
       onPressed: () => context.push('/search'),
+    );
+  }
+}
+
+/// The "⋮" menu of a page: [extra] entries first, then Synchronisieren (if
+/// [withSync]), the language switch, and the common Hilfe/Trinkgeld/Kontakt.
+/// Replaces the separate DE|EN and sync buttons in the top bar.
+class ScreenMenuButton extends ConsumerWidget {
+  const ScreenMenuButton({
+    super.key,
+    this.extra = const [],
+    this.withSync = false,
+  });
+
+  final List<AppMenuAction> extra;
+  final bool withSync;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final current =
+        ref.watch(localeOverrideProvider) ??
+        Localizations.localeOf(context).languageCode;
+    final isDe = current != 'en';
+    final syncing = withSync && ref.watch(syncControllerProvider).isLoading;
+    return AppMenuButton(
+      actions: [
+        ...extra,
+        if (withSync)
+          AppMenuAction(
+            key: const Key('menu-sync'),
+            icon: Icons.sync,
+            label: l10n.syncNow,
+            enabled: !syncing,
+            onTap: () =>
+                ref.read(syncControllerProvider.notifier).sync(force: true),
+          ),
+        AppMenuAction(
+          key: const Key('locale-toggle'),
+          icon: Icons.translate,
+          label: isDe ? 'Switch to English' : 'Auf Deutsch wechseln',
+          onTap: () =>
+              ref.read(localeOverrideProvider.notifier).setLang(isDe ? 'en' : 'de'),
+        ),
+      ],
     );
   }
 }

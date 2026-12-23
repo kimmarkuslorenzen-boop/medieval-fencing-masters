@@ -70,8 +70,7 @@ class OwnChapterDetailScreen extends ConsumerWidget {
               chapterId: chapterId,
               chapterTitle: bundle.asData!.value!.chapter.title,
             ),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
+          const ScreenMenuButton(),
           IconButton(
             key: const Key('own-chapter-edit'),
             tooltip: l10n.editAction,

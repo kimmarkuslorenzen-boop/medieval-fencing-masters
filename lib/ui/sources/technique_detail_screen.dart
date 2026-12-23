@@ -47,8 +47,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
             targetType: FavoriteTargets.technique,
             targetId: techniqueId,
           ),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
+          const ScreenMenuButton(),
         ],
       ),
       body: detail.when(

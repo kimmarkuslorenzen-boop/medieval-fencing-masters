@@ -34,20 +34,23 @@ class TechniquesListScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.tabTechnics),
         actions: [
-          IconButton(
-            key: const Key('techniques-select'),
-            tooltip: l10n.selectMode,
-            isSelected: selection.active,
-            icon: const Icon(Icons.checklist_outlined),
-            onPressed: () {
-              final c = ref.read(exportSelectionProvider.notifier);
-              selection.active ? c.clear() : c.start();
-            },
-          ),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
           const SearchButton(),
-          if (isRootTab) const SyncActionButton(),
+          ScreenMenuButton(
+            withSync: isRootTab,
+            extra: [
+              AppMenuAction(
+                key: const Key('techniques-select'),
+                icon: selection.active
+                    ? Icons.check_box_outlined
+                    : Icons.checklist_outlined,
+                label: l10n.selectMode,
+                onTap: () {
+                  final c = ref.read(exportSelectionProvider.notifier);
+                  selection.active ? c.clear() : c.start();
+                },
+              ),
+            ],
+          ),
         ],
       ),
       body: Column(

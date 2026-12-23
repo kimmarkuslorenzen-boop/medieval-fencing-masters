@@ -35,8 +35,7 @@ class WorkPassagesScreen extends ConsumerWidget {
             workTitle: work?.work.title ?? '',
             loosePassagesOnly: true,
           ),
-          const LocaleToggleButton(),
-          const AppMenuButton(),
+          const ScreenMenuButton(),
         ],
       ),
       body: passages.when(

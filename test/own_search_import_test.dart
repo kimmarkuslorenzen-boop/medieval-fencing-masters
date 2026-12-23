@@ -244,9 +244,13 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
+    // Import/Export lives in the "⋮" menu.
+    await tester.tap(find.byKey(const Key('app-menu')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     final button = find.byKey(const Key('import-export-button'));
     expect(button, findsOneWidget);
-    expect(find.byTooltip('Importieren / Exportieren'), findsOneWidget);
     await tester.tap(button);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));

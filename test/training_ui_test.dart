@@ -135,7 +135,12 @@ void main() {
   ) async {
     await pumpApp(tester, '/training');
     expect(find.textContaining('Noch keine Trainingsordner'), findsOneWidget);
+    // Import lives in the "⋮" menu.
+    await tester.tap(find.byKey(const Key('app-menu')));
+    await settle(tester);
     expect(find.byKey(const Key('training-import')), findsOneWidget);
+    await tester.tapAt(const Offset(2, 2)); // close the menu
+    await settle(tester);
     await tester.tap(find.byKey(const Key('folder-new')));
     await settle(tester);
     await tester.enterText(

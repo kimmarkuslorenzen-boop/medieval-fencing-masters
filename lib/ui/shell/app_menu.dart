@@ -23,21 +23,47 @@ Uri contactUri(AppLocalizations l10n) {
 
 enum _MenuAction { help, tip, contact }
 
+/// An entry a page adds at the top of the "⋮" menu (language switch, sync,
+/// selection, import/export ...), so the bar itself only keeps the few
+/// icons that are needed all the time.
+class AppMenuAction {
+  const AppMenuAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.key,
+    this.enabled = true,
+  });
+
+  final Key? key;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool enabled;
+}
+
 /// "Mehr" (⋮) in the top bars: Hilfe, Entwickler unterstützen (Trinkgeld, nur
 /// Android/iOS), Kontakt & Anregungen.
 /// One compact button, so the bar stays usable on phones.
 class AppMenuButton extends StatelessWidget {
-  const AppMenuButton({super.key});
+  const AppMenuButton({super.key, this.actions = const []});
+
+  /// Page specific entries, shown above Hilfe/Trinkgeld/Kontakt.
+  final List<AppMenuAction> actions;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PopupMenuButton<_MenuAction>(
+    return PopupMenuButton<Object>(
       key: const Key('app-menu'),
       tooltip: l10n.topMenuTooltip,
       icon: const Icon(Icons.more_vert),
       onSelected: (action) {
-        switch (action) {
+        if (action is AppMenuAction) {
+          action.onTap();
+          return;
+        }
+        switch (action as _MenuAction) {
           case _MenuAction.help:
             Navigator.of(
               context,
@@ -50,6 +76,19 @@ class AppMenuButton extends StatelessWidget {
         }
       },
       itemBuilder: (context) => [
+        for (final a in actions)
+          PopupMenuItem<Object>(
+            key: a.key,
+            value: a,
+            enabled: a.enabled,
+            child: ListTile(
+              leading: Icon(a.icon),
+              title: Text(a.label),
+              enabled: a.enabled,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        if (actions.isNotEmpty) const PopupMenuDivider(),
         PopupMenuItem(
           key: const Key('menu-help'),
           value: _MenuAction.help,
