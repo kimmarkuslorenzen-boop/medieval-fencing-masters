@@ -89,50 +89,20 @@ class MasterDetailScreen extends ConsumerWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final detail in items) ...[
-                        Text(
-                          detail.work.title,
-                          style: Theme.of(context).textTheme.titleMedium,
+                      for (final detail in items)
+                        _WorkSection(
+                          detail: detail,
+                          focusChapterId: focusChapterId,
+                          // One book: open as before. Several books (e.g.
+                          // Talhoffer): closed, unless one holds the chapter
+                          // the user came for.
+                          initiallyExpanded:
+                              items.length == 1 ||
+                              chapterPathTo(
+                                detail.chapters,
+                                focusChapterId,
+                              ).isNotEmpty,
                         ),
-                        if (detail.work.dating != null ||
-                            detail.work.shelfmark != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2, bottom: 8),
-                            child: Text(
-                              [
-                                if (detail.work.dating != null)
-                                  detail.work.dating!,
-                                if (detail.work.shelfmark != null)
-                                  detail.work.shelfmark!,
-                              ].join(' · '),
-                            ),
-                          )
-                        else
-                          const SizedBox(height: 8),
-                        Text(
-                          l10n.chaptersSection,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        if (detail.chapters.isEmpty &&
-                            detail.unchapteredCount == 0)
-                          Text(l10n.emptyChapters),
-                        if (detail.unchapteredCount > 0)
-                          UnchapteredPassagesTile(
-                            workId: detail.work.id,
-                            count: detail.unchapteredCount,
-                          ),
-                        for (final chapter in detail.chapters)
-                          ChapterTreeTile(
-                            workId: detail.work.id,
-                            chapter: chapter,
-                            expandedIds: chapterPathTo(
-                              detail.chapters,
-                              focusChapterId,
-                            ),
-                          ),
-                        const SizedBox(height: 16),
-                      ],
                     ],
                   );
                 },
@@ -141,6 +111,61 @@ class MasterDetailScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// One book of a master as a collapsible block (like the chapter tree), so a
+/// master with many books stays easy to scan.
+class _WorkSection extends StatelessWidget {
+  const _WorkSection({
+    required this.detail,
+    required this.focusChapterId,
+    required this.initiallyExpanded,
+  });
+
+  final WorkDetail detail;
+  final String? focusChapterId;
+  final bool initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final subtitle = [
+      if (detail.work.dating != null) detail.work.dating!,
+      if (detail.work.shelfmark != null) detail.work.shelfmark!,
+    ].join(' · ');
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Theme(
+        data: theme.copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: PageStorageKey('master-work-${detail.work.id}'),
+          initiallyExpanded: initiallyExpanded,
+          title: Text(detail.work.title, style: theme.textTheme.titleMedium),
+          subtitle: subtitle.isEmpty ? null : Text(subtitle),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          children: [
+            Text(l10n.chaptersSection, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            if (detail.chapters.isEmpty && detail.unchapteredCount == 0)
+              Text(l10n.emptyChapters),
+            if (detail.unchapteredCount > 0)
+              UnchapteredPassagesTile(
+                workId: detail.work.id,
+                count: detail.unchapteredCount,
+              ),
+            for (final chapter in detail.chapters)
+              ChapterTreeTile(
+                workId: detail.work.id,
+                chapter: chapter,
+                expandedIds: chapterPathTo(detail.chapters, focusChapterId),
+              ),
+          ],
+        ),
       ),
     );
   }
