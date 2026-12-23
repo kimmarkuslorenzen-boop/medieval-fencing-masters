@@ -204,7 +204,7 @@ class ContentSyncService {
     required HemaDatabase database,
     required SupabaseClient client,
     this.mapper = const ContentMapper(),
-    this.pageSize = 200,
+    this.pageSize = 500,
     this.parallelTables = 6,
   }) : _db = database,
        _client = client;
