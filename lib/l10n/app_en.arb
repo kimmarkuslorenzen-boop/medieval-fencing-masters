@@ -379,6 +379,22 @@
   "favoriteAdd": "Mark as favourite",
   "favoriteRemove": "Remove favourite",
   "favoritesSection": "Favourites",
+  "techniqueGroupHits": "{count, plural, =1{1 match} other{{count} matches}}",
+  "@techniqueGroupHits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folioShort": "fol. {folio}",
+  "@folioShort": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
   "importExportTitle": "Import / export",
   "importAction": "Import (JSON)",
   "importActionHint": "Load own masters, chapters and notes from a file. Duplicates are detected and skipped.",

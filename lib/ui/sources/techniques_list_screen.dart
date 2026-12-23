@@ -6,6 +6,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/category_labels.dart';
+import 'package:hema_app/ui/sources/technique_grouping.dart';
 import 'package:hema_app/theme/text_kinds.dart';
 import 'package:hema_app/ui/widgets/catalog_loading.dart';
 import 'package:hema_app/data/local/favorites_repository.dart';
@@ -58,7 +59,8 @@ class TechniquesListScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: TextField(
-              onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.searchHint,
@@ -190,62 +192,18 @@ class TechniquesListScreen extends ConsumerWidget {
                           : null,
                     ),
                   );
-                  for (final t in bucket) {
+                  // Entries with the same original name (e.g. Meyer's three
+                  // "Eisenport") are combined into one expandable entry.
+                  for (final group in groupTechniquesByName(bucket)) {
                     children.add(
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: Card(
-                          child: ListTile(
-                            title: Text(t.originalName),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  [
-                                    t.modernName,
-                                    if (t.weaponName != null) t.weaponName!,
-                                    if (t.masterName != null) t.masterName!,
-                                  ].join(' · '),
-                                  style: TextKinds.style(
-                                    context,
-                                    TextKinds.forTranslation(
-                                      isAiGenerated: t.isAiGenerated,
-                                      reviewStatus: t.reviewStatus,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            isThreeLine: true,
-                            leading: selection.active
-                                ? Checkbox(
-                                    key: Key('technique-check-${t.id}'),
-                                    value: selection.selection.techniqueIds
-                                        .contains(t.id),
-                                    onChanged: (_) => ref
-                                        .read(exportSelectionProvider.notifier)
-                                        .toggle(techniqueId: t.id),
-                                  )
-                                : null,
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AddToFolderButton(techniqueId: t.id),
-                                FavoriteStar(
-                                  targetType: FavoriteTargets.technique,
-                                  targetId: t.id,
-                                ),
-                              ],
-                            ),
-                            onTap: selection.active
-                                ? () => ref
-                                      .read(exportSelectionProvider.notifier)
-                                      .toggle(techniqueId: t.id)
-                                : () => context.push(
-                                    '/sources/techniques/${t.id}',
-                                  ),
-                          ),
-                        ),
+                        child: group.length == 1
+                            ? _TechniqueCard(technique: group.single)
+                            : _TechniqueGroupCard(
+                                techniques: group,
+                                inFavorites: identical(bucket, favorites),
+                              ),
                       ),
                     );
                   }
@@ -259,6 +217,149 @@ class TechniquesListScreen extends ConsumerWidget {
               },
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Checkbox in selection mode, folder button and star – the same for a
+/// single card and for each line inside a combined entry.
+Widget? _selectionCheckbox(
+  WidgetRef ref,
+  ExportSelectionState selection,
+  TechniqueListItem t,
+) => selection.active
+    ? Checkbox(
+        key: Key('technique-check-${t.id}'),
+        value: selection.selection.techniqueIds.contains(t.id),
+        onChanged: (_) => ref
+            .read(exportSelectionProvider.notifier)
+            .toggle(techniqueId: t.id),
+      )
+    : null;
+
+Widget _techniqueActions(TechniqueListItem t) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    AddToFolderButton(techniqueId: t.id),
+    FavoriteStar(targetType: FavoriteTargets.technique, targetId: t.id),
+  ],
+);
+
+VoidCallback _techniqueTap(
+  BuildContext context,
+  WidgetRef ref,
+  ExportSelectionState selection,
+  TechniqueListItem t,
+) => selection.active
+    ? () => ref.read(exportSelectionProvider.notifier).toggle(techniqueId: t.id)
+    : () => context.push('/sources/techniques/${t.id}');
+
+TextKind _kindOf(TechniqueListItem t) => TextKinds.forTranslation(
+  isAiGenerated: t.isAiGenerated,
+  reviewStatus: t.reviewStatus,
+);
+
+class _TechniqueCard extends ConsumerWidget {
+  const _TechniqueCard({required this.technique});
+
+  final TechniqueListItem technique;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = technique;
+    final selection = ref.watch(exportSelectionProvider);
+    return Card(
+      child: ListTile(
+        title: Text(t.originalName),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                t.modernName,
+                if (t.weaponName != null) t.weaponName!,
+                if (t.masterName != null) t.masterName!,
+              ].join(' · '),
+              style: TextKinds.style(context, _kindOf(t)),
+            ),
+          ],
+        ),
+        isThreeLine: true,
+        leading: _selectionCheckbox(ref, selection, t),
+        trailing: _techniqueActions(t),
+        onTap: _techniqueTap(context, ref, selection, t),
+      ),
+    );
+  }
+}
+
+/// One card for several techniques with the same original name. Collapsed it
+/// shows the name and "3 Treffer"; expanded, one line per entry with weapon,
+/// master and folio, so e.g. Meyer's long sword and rapier Eisenport can be
+/// told apart.
+class _TechniqueGroupCard extends ConsumerWidget {
+  const _TechniqueGroupCard({
+    required this.techniques,
+    this.inFavorites = false,
+  });
+
+  final List<TechniqueListItem> techniques;
+  final bool inFavorites;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final selection = ref.watch(exportSelectionProvider);
+    final first = techniques.first;
+    final groupKey = techniqueGroupKey(first);
+    final summary = [
+      l10n.techniqueGroupHits(techniques.length),
+      ...distinctValues(techniques.map((t) => t.masterName)),
+      distinctValues(techniques.map((t) => t.weaponName)).join(', '),
+    ].where((s) => s.isNotEmpty).join(' · ');
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        // Rebuilt when selection mode changes: open in selection mode, so
+        // the checkboxes of all entries are visible.
+        key: PageStorageKey(
+          'technique-group-${inFavorites ? 'fav-' : ''}$groupKey-'
+          '${selection.active}',
+        ),
+        initiallyExpanded: selection.active,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        title: Text(first.originalName),
+        subtitle: Text(summary),
+        children: [
+          for (final t in techniques)
+            ListTile(
+              key: Key('technique-group-entry-${t.id}'),
+              contentPadding: const EdgeInsetsDirectional.only(
+                start: 32,
+                end: 16,
+              ),
+              title: Text(
+                [
+                  if (t.weaponName != null) t.weaponName!,
+                  if (t.masterName != null) t.masterName!,
+                  if (t.folio != null && t.folio!.trim().isNotEmpty)
+                    l10n.folioShort(t.folio!),
+                ].join(' · '),
+                style: TextKinds.style(context, _kindOf(t)),
+              ),
+              subtitle: t.modernName.trim().toLowerCase() != groupKey
+                  ? Text(
+                      t.modernName,
+                      style: TextKinds.style(context, _kindOf(t)),
+                    )
+                  : null,
+              leading: _selectionCheckbox(ref, selection, t),
+              trailing: _techniqueActions(t),
+              onTap: _techniqueTap(context, ref, selection, t),
+            ),
         ],
       ),
     );

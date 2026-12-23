@@ -668,6 +668,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get favoritesSection => 'Favoriten';
 
   @override
+  String techniqueGroupHits(int count) {
+    return '$count Treffer';
+  }
+
+  @override
+  String folioShort(String folio) {
+    return 'Bl. $folio';
+  }
+
+  @override
   String get importExportTitle => 'Importieren / Exportieren';
 
   @override

@@ -665,6 +665,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesSection => 'Favourites';
 
   @override
+  String techniqueGroupHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches',
+      one: '1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String folioShort(String folio) {
+    return 'fol. $folio';
+  }
+
+  @override
   String get importExportTitle => 'Import / export';
 
   @override

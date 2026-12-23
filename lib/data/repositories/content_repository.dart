@@ -605,17 +605,23 @@ class ContentRepository {
     }
     String? workTitle;
     String? masterName;
-    final firstSource =
-        await (_db.select(_db.techniqueSources)
-              ..where((s) => s.techniqueId.equals(t.id))
-              ..limit(1))
-            .get();
-    if (firstSource.isNotEmpty && firstSource.first.passageId != null) {
-      final passage =
-          await (_db.select(_db.textPassages)
-                ..where((p) => p.id.equals(firstSource.first.passageId!)))
-              .getSingleOrNull();
+    String? folio;
+    // Main source: definition first, then application, then mention, so the
+    // folio shown in the list is stable and points to the defining passage.
+    const roleOrder = {'definition': 0, 'application': 1, 'mention': 2};
+    final sources = await (_db.select(
+      _db.techniqueSources,
+    )..where((s) => s.techniqueId.equals(t.id))).get();
+    sources.sort(
+      (a, b) => (roleOrder[a.role] ?? 9).compareTo(roleOrder[b.role] ?? 9),
+    );
+    final mainSource = sources.where((s) => s.passageId != null).firstOrNull;
+    if (mainSource != null) {
+      final passage = await (_db.select(
+        _db.textPassages,
+      )..where((p) => p.id.equals(mainSource.passageId!))).getSingleOrNull();
       if (passage != null) {
+        folio = passage.folioStart;
         final work = await (_db.select(
           _db.manuscripts,
         )..where((m) => m.id.equals(passage.manuscriptId))).getSingleOrNull();
@@ -644,6 +650,7 @@ class ContentRepository {
       weaponId: t.weaponId,
       workTitle: workTitle,
       masterName: masterName,
+      folio: folio,
       isAiGenerated: tr?.isAiGenerated ?? false,
       reviewStatus: tr?.reviewStatus ?? t.reviewStatus,
       aiLabel: tr?.label,

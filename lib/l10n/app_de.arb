@@ -336,6 +336,22 @@
   "favoriteAdd": "Als Favorit markieren",
   "favoriteRemove": "Favorit entfernen",
   "favoritesSection": "Favoriten",
+  "techniqueGroupHits": "{count} Treffer",
+  "@techniqueGroupHits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folioShort": "Bl. {folio}",
+  "@folioShort": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
   "importExportTitle": "Importieren / Exportieren",
   "importAction": "Importieren (JSON)",
   "importActionHint": "Eigene Meister, Kapitel und Notizen aus einer Datei übernehmen. Doppelte Einträge werden erkannt und übersprungen.",

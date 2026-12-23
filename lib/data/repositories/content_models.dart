@@ -300,6 +300,7 @@ class TechniqueListItem {
     this.weaponId,
     this.workTitle,
     this.masterName,
+    this.folio,
     this.isAiGenerated = false,
     this.reviewStatus,
     this.aiLabel,
@@ -314,6 +315,9 @@ class TechniqueListItem {
   final String? weaponId;
   final String? workTitle;
   final String? masterName;
+
+  /// Folio of the main source passage (definition first), e.g. "1.8r".
+  final String? folio;
   final bool isAiGenerated;
   final String? reviewStatus;
   final String? aiLabel;

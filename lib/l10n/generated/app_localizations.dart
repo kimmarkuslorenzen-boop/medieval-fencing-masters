@@ -1263,6 +1263,18 @@ abstract class AppLocalizations {
   /// **'Favourites'**
   String get favoritesSection;
 
+  /// No description provided for @techniqueGroupHits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match} other{{count} matches}}'**
+  String techniqueGroupHits(int count);
+
+  /// No description provided for @folioShort.
+  ///
+  /// In en, this message translates to:
+  /// **'fol. {folio}'**
+  String folioShort(String folio);
+
   /// No description provided for @importExportTitle.
   ///
   /// In en, this message translates to:
