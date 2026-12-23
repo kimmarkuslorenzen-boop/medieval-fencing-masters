@@ -240,5 +240,16 @@ void main() {
     expect(find.byKey(const Key('facsimile-viewer-9r')), findsOneWidget);
     // credit is repeated inside the viewer
     expect(find.byKey(const Key('facsimile-credit')), findsAtLeastNWidgets(2));
+    // rotate in 90 degree steps
+    RotatedBox box() => tester.widget<RotatedBox>(
+      find.descendant(
+        of: find.byKey(const Key('facsimile-viewer-9r')),
+        matching: find.byType(RotatedBox),
+      ),
+    );
+    expect(box().quarterTurns, 0);
+    await tester.tap(find.byKey(const Key('facsimile-rotate')));
+    await tester.pump();
+    expect(box().quarterTurns, 1);
   });
 }

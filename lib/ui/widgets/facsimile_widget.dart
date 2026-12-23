@@ -129,7 +129,10 @@ class FacsimileStrip extends StatelessWidget {
       context: context,
       builder: (ctx) {
         final l10n = AppLocalizations.of(ctx);
-        return Dialog(
+        var turns = 0;
+        final de = Localizations.localeOf(ctx).languageCode == 'de';
+        return StatefulBuilder(
+          builder: (ctx, setState) => Dialog(
           key: Key('facsimile-viewer-${page.folio}'),
           insetPadding: const EdgeInsets.all(12),
           child: Column(
@@ -145,6 +148,12 @@ class FacsimileStrip extends StatelessWidget {
                   ),
                   const Spacer(),
                   IconButton(
+                    key: const Key('facsimile-rotate'),
+                    tooltip: de ? '90° drehen' : 'Rotate 90°',
+                    onPressed: () => setState(() => turns = (turns + 1) % 4),
+                    icon: const Icon(Icons.rotate_right),
+                  ),
+                  IconButton(
                     tooltip: l10n.closeAction,
                     onPressed: () => Navigator.of(ctx).pop(),
                     icon: const Icon(Icons.close),
@@ -155,9 +164,12 @@ class FacsimileStrip extends StatelessWidget {
                 child: InteractiveViewer(
                   minScale: 1,
                   maxScale: 6,
-                  child: _FacsimileImage(
-                    url: page.imageUrl,
-                    fit: BoxFit.contain,
+                  child: RotatedBox(
+                    quarterTurns: turns,
+                    child: _FacsimileImage(
+                      url: page.imageUrl,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -171,6 +183,7 @@ class FacsimileStrip extends StatelessWidget {
               ),
             ],
           ),
+        ),
         );
       },
     );
