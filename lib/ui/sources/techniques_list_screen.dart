@@ -6,7 +6,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/category_labels.dart';
-import 'package:hema_app/ui/widgets/ai_generated_label.dart';
+import 'package:hema_app/theme/text_kinds.dart';
 import 'package:hema_app/ui/widgets/catalog_loading.dart';
 import 'package:hema_app/data/local/favorites_repository.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
@@ -206,11 +206,13 @@ class TechniquesListScreen extends ConsumerWidget {
                                     if (t.weaponName != null) t.weaponName!,
                                     if (t.masterName != null) t.masterName!,
                                   ].join(' · '),
-                                ),
-                                AiGeneratedLabel(
-                                  isAiGenerated: t.isAiGenerated,
-                                  reviewStatus: t.reviewStatus,
-                                  customLabel: t.aiLabel,
+                                  style: TextKinds.style(
+                                    context,
+                                    TextKinds.forTranslation(
+                                      isAiGenerated: t.isAiGenerated,
+                                      reviewStatus: t.reviewStatus,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -252,7 +254,7 @@ class TechniquesListScreen extends ConsumerWidget {
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                  children: children,
+                  children: [...children, const TextKindLegend()],
                 );
               },
             ),

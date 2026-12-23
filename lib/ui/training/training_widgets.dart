@@ -4,7 +4,7 @@ import 'package:hema_app/data/training/training_repository.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/training_providers.dart';
 import 'package:hema_app/ui/training/training_transfer_ui.dart';
-import 'package:hema_app/ui/widgets/ai_generated_label.dart';
+import 'package:hema_app/theme/text_kinds.dart';
 
 /// Visible source + licence of a block's technique (or a clear marker
 /// when there is no technique / it is a placeholder).
@@ -49,9 +49,10 @@ class BlockAttributionLine extends StatelessWidget {
           hasAttribution
               ? l10n.licenseLine(b.sourceName!, b.licenseCode!)
               : l10n.attributionMissing,
-          style: style,
+          style: b.isAiGenerated
+              ? TextKinds.style(context, TextKind.ai, base: style)
+              : style,
         ),
-        if (b.isAiGenerated) AiGeneratedLabel(isAiGenerated: b.isAiGenerated),
       ],
     );
   }

@@ -8,7 +8,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
-import 'package:hema_app/ui/widgets/ai_generated_label.dart';
+import 'package:hema_app/theme/text_kinds.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
@@ -171,6 +171,7 @@ class ChapterDetailScreen extends ConsumerWidget {
               ],
             const SizedBox(height: 24),
             ChapterNotesPanel(chapterId: chapterId),
+            const TextKindLegend(),
           ];
           const padding = EdgeInsets.fromLTRB(16, 16, 16, 96);
           final hasFocus =
@@ -318,6 +319,7 @@ class PassageCard extends StatelessWidget {
                   headingKey: const Key('passage-original-heading'),
                   bodyKey: const Key('passage-original-body'),
                   accent: AppTheme.ink,
+                  kind: TextKind.original,
                   fill: AppTheme.parchment.withValues(alpha: 0.85),
                   child: Text(passage.originalText!),
                 ),
@@ -330,6 +332,7 @@ class PassageCard extends StatelessWidget {
                 headingKey: const Key('passage-transcription-heading'),
                 bodyKey: const Key('passage-transcription-body'),
                 accent: AppTheme.forest,
+                kind: TextKind.original,
                 fill: AppTheme.parchment.withValues(alpha: 0.85),
                 child:
                     (passage.transcription != null &&
@@ -354,12 +357,12 @@ class PassageCard extends StatelessWidget {
                 fill: theme.colorScheme.surfaceContainerHighest.withValues(
                   alpha: 0.55,
                 ),
-                badge: hasTranslation
-                    ? AiGeneratedLabel(
+                kind: hasTranslation
+                    ? TextKinds.forTranslation(
                         isAiGenerated: passage.isAiGenerated,
                         reviewStatus: passage.reviewStatus,
                       )
-                    : null,
+                    : TextKind.reviewed,
                 child: hasTranslation
                     ? Text(passage.translation!)
                     : Text(
@@ -394,7 +397,7 @@ class PassageTextBlock extends StatelessWidget {
     this.fill,
     this.headingKey,
     this.bodyKey,
-    this.badge,
+    this.kind = TextKind.reviewed,
   });
 
   final String heading;
@@ -402,12 +405,16 @@ class PassageTextBlock extends StatelessWidget {
   final Key? bodyKey;
   final Color accent;
   final Color? fill;
-  final Widget? badge;
+  final TextKind kind;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final barBg = Color.alphaBlend(
+      fill ?? Colors.transparent,
+      theme.scaffoldBackgroundColor,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -418,13 +425,17 @@ class PassageTextBlock extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        if (badge != null) ...[const SizedBox(height: 6), badge!],
         const SizedBox(height: 8),
         DecoratedBox(
           decoration: BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(10),
-            border: Border(left: BorderSide(color: accent, width: 4)),
+            border: Border(
+              left: BorderSide(
+                color: TextKinds.barColor(kind, barBg, accent),
+                width: 4,
+              ),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
@@ -432,14 +443,19 @@ class PassageTextBlock extends StatelessWidget {
               key: bodyKey,
               width: double.infinity,
               child: DefaultTextStyle(
-                style: theme.textTheme.bodyLarge!.copyWith(
-                  color: fill == null
-                      ? theme.colorScheme.onSurface
-                      : AppTheme.contrastingInk(
-                          fill!,
-                          behind: theme.scaffoldBackgroundColor,
-                        ),
-                  height: 1.45,
+                style: TextKinds.style(
+                  context,
+                  kind,
+                  background: barBg,
+                  base: theme.textTheme.bodyLarge!.copyWith(
+                    color: fill == null
+                        ? theme.colorScheme.onSurface
+                        : AppTheme.contrastingInk(
+                            fill!,
+                            behind: theme.scaffoldBackgroundColor,
+                          ),
+                    height: 1.45,
+                  ),
                 ),
                 child: child,
               ),

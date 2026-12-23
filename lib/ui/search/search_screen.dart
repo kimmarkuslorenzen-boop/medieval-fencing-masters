@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
-import 'package:hema_app/ui/widgets/ai_generated_label.dart';
+import 'package:hema_app/theme/text_kinds.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
 
@@ -143,6 +143,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 for (final hit in results.passages)
                   _HitCard(hit: hit, query: results.query),
               ],
+              const TextKindLegend(),
             ],
           );
         },
@@ -188,13 +189,15 @@ class _HitCard extends StatelessWidget {
             if (hit.snippet.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: _HighlightedSnippet(text: hit.snippet, query: query),
+                child: _HighlightedSnippet(
+                  text: hit.snippet,
+                  query: query,
+                  kind: TextKinds.forTranslation(
+                    isAiGenerated: hit.isAiGenerated,
+                    reviewStatus: hit.reviewStatus,
+                  ),
+                ),
               ),
-            AiGeneratedLabel(
-              isAiGenerated: hit.isAiGenerated,
-              reviewStatus: hit.reviewStatus,
-              customLabel: hit.aiLabel,
-            ),
             if (hit.attribution != null)
               AttributionWidget(attribution: hit.attribution!, compact: true),
           ],
@@ -220,14 +223,19 @@ void _openHit(BuildContext context, SearchHit hit) {
 }
 
 class _HighlightedSnippet extends StatelessWidget {
-  const _HighlightedSnippet({required this.text, required this.query});
+  const _HighlightedSnippet({
+    required this.text,
+    required this.query,
+    this.kind = TextKind.reviewed,
+  });
 
+  final TextKind kind;
   final String text;
   final String query;
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context).textTheme.bodyMedium;
+    final base = TextKinds.style(context, kind);
     final highlight = base?.copyWith(
       fontWeight: FontWeight.w700,
       backgroundColor: Theme.of(context).colorScheme.primaryContainer,

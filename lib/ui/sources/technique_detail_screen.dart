@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/sources/category_labels.dart';
-import 'package:hema_app/ui/widgets/ai_generated_label.dart';
+import 'package:hema_app/theme/text_kinds.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
 import 'package:hema_app/ui/widgets/catalog_loading.dart';
@@ -69,7 +69,16 @@ class TechniqueDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text('${l10n.originalName}: ${t.originalName}'),
-              Text('${l10n.modernName}: ${t.modernName}'),
+              Text(
+                '${l10n.modernName}: ${t.modernName}',
+                style: TextKinds.style(
+                  context,
+                  TextKinds.forTranslation(
+                    isAiGenerated: t.isAiGenerated,
+                    reviewStatus: t.reviewStatus,
+                  ),
+                ),
+              ),
               if (t.weaponName != null)
                 Text('${l10n.filterWeapon}: ${t.weaponName}'),
               Text(
@@ -78,11 +87,6 @@ class TechniqueDetailScreen extends ConsumerWidget {
               if (t.masterName != null) Text(t.masterName!),
               if (t.workTitle != null) Text(t.workTitle!),
               const SizedBox(height: 8),
-              AiGeneratedLabel(
-                isAiGenerated: t.isAiGenerated,
-                reviewStatus: t.reviewStatus,
-                customLabel: t.aiLabel,
-              ),
               if (t.attribution != null)
                 AttributionWidget(attribution: t.attribution!),
               if (data.description != null && data.description!.isNotEmpty) ...[
@@ -134,10 +138,15 @@ class TechniqueDetailScreen extends ConsumerWidget {
                               l10n.translationTitle,
                               style: Theme.of(context).textTheme.labelLarge,
                             ),
-                            Text(s.passage!.translation!),
-                            AiGeneratedLabel(
-                              isAiGenerated: s.passage!.isAiGenerated,
-                              reviewStatus: s.passage!.reviewStatus,
+                            Text(
+                              s.passage!.translation!,
+                              style: TextKinds.style(
+                                context,
+                                TextKinds.forTranslation(
+                                  isAiGenerated: s.passage!.isAiGenerated,
+                                  reviewStatus: s.passage!.reviewStatus,
+                                ),
+                              ),
                             ),
                           ],
                           if (s.passage!.images.isNotEmpty) ...[
@@ -178,6 +187,7 @@ class TechniqueDetailScreen extends ConsumerWidget {
                 techniqueId: t.id,
                 poseSubtitle: t.modernName,
               ),
+              const TextKindLegend(),
             ],
           );
         },
