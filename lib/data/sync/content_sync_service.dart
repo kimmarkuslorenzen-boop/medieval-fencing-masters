@@ -205,7 +205,7 @@ class ContentSyncService {
     required SupabaseClient client,
     this.mapper = const ContentMapper(),
     this.pageSize = 500,
-    this.parallelTables = 6,
+    this.parallelTables = 4,
   }) : _db = database,
        _client = client;
 
