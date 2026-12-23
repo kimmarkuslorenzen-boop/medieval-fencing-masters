@@ -308,6 +308,28 @@ Future<void> addChapterToFolder(
   final l10n = AppLocalizations.of(context);
   final lang = ref.read(localeLangProvider);
   final repo = ref.read(trainingRepositoryProvider);
+  // Own chapter: the chapter and its own sub-chapters, one block each.
+  final ownUnits = await repo.ownChapterUnitsForChapter(chapterId);
+  if (!context.mounted) return;
+  if (ownUnits.length == 1) {
+    final folderId = await pickTargetFolder(context, ref);
+    if (folderId == null || !context.mounted) return;
+    final snap = await repo.snapshotForChapter(chapterId, lang: lang);
+    if (snap == null || !context.mounted) return;
+    await _addSnapshots(context, ref, folderId, [snap], passages: true);
+    return;
+  }
+  if (ownUnits.length > 1) {
+    return _addUnits(
+      context,
+      ref,
+      title: l10n.addWorkTitle(chapterTitle),
+      hint: l10n.addWorkHint,
+      units: ownUnits,
+      confirmLabel: l10n.addWorkConfirm,
+      keyPrefix: 'own-chapter-unit',
+    );
+  }
   final techniques = await repo.techniquesForChapter(chapterId, lang: lang);
   if (!context.mounted) return;
   if (techniques.isEmpty) {
@@ -406,9 +428,12 @@ Future<void> addMasterToFolder(
 }) async {
   final l10n = AppLocalizations.of(context);
   final lang = ref.read(localeLangProvider);
-  final units = await ref
-      .read(trainingRepositoryProvider)
-      .chapterUnitsForMaster(masterId, lang: lang);
+  final repo = ref.read(trainingRepositoryProvider);
+  final units = [
+    ...await repo.chapterUnitsForMaster(masterId, lang: lang),
+    // Own chapters (own master, or additions under a catalog master).
+    ...await repo.ownChapterUnitsForMaster(masterId),
+  ];
   if (!context.mounted) return;
   if (units.isEmpty) return _nothingToAdd(context);
   await _addUnits(

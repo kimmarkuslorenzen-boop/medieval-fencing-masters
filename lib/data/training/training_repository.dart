@@ -1403,7 +1403,7 @@ class TrainingRepository {
     final ch = await (_db.select(
       _db.chapters,
     )..where((x) => x.id.equals(chapterId))).getSingleOrNull();
-    if (ch == null) return null;
+    if (ch == null) return _snapshotForOwnChapter(chapterId);
     final ctr = await (_db.select(
       _db.chapterTranslations,
     )..where((x) => x.chapterId.equals(ch.id))).get();
@@ -1425,6 +1425,116 @@ class TrainingRepository {
       licenseUrl: attr?.licenseUrl,
       lang: _pick(ctr, (r) => r.lang, lang)?.lang ?? lang,
     );
+  }
+
+  /// An own chapter ("Eigene Quelle") as one training unit; null when
+  /// [chapterId] is not an own chapter either.
+  Future<TechniqueSnapshot?> _snapshotForOwnChapter(String chapterId) async {
+    final ch = await (_db.select(
+      _db.userChapters,
+    )..where((x) => x.id.equals(chapterId))).getSingleOrNull();
+    if (ch == null) return null;
+    return TechniqueSnapshot(
+      id: '',
+      passageId: BlockRef.chapter(ch.id),
+      name: ch.title,
+      masterName: await _masterNameAny(ch.masterId),
+      chapterTitle: ch.title,
+      folio: folioRangeText(ch.title),
+    );
+  }
+
+  /// Name of a catalog master or an own master.
+  Future<String?> _masterNameAny(String masterId) async {
+    final own = await (_db.select(
+      _db.userMasters,
+    )..where((x) => x.id.equals(masterId))).getSingleOrNull();
+    if (own != null) return own.name;
+    final m = await (_db.select(
+      _db.masters,
+    )..where((x) => x.id.equals(masterId))).getSingleOrNull();
+    return m?.name;
+  }
+
+  /// The own chapters of [masterId] (catalog or own master) in tree order,
+  /// each addable as one chapter block; sub-chapters show their parent as
+  /// subtitle. Empty when the master has no own chapters.
+  Future<List<ChapterPassage>> ownChapterUnitsForMaster(
+    String masterId, {
+    String? onlyUnder,
+  }) async {
+    final rows = await (_db.select(
+      _db.userChapters,
+    )..where((c) => c.masterId.equals(masterId))).get();
+    return _ownTreeUnits(rows, onlyUnder: onlyUnder);
+  }
+
+  /// An own chapter followed by all its own sub-chapters (tree order);
+  /// empty when [chapterId] is not an own chapter.
+  Future<List<ChapterPassage>> ownChapterUnitsForChapter(
+    String chapterId,
+  ) async {
+    final root = await (_db.select(
+      _db.userChapters,
+    )..where((x) => x.id.equals(chapterId))).getSingleOrNull();
+    if (root == null) return const [];
+    final rows = await (_db.select(
+      _db.userChapters,
+    )..where((c) => c.masterId.equals(root.masterId))).get();
+    return _ownTreeUnits(rows, onlyUnder: chapterId, includeRoot: true);
+  }
+
+  List<ChapterPassage> _ownTreeUnits(
+    List<UserChapter> rows, {
+    String? onlyUnder,
+    bool includeRoot = false,
+  }) {
+    final ids = {for (final r in rows) r.id};
+    final byId = {for (final r in rows) r.id: r};
+    final byParent = <String?, List<UserChapter>>{};
+    for (final r in rows) {
+      final parent = (r.parentId != null && ids.contains(r.parentId))
+          ? r.parentId
+          : null;
+      byParent.putIfAbsent(parent, () => []).add(r);
+    }
+    for (final list in byParent.values) {
+      list.sort((a, b) {
+        final o = a.sortOrder.compareTo(b.sortOrder);
+        return o != 0 ? o : a.createdAt.compareTo(b.createdAt);
+      });
+    }
+    final out = <ChapterPassage>[];
+    void walk(UserChapter c) {
+      final parent = c.parentId == null ? null : byId[c.parentId];
+      out.add(
+        ChapterPassage(
+          id: BlockRef.chapter(c.id),
+          label: c.title,
+          folio: parent?.title,
+        ),
+      );
+      for (final k in byParent[c.id] ?? const <UserChapter>[]) {
+        walk(k);
+      }
+    }
+
+    if (onlyUnder == null) {
+      for (final c in byParent[null] ?? const <UserChapter>[]) {
+        walk(c);
+      }
+    } else {
+      final root = byId[onlyUnder];
+      if (root == null) return const [];
+      if (includeRoot) {
+        walk(root);
+      } else {
+        for (final k in byParent[root.id] ?? const <UserChapter>[]) {
+          walk(k);
+        }
+      }
+    }
+    return out;
   }
 
   /// The chapter of [manuscriptId] whose title lists [key] in its folio
@@ -1609,9 +1719,13 @@ class TrainingRepository {
       final ch = await (_db.select(
         _db.chapters,
       )..where((x) => x.id.equals(ref.id))).getSingleOrNull();
-      return ch == null
-          ? null
-          : '/sources/works/${ch.manuscriptId}/chapters/${ch.id}';
+      if (ch != null) {
+        return '/sources/works/${ch.manuscriptId}/chapters/${ch.id}';
+      }
+      final own = await (_db.select(
+        _db.userChapters,
+      )..where((x) => x.id.equals(ref.id))).getSingleOrNull();
+      return own == null ? null : '/sources/works/own/chapters/${own.id}';
     }
     if (ref.kind == BlockRefKind.page) {
       final img = await (_db.select(

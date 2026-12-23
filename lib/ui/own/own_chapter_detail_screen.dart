@@ -12,6 +12,7 @@ import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
+import 'package:hema_app/ui/training/add_to_folder.dart';
 import 'package:hema_app/ui/sources/chapter_detail_screen.dart';
 import 'package:hema_app/ui/sources/chapter_notes_panel.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
@@ -64,6 +65,11 @@ class OwnChapterDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.chapterDetailTitle),
         actions: [
+          if (bundle.asData?.value != null)
+            TrainingAddAction.chapter(
+              chapterId: chapterId,
+              chapterTitle: bundle.asData!.value!.chapter.title,
+            ),
           const LocaleToggleButton(),
           const AppMenuButton(),
           IconButton(
