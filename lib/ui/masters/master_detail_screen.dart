@@ -5,6 +5,7 @@ import 'package:hema_app/data/local/own_sources_repository.dart';
 import 'package:hema_app/data/local/own_sources_tree.dart';
 import 'package:hema_app/ui/widgets/own_source_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
