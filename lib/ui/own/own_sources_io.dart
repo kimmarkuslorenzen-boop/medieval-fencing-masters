@@ -10,6 +10,7 @@ import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/data/local/own_sources_repository.dart';
 import 'package:hema_app/providers/providers.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:hema_app/ui/export_file.dart';
 
 enum OwnExportMode { saveFile, share }
 
@@ -183,25 +184,13 @@ Future<void> exportOwnSources(
     );
     final written = OwnFilePreview.of(jsonDecode(json) as Map<String, dynamic>);
     final bytes = Uint8List.fromList(utf8.encode(json));
-    final name = ownExportFileName(DateTime.now());
-    if (mode == OwnExportMode.share && !kIsWeb) {
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [
-            XFile.fromData(bytes, mimeType: 'application/json', name: name),
-          ],
-          fileNameOverrides: [name],
-          subject: name,
-        ),
-      );
-    } else {
-      final saved = await FilePicker.saveFile(
-        fileName: name,
-        bytes: bytes,
-        mimeType: 'application/json',
-      );
-      if (saved == null && !kIsWeb) return;
-    }
+    if (!context.mounted) return;
+    final delivered = await deliverExportFile(
+      context,
+      bytes: bytes,
+      defaultName: ownExportFileName(DateTime.now()),
+    );
+    if (!delivered) return;
     messenger.showSnackBar(
       SnackBar(
         content: Text(

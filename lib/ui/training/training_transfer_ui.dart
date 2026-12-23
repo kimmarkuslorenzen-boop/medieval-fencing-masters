@@ -13,6 +13,7 @@ import 'package:hema_app/ui/own/own_sources_io.dart';
 import 'package:hema_app/providers/training_providers.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:hema_app/ui/export_file.dart';
 
 String _fieldLabel(AppLocalizations l10n, String field) => switch (field) {
   'id' => 'ID',
@@ -58,24 +59,13 @@ Future<void> exportTraining(
       ),
     );
     final bytes = Uint8List.fromList(utf8.encode(json));
-    final name = TrainingExporter.fileName(DateTime.now());
-    if (!kIsWeb) {
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [
-            XFile.fromData(bytes, mimeType: 'application/json', name: name),
-          ],
-          fileNameOverrides: [name],
-          subject: name,
-        ),
-      );
-    } else {
-      await FilePicker.saveFile(
-        fileName: name,
-        bytes: bytes,
-        mimeType: 'application/json',
-      );
-    }
+    if (!context.mounted) return;
+    final delivered = await deliverExportFile(
+      context,
+      bytes: bytes,
+      defaultName: TrainingExporter.fileName(DateTime.now()),
+    );
+    if (!delivered) return;
     onExported?.call();
     messenger.showSnackBar(
       SnackBar(
