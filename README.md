@@ -176,7 +176,7 @@ Das Suchicon in der AppBar (Bücher, Techniken, Training) öffnet
 (Debounce 300 ms). Varianten wie Hau/Hauw, u/v, ä/ae, Kreutz/Kreuz werden
 beim Indexieren und in der Anfrage ergänzt. Treffer sind nach Techniken
 und Passagen gruppiert, mit Snippet, Werk und Folio; Tippen öffnet das
-Detail. Quelle/Lizenz und das KI-Label erscheinen auch in den Treffern.
+Detail. Quelle/Lizenz erscheinen auch in den Treffern; KI-Text ist farblich und kursiv gekennzeichnet.
 
 ## Bekannte Lücken des Gerüsts
 
@@ -186,3 +186,19 @@ Detail. Quelle/Lizenz und das KI-Label erscheinen auch in den Treffern.
 - Die Suche hebt nur die eingegebene Schreibweise hervor, nicht alle
   historischen Varianten im Snippet.
 - Kein Caching von Scans (gewollt).
+
+## Lizenz
+
+Der **Quellcode** steht unter der [MIT-Lizenz](LICENSE) (Kim Markus Lorenzen).
+
+Nicht von dieser Lizenz erfasst:
+
+- **Inhalte der App** (Quellentexte, Transkriptionen, Übersetzungen, Bilder
+  und Faksimiles). Sie liegen nicht in diesem Repository, sondern werden aus
+  dem Katalog geladen. Es gelten die Lizenzen der jeweiligen Quellen, die die
+  App bei jedem Datensatz anzeigt.
+- **Name und Symbol** „Medieval Fencing Masters" (`assets/branding`). Wer den
+  Code für eine eigene App verwendet, nimmt bitte einen eigenen Namen und ein
+  eigenes Symbol.
+- Drittkomponenten behalten ihre Lizenz, z. B. three.js in
+  `assets/pose/LICENSE-three.txt`.
