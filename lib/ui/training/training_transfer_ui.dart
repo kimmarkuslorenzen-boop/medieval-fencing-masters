@@ -12,7 +12,6 @@ import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/own/own_sources_io.dart';
 import 'package:hema_app/providers/training_providers.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:hema_app/ui/export_file.dart';
 
 String _fieldLabel(AppLocalizations l10n, String field) => switch (field) {

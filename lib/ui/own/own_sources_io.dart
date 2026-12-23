@@ -9,7 +9,6 @@ import 'package:hema_app/config/app_version.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
 import 'package:hema_app/data/local/own_sources_repository.dart';
 import 'package:hema_app/providers/providers.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:hema_app/ui/export_file.dart';
 
 enum OwnExportMode { saveFile, share }
