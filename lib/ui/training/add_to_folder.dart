@@ -142,6 +142,10 @@ Future<void> _addSnapshots(
   messenger.showSnackBar(
     SnackBar(
       content: Text(l10n.addedToFolder(snaps.length, folder?.name ?? '')),
+      // A snack bar with an action stays until dismissed unless persist is
+      // off; the hint should vanish by itself after a few seconds.
+      persist: false,
+      duration: const Duration(seconds: 5),
       action: SnackBarAction(
         label: l10n.addedToFolderOpen,
         onPressed: () => router.go('/training/folders/$folderId'),
