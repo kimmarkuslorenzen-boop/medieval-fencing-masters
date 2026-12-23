@@ -320,26 +320,32 @@ class _SearchHitTile extends StatelessWidget {
   }
 }
 
-void openSearchHit(BuildContext context, SearchHit hit) {
+void openSearchHit(BuildContext context, SearchHit hit) =>
+    openSearchHitOn(GoRouter.of(context), hit);
+
+/// Opens [hit] on [router]. The target pages belong to the tab shell, so
+/// this must run while a shell page is on top, not from the full-screen
+/// search page (see [SearchScreen]).
+void openSearchHitOn(GoRouter router, SearchHit hit) {
   switch (hit.kind) {
     case SearchHitKind.master:
-      context.push('/masters/${hit.id}');
+      router.push('/masters/${hit.id}');
     case SearchHitKind.work:
-      context.push('/sources/works/${hit.id}');
+      router.push('/sources/works/${hit.id}');
     case SearchHitKind.chapter:
       if (hit.workId != null) {
-        context.push('/sources/works/${hit.workId}/chapters/${hit.id}');
+        router.push('/sources/works/${hit.workId}/chapters/${hit.id}');
       }
     case SearchHitKind.technique:
-      context.push('/sources/techniques/${hit.id}');
+      router.push('/sources/techniques/${hit.id}');
     case SearchHitKind.passage:
       if (hit.workId != null && hit.chapterId != null) {
-        context.push(
+        router.push(
           '/sources/works/${hit.workId}/chapters/${hit.chapterId}'
           '?passage=${Uri.encodeQueryComponent(hit.id)}',
         );
       } else if (hit.workId != null) {
-        context.push(
+        router.push(
           '/sources/works/${hit.workId}/passages'
           '?passage=${Uri.encodeQueryComponent(hit.id)}',
         );

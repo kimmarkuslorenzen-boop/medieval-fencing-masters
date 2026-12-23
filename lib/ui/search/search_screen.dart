@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hema_app/ui/widgets/own_source_badge.dart';
 import 'package:hema_app/ui/masters/masters_list_screen.dart'
-    show openSearchHit;
+    show openSearchHitOn;
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hema_app/data/repositories/content_models.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
@@ -197,10 +198,23 @@ class _HitCard extends StatelessWidget {
           ],
         ),
         isThreeLine: true,
-        onTap: () => openSearchHit(context, hit),
+        onTap: () => _openHit(context, hit),
       ),
     );
   }
+}
+
+/// "/search" is a full-screen route above the tab shell. Pushing a catalog
+/// page from there would build the shell a second time (same navigator
+/// keys): the page flashes, then only the background is left and the tabs no
+/// longer react. So the search page closes first and the hit is opened from
+/// the shell page below it, where the tab bar stays intact.
+void _openHit(BuildContext context, SearchHit hit) {
+  final router = GoRouter.of(context);
+  if (router.canPop()) router.pop();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    openSearchHitOn(router, hit);
+  });
 }
 
 class _HighlightedSnippet extends StatelessWidget {
