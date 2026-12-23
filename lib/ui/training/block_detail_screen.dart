@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/routing/source_links.dart';
+import 'package:hema_app/data/local/database.dart' show TrainingBlockImage;
 import 'package:hema_app/data/training/training_repository.dart';
 import 'package:hema_app/data/training/training_transfer.dart';
 import 'package:hema_app/l10n/generated/app_localizations.dart';
@@ -37,12 +38,60 @@ class BlockDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<BlockDetailScreen> createState() => _BlockDetailScreenState();
 }
 
-class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
+class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen>
+    with WidgetsBindingObserver {
   final _note = TextEditingController();
   final _picker = ImagePicker();
   Timer? _debounce;
   bool _bound = false;
   bool _savingImage = false;
+
+  // Taken once: `ref` must not be needed while the screen is closing, or the
+  // last typed note would be lost.
+  late final TrainingRepository _repo;
+  late final TrainingSyncController _sync;
+
+  /// Pictures read straight from the database after an add/pose save, so the
+  /// screen does not depend on the folder stream re-emitting in time.
+  List<TrainingBlockImage>? _fresh;
+
+  @override
+  void initState() {
+    super.initState();
+    _repo = ref.read(trainingRepositoryProvider);
+    _sync = ref.read(trainingSyncControllerProvider.notifier);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Leaving the app (home button, app switcher) must not lose a note that
+  /// is still waiting for its short save delay.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed && (_debounce?.isActive ?? false)) {
+      _debounce?.cancel();
+      _saveNote();
+    }
+  }
+
+  Future<void> _reloadImages() async {
+    final fresh = await _repo.getBlock(widget.blockId);
+    if (!mounted || fresh == null) return;
+    setState(() => _fresh = fresh.images);
+  }
+
+  /// Stream pictures, replaced/extended by the freshly read ones (same id:
+  /// the fresh bytes win, e.g. an edited pose).
+  List<TrainingBlockImage> _imagesOf(BlockWithImages b) {
+    final fresh = _fresh;
+    if (fresh == null) return b.images;
+    final byId = {for (final i in b.images) i.id: i};
+    for (final i in fresh) {
+      byId[i.id] = i;
+    }
+    final out = byId.values.toList()
+      ..sort((a, c) => a.sortOrder.compareTo(c.sortOrder));
+    return out;
+  }
 
   /// Pictures the user just removed: hidden at once, before the database
   /// stream has re-emitted.
@@ -50,6 +99,7 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     final pending = _debounce?.isActive ?? false;
     _debounce?.cancel();
     if (pending) _saveNote();
@@ -58,16 +108,17 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
   }
 
   void _saveNote() {
-    final repo = ref.read(trainingRepositoryProvider);
     final text = _note.text.trim();
-    unawaited(repo.updateBlockNote(widget.blockId, text.isEmpty ? null : text));
+    unawaited(
+      _repo.updateBlockNote(widget.blockId, text.isEmpty ? null : text),
+    );
   }
 
   void _onNote(String _) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 600), () {
+    _debounce = Timer(const Duration(milliseconds: 400), () {
       _saveNote();
-      ref.read(trainingSyncControllerProvider.notifier).sync();
+      unawaited(_sync.sync());
     });
   }
 
@@ -75,8 +126,8 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
     // Immediately gone from the screen; then the database (the stream
     // confirms), then the sync marks/removes the remote copy.
     setState(() => _removed.add(id));
-    final repo = ref.read(trainingRepositoryProvider);
-    final sync = ref.read(trainingSyncControllerProvider.notifier);
+    final repo = _repo;
+    final sync = _sync;
     try {
       await repo.deleteBlockImage(id);
     } catch (e) {
@@ -127,14 +178,17 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
       if (file == null) return;
       setState(() => _savingImage = true);
       final prepared = await prepareLocalImage(await file.readAsBytes());
-      await ref
-          .read(trainingRepositoryProvider)
-          .addBlockImage(
-            widget.blockId,
-            prepared.bytes,
-            mimeType: prepared.mimeType,
-          );
-      ref.read(trainingSyncControllerProvider.notifier).sync();
+      final newId = await _repo.addBlockImage(
+        widget.blockId,
+        prepared.bytes,
+        mimeType: prepared.mimeType,
+      );
+      await _reloadImages();
+      if (mounted && !(_fresh ?? const []).any((i) => i.id == newId)) {
+        // Written but not readable again: say so instead of showing nothing.
+        throw 'Das Bild wurde nicht gespeichert.';
+      }
+      unawaited(_sync.sync());
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -150,7 +204,8 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
     final theme = Theme.of(context);
     final detail = ref.watch(trainingFolderProvider(widget.folderId));
     final progress = ref.watch(techniqueProgressProvider).asData?.value ?? {};
-    final d = detail.asData?.value;
+    // `.value` keeps the last folder while a later emission failed.
+    final d = detail.value;
     if (detail.isLoading && d == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -330,11 +385,14 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
               ),
               TextButton.icon(
                 key: const Key('block-pose'),
-                onPressed: () => openPoseEditor(
-                  context,
-                  BlockPoseTarget(b.block.id),
-                  subtitle: blockTitle(l10n, b),
-                ),
+                onPressed: () async {
+                  final saved = await openPoseEditor(
+                    context,
+                    BlockPoseTarget(b.block.id),
+                    subtitle: blockTitle(l10n, b),
+                  );
+                  if (saved) await _reloadImages();
+                },
                 icon: const Icon(Icons.accessibility_new),
                 label: Text(l10n.poseButton),
               ),
@@ -345,7 +403,7 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final img in b.images)
+              for (final img in _imagesOf(b))
                 if (!_removed.contains(img.id))
                   Stack(
                     key: ValueKey('block-image-${img.id}'),
@@ -381,13 +439,16 @@ class _BlockDetailScreenState extends ConsumerState<BlockDetailScreen> {
                             iconSize: 18,
                             tooltip: l10n.poseEdit,
                             icon: const Icon(Icons.edit_outlined),
-                            onPressed: () => openPoseEditor(
-                              context,
-                              BlockPoseTarget(b.block.id),
-                              subtitle: blockTitle(l10n, b),
-                              editImageId: img.id,
-                              editImageBytes: img.bytes,
-                            ),
+                            onPressed: () async {
+                              final saved = await openPoseEditor(
+                                context,
+                                BlockPoseTarget(b.block.id),
+                                subtitle: blockTitle(l10n, b),
+                                editImageId: img.id,
+                                editImageBytes: img.bytes,
+                              );
+                              if (saved) await _reloadImages();
+                            },
                           ),
                         ),
                     ],
