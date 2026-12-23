@@ -61,6 +61,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           controller: _controller,
           autofocus: true,
           textInputAction: TextInputAction.search,
+          onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
           decoration: InputDecoration(
             hintText: l10n.searchHintFull,
             border: InputBorder.none,
@@ -90,6 +91,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             );
           }
           return ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
               if (results.masters.isNotEmpty) ...[

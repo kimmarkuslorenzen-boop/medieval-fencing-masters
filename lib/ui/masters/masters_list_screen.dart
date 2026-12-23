@@ -83,6 +83,7 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
               key: const Key('masters-search-field'),
               controller: _controller,
               textInputAction: TextInputAction.search,
+              onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.searchHintFull,
@@ -125,6 +126,8 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
                         );
                       }
                       return ListView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                         children: [
                           if (data.masters.isNotEmpty) ...[
@@ -222,6 +225,7 @@ class _MastersList extends ConsumerWidget {
         );
         return ListView.separated(
           key: const Key('masters-list'),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           itemCount: entries.length,
           separatorBuilder: (_, _) => const SizedBox(height: 8),
