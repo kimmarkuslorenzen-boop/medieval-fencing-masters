@@ -49,8 +49,12 @@ void main() {
       expect(find.text('Moderne Übersetzung'), findsOneWidget);
       expect(find.text('Item merck den Zornhauw.'), findsOneWidget);
       expect(find.text('Merke den Zornhau.'), findsOneWidget);
-      expect(find.byKey(const Key('ai-generated-label')), findsOneWidget);
-      expect(find.text('(KI-generiert)'), findsOneWidget);
+      expect(find.text('(KI-generiert)'), findsNothing);
+      final tr = tester.widget<Text>(find.text('Merke den Zornhau.'));
+      final style = DefaultTextStyle.of(
+        tester.element(find.text('Merke den Zornhau.')),
+      );
+      expect(tr.style?.fontStyle ?? style.style.fontStyle, FontStyle.italic);
 
       final heading = tester.widget<Text>(
         find.byKey(const Key('passage-transcription-heading')),
@@ -79,7 +83,6 @@ void main() {
     expect(find.text('Ein stuck im Dussack.'), findsOneWidget);
     expect(find.byKey(const Key('translation-pending')), findsOneWidget);
     expect(find.text('Translation forthcoming'), findsOneWidget);
-    expect(find.byKey(const Key('ai-generated-label')), findsNothing);
   });
 
   testWidgets('transcription stays dark on parchment in dark and light mode', (
