@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hema_app/data/local/bookmarks_repository.dart';
 import 'package:hema_app/data/local/database.dart';
 import 'package:hema_app/data/training/training_repository.dart';
 import 'package:hema_app/data/training/training_transfer.dart';
@@ -67,4 +68,20 @@ final trainingAllBlocksProvider = StreamProvider<List<NestedFolderBlocks>>((
   ref,
 ) {
   return ref.watch(trainingRepositoryProvider).watchAllBlocksGrouped();
+});
+
+final bookmarksRepositoryProvider = Provider<BookmarksRepository>((ref) {
+  return BookmarksRepository(ref.watch(hemaDatabaseProvider));
+});
+
+final bookmarkMarksProvider = StreamProvider<Map<String, String>>((ref) {
+  return ref.watch(bookmarksRepositoryProvider).watchMarks();
+});
+
+final bookmarkResumesProvider = StreamProvider<Map<String, String>>((ref) {
+  return ref.watch(bookmarksRepositoryProvider).watchResumes();
+});
+
+final bookmarkListProvider = StreamProvider<List<Bookmark>>((ref) {
+  return ref.watch(bookmarksRepositoryProvider).watchAll();
 });

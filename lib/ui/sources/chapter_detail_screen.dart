@@ -9,6 +9,7 @@ import 'package:hema_app/providers/providers.dart';
 import 'package:hema_app/ui/shell/app_scaffold.dart';
 import 'package:hema_app/ui/sources/work_detail_screen.dart';
 import 'package:hema_app/theme/text_kinds.dart';
+import 'package:hema_app/ui/bookmarks/bookmark_button.dart';
 import 'package:hema_app/ui/widgets/attribution_widget.dart';
 import 'package:hema_app/theme/app_theme.dart';
 import 'package:hema_app/ui/widgets/empty_state.dart';
@@ -159,13 +160,25 @@ class ChapterDetailScreen extends ConsumerWidget {
                     key: Key('focused-passage-${p.id}'),
                     child: PassageCard(
                       passage: p,
-                      trailing: AddPassageToFolderButton(passageId: p.id),
+                      trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PassageBookmarkButton(passageId: p.id, workId: workId),
+                        AddPassageToFolderButton(passageId: p.id),
+                      ],
+                    ),
                     ),
                   )
                 else
                   PassageCard(
                     passage: p,
-                    trailing: AddPassageToFolderButton(passageId: p.id),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PassageBookmarkButton(passageId: p.id, workId: workId),
+                        AddPassageToFolderButton(passageId: p.id),
+                      ],
+                    ),
                   ),
                 for (final img in p.images) PassageImageCard(image: img),
               ],

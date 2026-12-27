@@ -68,6 +68,14 @@ class _MastersListScreenState extends ConsumerState<MastersListScreen> {
             withSync: true,
             extra: [
               AppMenuAction(
+                key: const Key('bookmarks-button'),
+                icon: Icons.bookmarks_outlined,
+                label: Localizations.localeOf(context).languageCode == 'de'
+                    ? 'Lesezeichen'
+                    : 'Bookmarks',
+                onTap: () => context.push('/bookmarks'),
+              ),
+              AppMenuAction(
                 key: const Key('import-export-button'),
                 icon: Icons.import_export,
                 label: l10n.importExportTitle,

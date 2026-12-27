@@ -1,3 +1,4 @@
+import 'package:hema_app/ui/bookmarks/bookmarks_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hema_app/ui/masters/master_detail_screen.dart';
@@ -48,6 +49,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'own-chapter-edit',
         builder: (context, state) =>
             OwnChapterEditorScreen(chapterId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/bookmarks',
+        name: 'bookmarks',
+        builder: (context, state) => const BookmarksScreen(),
       ),
       GoRoute(
         path: '/search',
