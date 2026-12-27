@@ -9,6 +9,12 @@ import 'package:hema_app/providers/training_providers.dart';
 import 'package:hema_app/ui/bookmarks/bookmark_button.dart';
 import 'package:hema_app/ui/bookmarks/bookmarks_screen.dart';
 
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
 void main() {
   test('several marks, one resume mark per work, removal', () async {
     final db = HemaDatabase.forExecutor(NativeDatabase.memory());
@@ -50,27 +56,31 @@ void main() {
       ),
     );
     await tester.tap(find.byKey(const Key('bookmark-p9')));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.enterText(find.byKey(const Key('bookmark-note')), 'Zornhau');
     await tester.tap(find.byKey(const Key('bookmark-save')));
-    await tester.pumpAndSettle();
-    expect(await BookmarksRepository(db).watchMarks().first, {
-      'p9': 'Zornhau',
-    });
+    await _settle(tester);
+    final marks = await tester.runAsync(
+      () => BookmarksRepository(db).watchMarks().first,
+    );
+    expect(marks, {'p9': 'Zornhau'});
     expect(find.byIcon(Icons.bookmark), findsOneWidget);
 
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       ProviderScope(
         overrides: [hemaDatabaseProvider.overrideWith((ref) => db)],
         child: const MaterialApp(home: BookmarksScreen()),
       ),
     );
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.byKey(const Key('bookmark-tile-bookmark-p9')), findsOneWidget);
     expect(find.textContaining('Zornhau'), findsOneWidget);
     await tester.tap(find.byKey(const Key('bookmark-delete-bookmark-p9')));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.byKey(const Key('bookmarks-screen')), findsOneWidget);
     expect(find.byKey(const Key('bookmark-tile-bookmark-p9')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 50));
   });
 }
