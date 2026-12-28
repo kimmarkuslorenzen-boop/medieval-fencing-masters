@@ -15,6 +15,7 @@ Ab Build 2 (14.12.2026) heißt die App **Medieval Fencing Masters** und trägt d
 | 3 | 1.01 | `1.1.0+3` |
 | 4 | 1.02 | `1.2.0+4` |
 | 5 | 1.03 | `1.3.0+5` |
+| 6 | 1.04 | `1.4.0+6` |
 
 ## Wo die Version steht (alle vier gemeinsam ändern)
 

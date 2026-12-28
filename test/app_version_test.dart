@@ -10,7 +10,7 @@ import 'package:hema_app/ui/about/about_screen.dart';
 
 void main() {
   test('version name is valid for Android and iOS', () {
-    expect(kAppVersionName, '1.03');
+    expect(kAppVersionName, '1.04');
     expect(isValidVersionName(kAppVersionName), isTrue);
     for (final ok in ['1.0', '1.01', '1.10', '2.0']) {
       expect(isValidVersionName(ok), isTrue, reason: ok);
