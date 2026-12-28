@@ -67,7 +67,7 @@ void main() {
     expect(kShowAccount, isFalse);
   });
 
-  testWidgets('About shows "Version 1.03 (Build 5)"', (tester) async {
+  testWidgets('About shows "Version 1.04 (Build 6)"', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('de'),
@@ -82,7 +82,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Version 1.03 (Build 5)'), findsOneWidget);
+    expect(find.text('Version 1.04 (Build 6)'), findsOneWidget);
     expect(find.text('Medieval Fencing Masters'), findsOneWidget);
     expect(find.text('Über die App'), findsOneWidget);
   });

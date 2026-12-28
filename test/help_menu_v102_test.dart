@@ -147,7 +147,7 @@ void main() {
     );
     expect(
       uri.queryParameters['body'],
-      contains('App-Version: 1.03 (Build 5)'),
+      contains('App-Version: 1.04 (Build 6)'),
     );
     expect(find.byKey(const Key('contact-dialog')), findsNothing);
   });
